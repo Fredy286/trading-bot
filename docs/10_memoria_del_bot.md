@@ -272,7 +272,14 @@ Lo detallado está en docs/01 (pre-registros y resultados), docs/06 (ideas de te
   diferencial se abre. Kalshi tiene EUR/USD a 15 min (fuente probable Pyth), sin confirmar horario ni acceso desde
   Colombia (idea 5b).
 
-## Ideas pendientes (prioridad de arriba abajo; repriorizado el 2026-11-22)
+## Ideas pendientes (prioridad de arriba abajo; repriorizado el 2026-11-29)
+
+Repriorización del 2026-11-29: sin cambios de orden. Segunda semana seguida sin estudio nuevo (la búsqueda diaria
+solo halló variantes de lo ya probado o cosas que no se pueden probar con datos públicos). Lo siguiente con fecha es el
+**Estudio 62** (favorito de BTC 5 min en OKX al segundo 60): sus ventanas terminan el 2026-12-11 y se evalúa UNA vez
+desde el 2026-12-13 (domingo). Ese día la rutina debe añadir `tbot research study62` a [pendientes] de
+`config/cola_estudios.txt` (el código se niega a correr antes) y documentarlo al día siguiente. Las ideas 1, 1b y 7b
+siguen dependiendo de anotaciones de Fredy en la demo de IQ Option (plazo de la 7b: 2027-01-12).
 
 Repriorización del 2026-11-22: la idea 7 (modo de práctica del gran bot) quedó HECHA y baja al final de la tabla. Suben
 las ideas 1 y 1b (anotaciones del usuario en la demo de IQ Option): con `scripts/iniciar_gran.sh blitz` ya hay avisos

@@ -1608,3 +1608,43 @@ de hoy) y cadena del libro de OKX (guardado a las 07:50 UTC; la grabación sigui
 - Revisé con cuidado los datos de la prueba de OKX del 13 de diciembre (comprar al favorito al minuto 1): están
   completos y limpios. No miré si gana o pierde; eso se ve una sola vez ese día.
 - Nada cambió en el bot. Solo demo; no operes con dinero real.
+
+## 2026-11-29 (autónoma)
+
+**Tema del día (domingo):** resumen semanal (2026-11-23 → 11-29) y repriorización de docs/10.
+
+**Preparación:** sin ramas de rutina pendientes; cola de estudios vacía y todo lo hecho ya documentado. Registro diario:
+las 12 carpetas con 33 días (2026-10-26 → 11-27; corrida del 2026-11-28 a las 15:50 UTC; `tbot registro resumen`, solo
+conteos). Vigilancia de canales (08:40 UTC de hoy) y cadena del libro de OKX (guardado a las 07:03 UTC de hoy) siguen
+corriendo. Pruebas: pasan todas.
+
+**Resumen de la semana**
+- **Investigación (lunes a viernes), sin estudio nuevo:** nada era distinto de lo ya probado o se podía probar con datos
+  públicos (detalle y fuentes en docs/06, 3k–3n):
+  - literatura de microestructura: la información del flujo de órdenes dura segundos (igual que el Estudio 15);
+  - historial verificado (Darwinex, MQL5, iSAM): acertar más de la mitad no impide perder; el 1 % se lleva casi todo;
+  - BTC 1 min: única pieza sin probar, el perpetuo de Binance en los segundos 0–49 (idea 2c, baja prioridad);
+  - reversión nocturna: Nadex (precio medio) cierra justo a la hora fuerte; Kalshi EUR/USD 15 min sin comprobar (idea 5b);
+  - canales: primera tabla con la lectura enmendada; los 6 canales entre 42,9 % y 51,6 %, ninguno cerca del 54,05 %.
+- **Calidad (sábado):** los datos del Estudio 62 y del libro de OKX están completos y limpios (único hueco, el ya conocido
+  del 16-nov). Ningún error nuevo.
+- **Registro (solo conteos, 33 días):** el gran bot sigue dando más señales que su base (OKX 5 min 1 478 frente a 958;
+  OKX 15 min 852 frente a 548; blitz 1 320 frente a 313). ETH sigue con pocas señales (OKX 5 min 263 en 33 días, ~8 por
+  día frente a 25,5 en desarrollo; ETH 1 min con p ≥ 0,60: 0). Aciertos sellados.
+
+**Repriorización (docs/10):** sin cambios de orden. Se anota el procedimiento del Estudio 62: el domingo 2026-12-13 la
+rutina añade `tbot research study62` a la cola y lo documenta al día siguiente.
+
+**Próximas fechas**
+- 2026-12-13: Estudio 62, evaluación única (por la cola de GitHub).
+- 2027-01-12: plazo para que Fredy confirme el horario del blitz de Bitcoin en IQ Option (idea 7b).
+- 2027-01-19: confirmaciones pre-registradas, una vez cada una, y apertura del registro.
+- 2027-01-31: veredicto de los canales (Estudio 32).
+
+**Para Fredy**
+- Otra semana tranquila: busqué ideas nuevas cinco días y ninguna valía una prueba.
+- Los canales de Telegram siguen sin acertar más que una moneda al aire.
+- Todo lo automático funciona: 33 días de señales guardadas, sin mirar si ganan (eso se abre el 19 de enero).
+- El 13 de diciembre se hace, una sola vez, la prueba de OKX (comprar al favorito al minuto 1).
+- Si practicas en la demo de IQ Option, anota la hora exacta, el precio de entrada y si hubo empate.
+- Nada cambió en el bot. Solo demo; no operes con dinero real.
