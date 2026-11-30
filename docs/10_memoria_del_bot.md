@@ -271,6 +271,8 @@ Lo detallado está en docs/01 (pre-registros y resultados), docs/06 (ideas de te
   medio pero cierra de 17:00 a 18:05 NY, justo la hora fuerte: los que pagan con precio medio se apartan cuando el
   diferencial se abre. Kalshi tiene EUR/USD a 15 min (fuente probable Pyth), sin confirmar horario ni acceso desde
   Colombia (idea 5b).
+- **Microestructura, 3.ª pasada (2026-11-30; docs/06, 3o):** el rebote compra/venta pesa a 2 s y casi nada a 1 min;
+  la «prima de Coinbase» mezcla BTC con USDT (frontera USD/USDT de los Estudios 37, 38 y 41). Nada nuevo que probar.
 
 ## Ideas pendientes (prioridad de arriba abajo; repriorizado el 2026-11-29)
 

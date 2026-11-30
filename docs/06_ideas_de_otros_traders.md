@@ -372,6 +372,25 @@ abre de 21 a 24 UTC, (2) cómo calcula Pyth el precio a esas horas (medio o no) 
 Colombia. Las tres respuestas requieren una sesión local (kalshi.com no abre desde la nube). Queda como idea 5b de
 docs/10, de prioridad baja. No se pre-registra nada.
 
+## 3o. Microestructura, 3.ª pasada: ruido del último precio y quién descubre el precio (2026-11-30, solo resúmenes)
+
+Búsqueda de los lunes. Solo resúmenes del buscador; arxiv.org no resolvió desde la nube (ENOTFOUND).
+
+- **Respuesta de la volatilidad a la tendencia previa** (preprint de noviembre de 2026, https://arxiv.org/abs/2611.04533):
+  según el resumen, con muestreo de 2 s el rebote entre compra y venta infla la varianza; los retornos de 1 min casi no
+  lo contienen y las medidas se estabilizan desde ~30 s. Encaja con lo nuestro: la ventaja de BTC vive en el último
+  precio de Binance y se apaga entre +1 s y +10 s (Estudios 15, 16, 37, 38). No da nada nuevo que probar.
+- **Encuesta de predicción de BTC** (https://arxiv.org/abs/2606.00071): atribuye la autocorrelación de corto plazo al
+  rebote, al descubrimiento lento del precio y al desequilibrio del flujo; nada sobrevive al agregar a meses.
+- **Precio de Coinbase frente a Binance** (NYDIG, https://www.nydig.com/research/correct-coinbase-premium-implies-capital-flight):
+  la «prima de Coinbase» habitual mezcla el precio de BTC con el del USDT (BTC-USD frente a BTC-USDT). Es la misma
+  frontera que vimos: la ventaja sobrevive en bolsas en USDT (Estudio 41) y no en las de dólares (37, 38).
+- Ya conocidos y anotados: Bieganowski y Ślepaczuk (arXiv 2602.00776), Delphi Digital (flujo de órdenes, IC 0,01–0,05),
+  Binance frente a Hyperliquid (Research Square rs-10147582), efecto del cuarto de hora (2607.09426).
+
+**Lectura:** nada que probar. Las tres piezas nuevas explican por qué la ventaja depende de la fuente de precio y del
+segundo exacto, pero no aportan una variable nueva con datos públicos. No se pre-registra nada.
+
 Fuentes: https://cftc.gov/filings/ptc/ptc121614nadexdcm003.pdf ; https://website-prod.nadex.com/contract-specs-forex ;
 https://www.ig.com/en/help-and-support/articles/681865-digital-100s-spread-bet-product-details ;
 https://kalshi.com/markets/kxeurusd15m/15minute-eurusd/kxeurusd15m-26oct210400 (no abrió) ;

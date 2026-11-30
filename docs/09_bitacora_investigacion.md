@@ -1648,3 +1648,33 @@ rutina añade `tbot research study62` a la cola y lo documenta al día siguiente
 - El 13 de diciembre se hace, una sola vez, la prueba de OKX (comprar al favorito al minuto 1).
 - Si practicas en la demo de IQ Option, anota la hora exacta, el precio de entrada y si hubo empate.
 - Nada cambió en el bot. Solo demo; no operes con dinero real.
+
+## 2026-11-30 (autónoma)
+
+**Tema del día (lunes):** literatura y microestructura.
+
+**Preparación:** sin ramas de rutina pendientes; cola de estudios vacía y todo lo hecho ya documentado. Registro diario:
+34 días (`tbot registro resumen`, solo conteos; último commit del registro 2026-11-29 15:51 UTC). Vigilancia de canales
+(08:02 UTC de hoy) y cadena del libro de OKX (12:04 UTC de hoy) siguen corriendo. Pruebas: pasan todas.
+
+**Búsquedas (solo resúmenes del buscador; arxiv.org no resolvió desde la nube; detalle y fuentes en docs/06, 3o):**
+- Volatilidad y tendencia previa (https://arxiv.org/abs/2611.04533): el rebote compra/venta infla la varianza a 2 s y casi
+  no pesa a 1 min. Compatible con que nuestra ventaja de BTC viva en el último precio y en los primeros segundos.
+- Encuesta de predicción de BTC (https://arxiv.org/abs/2606.00071): la autocorrelación corta se explica por rebote,
+  descubrimiento lento y flujo de órdenes; no sobrevive a plazos largos.
+- NYDIG (https://www.nydig.com/research/correct-coinbase-premium-implies-capital-flight): la prima de Coinbase mezcla
+  BTC con USDT; es la frontera USD/USDT que ya vimos en los Estudios 37, 38 y 41.
+- Lo demás ya estaba anotado (2602.00776, Delphi Digital, Binance frente a Hyperliquid, cuarto de hora).
+
+**Estudio nuevo:** ninguno. Nada aporta una variable nueva que se pueda probar con datos públicos.
+
+**Pendientes con fecha**
+- 2026-12-13: Estudio 62, evaluación única (`tbot research study62`, por la cola de GitHub).
+- 2027-01-12: horario del blitz en IQ Option (Fredy). 2027-01-19: confirmaciones y apertura del registro.
+  2027-01-31: veredicto de canales.
+
+**Para Fredy**
+- Hoy leí estudios nuevos sobre cómo se forma el precio segundo a segundo. Nada nuevo para probar.
+- Explican lo que ya sabíamos: la ventaja de Bitcoin está en el precio de Binance (y bolsas en USDT) y dura muy pocos
+  segundos; con otras plataformas o con un clic lento se pierde.
+- Todo lo automático sigue funcionando (34 días registrados). Nada cambió en el bot. Solo demo; no operes con dinero real.
