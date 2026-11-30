@@ -1,0 +1,3 @@
+{"vela": "2026-11-29T01:38:00+00:00", "lado": "CALL", "p": 0.5558, "ev85": 0.0274, "ev87": 0.0383, "umbral_060": false, "cuarto_hora": false, "resultado": "gana", "modelo": "ETHUSDT-anticipada-k50-L10-02b1e4"}
+{"vela": "2026-11-29T03:43:00+00:00", "lado": "CALL", "p": 0.5521, "ev85": 0.0208, "ev87": 0.0316, "umbral_060": false, "cuarto_hora": true, "resultado": "gana", "modelo": "ETHUSDT-anticipada-k50-L10-02b1e4"}
+{"vela": "2026-11-29T22:10:00+00:00", "lado": "CALL", "p": 0.5523, "ev85": 0.0212, "ev87": 0.032, "umbral_060": false, "cuarto_hora": false, "resultado": "gana", "modelo": "ETHUSDT-anticipada-k50-L10-02b1e4"}
