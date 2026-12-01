@@ -398,6 +398,34 @@ https://www.cftc.gov/filings/orgrules/rules042623963.pdf ; https://help.kalshi.c
 https://www.bloomberglinea.com/mercados/el-boom-de-polymarket-y-kalshi-apunta-a-us1-billon-pero-enfrenta-bloqueos-en-america-latina/ ;
 https://www.pulzo.com/nacion/bloquean-polymarket-colombia-denuncia-por-apuestas-electorales-PP5102235
 
+## 3p. Historial verificado, 5.ª pasada: quién gana en los mercados de predicción y cuánto acierta el minorista (2026-12-01, solo resúmenes)
+
+Búsqueda de los martes. Solo resúmenes del buscador; kucoin.com y cryptobriefing.com no resolvieron desde la nube
+(ENOTFOUND), así que las cifras no se comprobaron en la fuente original.
+
+- **Kalshi, 72,1 millones de operaciones (análisis de Jonathan Becker, según el resumen de KuCoin,
+  https://www.kucoin.com/news/flash/analysis-reveals-systematic-wealth-transfer-in-prediction-markets):** hay una
+  transferencia constante de quien toma la orden (*taker*) a quien la deja puesta (*maker*). En contratos a 0,50, los
+  *takers* tienen −2,65 % de rendimiento extra y los *makers* +2,66 %. Coincide con Bürgi, Deng y Whelan (ya anotado,
+  3g: https://ideas.repec.org/p/cpr/ceprdp/20631.html). Para nosotros: apoya la idea 1d (OKX como *maker*), pero no
+  dice nada de la selección adversa en ventanas de 5 min, que es justo el riesgo de esa idea.
+- **Kalshi 15 min (OddsShopper, https://www.oddsshopper.com/articles/prediction-markets/kalshi-15-minute-markets):** un
+  sitio comercial dice que en esas ventanas la ventaja se la queda el diferencial (los creadores de mercado) y que en
+  dos semanas de pruebas con órdenes reales no halló ventaja repetible. Una sola fuente, sin método publicado.
+- **Roosevelt Institute (https://rooseveltinstitute.org/blog/since-kalshis-launch-ordinary-users-have-lost-half-a-billion-dollars/):**
+  los *takers* minoristas de Kalshi habrían perdido ~583,5 M USD hasta el 2026-05-15, sobre todo en deportes.
+- **Polymarket (Galaxy Research, según https://cryptobriefing.com/galaxy-research-polymarket-retail-losses/):** 69,2 % de
+  2,9 millones de cuentas minoristas por debajo del equilibrio.
+- **Minoristas que aciertan y pierden:** un informe de 2025 citado por
+  https://briefglance.com/articles/retail-traders-win-64-of-trades-but-still-lose-money-report-finds da 63,8 % de
+  acierto medio con una relación ganancia/pérdida de 0,5 (pierden el doble cuando pierden). Repite a Cohen, Makov y
+  Schwartz (ya anotado en 3l).
+
+**Lectura:** nada que probar. Lo nuevo es una cifra más fuerte a favor de dejar la orden puesta en vez de tomarla
+(idea 1d), pero sin historial público del libro de OKX con colas no se puede medir el riesgo de que solo se llene
+cuando va a perder. La idea sigue esperando a la mirada de enero del Estudio 56. Confirma, otra vez, que «acertar más
+de la mitad» no es lo mismo que ganar.
+
 ## 4. Señales de alerta de estafa (lista de control)
 
 Si una oferta cumple **dos o más**, trátala como sospechosa:

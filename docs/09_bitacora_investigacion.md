@@ -1678,3 +1678,32 @@ rutina añade `tbot research study62` a la cola y lo documenta al día siguiente
 - Explican lo que ya sabíamos: la ventaja de Bitcoin está en el precio de Binance (y bolsas en USDT) y dura muy pocos
   segundos; con otras plataformas o con un clic lento se pierde.
 - Todo lo automático sigue funcionando (34 días registrados). Nada cambió en el bot. Solo demo; no operes con dinero real.
+
+## 2026-12-01 (autónoma)
+
+**Tema del día (martes):** estrategias de otras personas con historial verificado.
+
+**Preparación:** sin ramas de rutina pendientes; cola de estudios vacía y todo lo hecho ya documentado. Registro diario:
+35 días (`tbot registro resumen`, solo conteos). Vigilancia de canales y cadena del libro de OKX siguen corriendo
+(último libro guardado: 2026-12-01 02:15 UTC; último commit de vigilancia: 10:47 UTC de hoy). Pruebas: pasan todas.
+
+**Búsquedas (solo resúmenes del buscador; kucoin.com y cryptobriefing.com no resolvieron desde la nube; detalle y
+fuentes en docs/06, 3p):**
+- Kalshi, 72,1 M de operaciones (Becker, resumen de KuCoin): a 0,50, *makers* +2,66 % y *takers* −2,65 %. Apoya la
+  idea 1d (OKX dejando la orden puesta), sin medir la selección adversa.
+- OddsShopper: en Kalshi 15 min la ventaja se la queda el diferencial; sin ventaja repetible en dos semanas (una fuente).
+- Roosevelt Institute: ~583,5 M USD perdidos por minoristas *takers* en Kalshi. Galaxy: 69 % de cuentas de Polymarket
+  por debajo del equilibrio. Minoristas: 63,8 % de acierto con ganancia/pérdida 0,5.
+
+**Estudio nuevo:** ninguno. Nada da una regla o variable nueva que se pueda probar con datos públicos.
+
+**Pendientes con fecha**
+- 2026-12-13: Estudio 62, evaluación única (`tbot research study62`, por la cola de GitHub).
+- 2027-01-12: horario del blitz en IQ Option (Fredy). 2027-01-19: confirmaciones y apertura del registro.
+  2027-01-31: veredicto de canales.
+
+**Para Fredy**
+- Hoy busqué datos de gente que gana de verdad en apuestas cortas tipo «sube/baja».
+- Lo que se repite: en esos mercados gana sobre todo quien deja su orden puesta y espera, no quien compra al precio
+  que hay. La mayoría de la gente pierde aunque acierte más de la mitad.
+- No encontré nada nuevo para probar. Nada cambió en el bot. Solo demo; no operes con dinero real.
