@@ -1,0 +1,7 @@
+{"vela": "2026-11-30T07:23:00+00:00", "lado": "CALL", "p": 0.5767, "ev86": 0.0724, "p057": true, "horario_usuario": false, "resultado": "pierde", "resultado_iq": "pierde", "modelo": "BTCUSDT-blitz3-compuesto-0f8694"}
+{"vela": "2026-11-30T07:25:00+00:00", "lado": "CALL", "p": 0.5835, "ev86": 0.0851, "p057": true, "horario_usuario": false, "resultado": "gana", "resultado_iq": "gana", "modelo": "BTCUSDT-blitz3-compuesto-0f8694"}
+{"vela": "2026-11-30T07:32:00+00:00", "lado": "CALL", "p": 0.5514, "ev86": 0.0256, "p057": false, "horario_usuario": false, "resultado": "pierde", "resultado_iq": "pierde", "modelo": "BTCUSDT-blitz3-compuesto-0f8694"}
+{"vela": "2026-11-30T07:34:00+00:00", "lado": "CALL", "p": 0.5802, "ev86": 0.079, "p057": true, "horario_usuario": false, "resultado": "pierde", "resultado_iq": "pierde", "modelo": "BTCUSDT-blitz3-compuesto-0f8694"}
+{"vela": "2026-11-30T18:55:00+00:00", "lado": "CALL", "p": 0.556, "ev86": 0.034, "p057": false, "horario_usuario": false, "resultado": "pierde", "resultado_iq": "pierde", "modelo": "BTCUSDT-blitz3-compuesto-0f8694"}
+{"vela": "2026-11-30T19:20:00+00:00", "lado": "CALL", "p": 0.5537, "ev86": 0.0298, "p057": false, "horario_usuario": false, "resultado": "gana", "resultado_iq": "gana", "modelo": "BTCUSDT-blitz3-compuesto-0f8694"}
+{"vela": "2026-11-30T22:25:00+00:00", "lado": "CALL", "p": 0.5604, "ev86": 0.0422, "p057": false, "horario_usuario": false, "resultado": "gana", "resultado_iq": "gana", "modelo": "BTCUSDT-blitz3-compuesto-0f8694"}
