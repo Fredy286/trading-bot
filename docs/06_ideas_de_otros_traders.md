@@ -494,3 +494,21 @@ BIAS).
 - Horas de financiación (2026-11-19, solo resúmenes): https://afajof.org/management/viewp.php?n=169764 ;
   https://business.cornell.edu/centers/?p=5984 ; https://www.mdpi.com/2227-7072/14/5/103 (no abre desde la nube) ;
   https://quantpedia.com/strategies/intraday-seasonality-in-bitcoin ; https://ledger.pitt.edu/ojs/ledger/article/view/213
+
+## 3q. Mejorar BTC/ETH a 1 min: literatura, 4.ª pasada (2026-12-02, solo resúmenes)
+
+Búsqueda de los miércoles. Solo resúmenes del buscador; no se abrieron las páginas.
+
+- **Bieganowski y Ślepaczuk (https://arxiv.org/abs/2602.00776):** ya anotado (sección 3k y tabla). El resumen añade que
+  usan el *micro-price* de Stoikov (precio medio corregido por el desequilibrio del libro). Requiere el libro de órdenes
+  al segundo, que no está en los archivos públicos que usamos para el contado de Binance.
+- **«When Does Order Flow Matter?» (https://arxiv.org/abs/2607.09230):** futuros BTCUSDT/ETHUSDT de Binance; predice
+  cambios del estado de liquidez, no la dirección. El flujo de órdenes solo suma encima del estado del libro L2.
+- **Hawkes en el libro de BTC/USD (https://link.springer.com/article/10.1007/s10203-026-00570-z):** predice el signo del
+  siguiente cambio del precio medio (horizonte de eventos, no de 1 min).
+- **MDPI Forecasting 2026 (https://www.mdpi.com/2571-9394/8/3/40):** GBM con 37 variables en BTC a ≥ 15 min; dice que un
+  AUC de 0,60 no basta para señales rentables. Coincide con nuestra lección: mejorar la medida (log-loss/AUC) no garantiza
+  mejorar la política.
+
+**Lectura:** nada que probar. Todo lo nuevo necesita el libro de órdenes al segundo (no público para el contado) o mira
+otro horizonte. La idea 2c (perpetuo en los segundos 0–49) sigue en baja prioridad por las razones ya anotadas.

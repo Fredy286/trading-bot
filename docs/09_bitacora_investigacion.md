@@ -1707,3 +1707,30 @@ fuentes en docs/06, 3p):**
 - Lo que se repite: en esos mercados gana sobre todo quien deja su orden puesta y espera, no quien compra al precio
   que hay. La mayoría de la gente pierde aunque acierte más de la mitad.
 - No encontré nada nuevo para probar. Nada cambió en el bot. Solo demo; no operes con dinero real.
+
+## 2026-12-02 (autónoma)
+
+**Tema del día (miércoles):** mejorar el modelo de BTC 1 min o el de ETH.
+
+**Preparación:** sin ramas de rutina pendientes; cola de estudios vacía y todo lo hecho ya documentado. Registro diario:
+37 días (`tbot registro resumen`, solo conteos). Vigilancia de canales (08:54 UTC de hoy) y cadena del libro de OKX
+(último guardado 2026-12-02 07:16 UTC) siguen corriendo.
+
+**Búsquedas (solo resúmenes del buscador; detalle y fuentes en docs/06, 3q):**
+- https://arxiv.org/abs/2602.00776 (ya conocido): añade el *micro-price* de Stoikov, que exige el libro al segundo.
+- https://arxiv.org/abs/2607.09230: el flujo de órdenes predice la liquidez, no la dirección, y solo suma sobre el libro L2.
+- https://link.springer.com/article/10.1007/s10203-026-00570-z: Hawkes, signo del siguiente cambio de precio (no 1 min).
+- https://www.mdpi.com/2571-9394/8/3/40: AUC 0,60 no basta para ganar con BTC (≥ 15 min).
+
+**Estudio nuevo:** ninguno. Nada aporta una variable nueva que se pueda probar con datos públicos hasta el 2026-10-25.
+
+**Pendientes con fecha**
+- 2026-12-13: Estudio 62, evaluación única (`tbot research study62`, por la cola de GitHub).
+- 2027-01-12: horario del blitz en IQ Option (Fredy). 2027-01-19: confirmaciones y apertura del registro.
+  2027-01-31: veredicto de canales.
+
+**Para Fredy**
+- Hoy busqué estudios nuevos para mejorar el modelo de Bitcoin y Ethereum a 1 minuto.
+- Lo nuevo necesita ver todas las órdenes de compra y venta segundo a segundo, y esos datos no son públicos.
+- Otro estudio confirma lo que ya vimos: que un modelo «acierte un poco mejor» en el papel no significa que gane dinero.
+- Todo lo automático sigue funcionando (37 días registrados). Nada cambió en el bot. Solo demo; no operes con dinero real.

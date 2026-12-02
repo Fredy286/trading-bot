@@ -278,6 +278,10 @@ Lo detallado está en docs/01 (pre-registros y resultados), docs/06 (ideas de te
   la orden puesta gana +2,66 % a 0,50 y quien la toma pierde −2,65 %; Polymarket: 69 % de cuentas por debajo del
   equilibrio. Refuerza la idea 1d sin poder medirla. Los martes en la nube siguen sin dar estudios.
 
+- **BTC/ETH 1 min, literatura 4.ª pasada (2026-12-02; docs/06, 3q):** lo nuevo (micro-price de Stoikov, Hawkes, flujo
+  de órdenes sobre el libro L2) necesita el libro de órdenes al segundo, que no es público para el contado. Un GBM de BTC
+  con AUC 0,60 a ≥ 15 min no basta para ganar (MDPI 2026): misma lección que «log-loss mejor ≠ política mejor».
+
 ## Ideas pendientes (prioridad de arriba abajo; repriorizado el 2026-11-29)
 
 Repriorización del 2026-11-29: sin cambios de orden. Segunda semana seguida sin estudio nuevo (la búsqueda diaria
