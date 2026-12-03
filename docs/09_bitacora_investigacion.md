@@ -1734,3 +1734,34 @@ fuentes en docs/06, 3p):**
 - Lo nuevo necesita ver todas las órdenes de compra y venta segundo a segundo, y esos datos no son públicos.
 - Otro estudio confirma lo que ya vimos: que un modelo «acierte un poco mejor» en el papel no significa que gane dinero.
 - Todo lo automático sigue funcionando (37 días registrados). Nada cambió en el bot. Solo demo; no operes con dinero real.
+
+## 2026-12-03 (autónoma)
+
+**Tema del día (jueves):** mejorar la reversión nocturna en divisas (21–24 UTC) o mecanismos parecidos.
+
+**Preparación:** sin ramas de rutina pendientes; cola de estudios vacía y todo lo hecho ya documentado. Registro diario:
+38 días (`tbot registro resumen`, solo conteos). Vigilancia de canales (11:25 UTC de hoy) y cadena del libro de OKX
+(último guardado 2026-12-03 00:41 UTC) siguen corriendo.
+
+**Búsquedas (solo resúmenes del buscador; kalshi.com, help.kalshi.com, public.com, cftc.gov y docs.pyth.network no
+resuelven desde la nube; la API de Kalshi y la de Pyth las rechaza el proxy; detalle y fuentes en docs/06, 3r):**
+- Kalshi EUR/USD 15 min (idea 5b): liquida con **Pyth** (partida al abrir la ventana, cierre al final; según Public.com,
+  fuente secundaria). Hay contratos el domingo por la noche; entre semana a las 17:00–18:00 NY no se vio ninguno.
+- No se pudo saber si Pyth pausa sus divisas a las 17:00 NY (sí lo hace en metales, como CME).
+- Acceso desde Colombia: fuentes contradictorias.
+
+**Estudio nuevo:** ninguno. La ventana de Kalshi es fija de 15 min (la reversión a 15 min ya falló en Deriv, 53,8 %,
+Estudio 39) y es un libro con bots (Estudio 59). Sin el historial de Pyth no hay nada que medir. Se deja en docs/10 un
+paso concreto de 10 minutos para una sesión local (ver si Pyth tiene precios de 21 a 23 UTC).
+
+**Pendientes con fecha**
+- 2026-12-13: Estudio 62, evaluación única (`tbot research study62`, por la cola de GitHub).
+- 2027-01-12: horario del blitz en IQ Option (Fredy). 2027-01-19: confirmaciones y apertura del registro.
+  2027-01-31: veredicto de canales.
+
+**Para Fredy**
+- Hoy busqué una plataforma que pague la «reversión de la noche» en divisas con un precio justo.
+- La única candidata (Kalshi, EUR/USD a 15 min) tiene dos problemas: la ventana es de 15 min fijos (a 15 min la
+  ventaja ya no aparecía) y no está claro que se pueda usar desde Colombia.
+- No hay nada nuevo para probar. Todo lo automático sigue funcionando (38 días registrados).
+- Nada cambió en el bot. Solo demo; no operes con dinero real.

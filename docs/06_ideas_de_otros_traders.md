@@ -512,3 +512,39 @@ Búsqueda de los miércoles. Solo resúmenes del buscador; no se abrieron las p�
 
 **Lectura:** nada que probar. Todo lo nuevo necesita el libro de órdenes al segundo (no público para el contado) o mira
 otro horizonte. La idea 2c (perpetuo en los segundos 0–49) sigue en baja prioridad por las razones ya anotadas.
+
+## 3r. Kalshi EUR/USD 15 min y el precio de Pyth a la hora fuerte, 2.ª pasada (2026-12-03, solo resúmenes)
+
+Búsqueda de los jueves (reversión nocturna). Solo resúmenes del buscador; kalshi.com, help.kalshi.com, public.com,
+cftc.gov y docs.pyth.network no abren desde la nube, y la API de Kalshi la rechaza el proxy (403). Avance sobre las tres
+preguntas de la idea 5b (docs/10):
+
+1. **¿Hay contratos de 21 a 24 UTC?** Probablemente sí, al menos el domingo: el buscador lista contratos con nombres
+   `KXEURUSD15M-26OCT041730`, `…041800`, `…041845`, `…041900`, `…042000`, `…042130`
+   (https://kalshi.com/markets/kxeurusd15m/15minute-eurusd/kxeurusd15m-26oct041730). Si la hora del nombre es la de Nueva
+   York (no confirmado), son las 21:30–01:30 UTC del domingo 2026-10-04, la reapertura semanal. No se vio ninguno de
+   17:00–18:00 NY entre semana. Kalshi pausa todo de 03:00 a 05:00 ET por mantenimiento (resumen de una página de Kalshi).
+2. **¿Con qué precio liquida?** Páginas de Public.com que ofrecen los contratos de Kalshi
+   (https://public.com/prediction-markets/eurusd-15-minutes-26nov231445-75ecwcq) dicen que la partida es el EUR/USD de
+   **Pyth** al empezar cada ventana de 15 min y el resultado, el precio de **cierre** de Pyth al final. Un registro ante la
+   CFTC de un contrato EURUSD más general nombra a ICE (https://www.cftc.gov/filings/orgrules/rules042623963.pdf); no se
+   pudo leer cuál vale para la serie de 15 min. No se pudo ver si el precio de Pyth es medio ni qué hace cuando el
+   diferencial se abre. Pyth sigue el horario de CME en metales (pausa de 17:00 a 18:00 ET); para las divisas mayores no
+   se encontró (https://docs.pyth.network/price-feeds/pro/faq). El futuro de divisas de CME también pausa de 17:00 a
+   18:00 NY (https://www.cmegroup.com/articles/2026/when-fx-futures-pause.html), y Chainlink da divisas de domingo 17:00 a
+   viernes 17:00 ET sin pausa diaria (https://docs.chain.link/data-streams/market-hours). Desde el 2026-08-18 Pyth Core
+   exige una clave de API.
+3. **¿Accesible y legal desde Colombia?** Las fuentes se contradicen: un listado dice «disponible, sin licencia local»
+   (https://coinstats.app/prediction-markets/legal/availability/), otro pone a Colombia entre los restringidos
+   (https://www.coinperps.com/learn/kalshi-restricted-countries); Kalshi dice que el acceso depende de la región
+   (https://help.kalshi.com/en/articles/14026044-international-access-eligibility). Colombia ha bloqueado mercados de
+   predicción (Polymarket; https://www.bloomberglinea.com/mercados/kalshi-da-el-salto-al-espanol-tras-el-mundial-y-ubica-la-expansion-internacional-como-prioridad/).
+
+**Lectura (por qué no se pre-registra nada hoy):**
+- La ventana de Kalshi es FIJA (cada cuarto de hora) y dura 15 min. Nuestra reversión vive en 3–5 min desde el clic;
+  a 15 min, en Deriv, dio 53,8 % (Estudio 39). Lo más probable es que, aun con precio medio, la ventaja se diluya.
+- Es un libro de órdenes con bots: el Estudio 59 (Polymarket) mostró que un mercado así ya cobra lo que sabe el modelo.
+- Si Pyth pausa a las 17:00 NY como sus metales, la hora fuerte quedaría fuera, igual que en Nadex (sección 3n).
+- Para medirlo haría falta el historial de 1 min de Pyth (`benchmarks.pyth.network`), que no abre desde aquí.
+
+Queda como idea 5b de baja prioridad, con un paso concreto para una sesión local (docs/10).
