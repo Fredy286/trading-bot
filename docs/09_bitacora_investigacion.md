@@ -1765,3 +1765,46 @@ paso concreto de 10 minutos para una sesión local (ver si Pyth tiene precios de
   ventaja ya no aparecía) y no está claro que se pueda usar desde Colombia.
 - No hay nada nuevo para probar. Todo lo automático sigue funcionando (38 días registrados).
 - Nada cambió en el bot. Solo demo; no operes con dinero real.
+
+## 2026-12-04 (autónoma)
+
+**Tema del día (viernes):** canales de señales.
+
+**Preparación:** sin ramas de rutina pendientes; cola de estudios vacía y todo lo hecho ya documentado. Registro diario:
+38 días, sin huecos hasta el 2026-12-02 (`tbot registro resumen`, solo conteos); la corrida de hoy aún no había empezado
+a las 12:09 UTC (horario de GitHub poco fiable, ítem 46). Vigilancia de canales (archivos del 2026-12-04) y cadena del
+libro de OKX (último guardado 2026-12-04 05:42 UTC) siguen corriendo. Pruebas: pasan todas.
+
+**Búsqueda de canales nuevos:** sin resultado. t.me sigue bloqueado desde la nube (proxy 403). Las búsquedas web solo
+devolvieron otra vez vfxAlert_binarysignals (OTC, descartado; https://t.me/s/vfxAlert_binarysignals/998), hilos
+promocionales de una misma cuenta en EarnForex sin aciertos verificados
+(https://www.earnforex.com/forum/threads/alpari-telegram-signals-channel-assessed-not-assumed.54967/), una reseña de
+afiliados (https://coinspot.io/en/trading/best-quotex-signals-telegram-channels/) y una lista de advertencias
+(https://brokerlistings.com/es/scams/signals-telegram). No se añadió ningún canal.
+
+**Tabla descriptiva (`tbot canales tabla`, lectura enmendada del Estudio 32, SIN veredicto hasta el 2027-01-31):**
+
+| Canal | Verificadas | Acierto 1.ª entrada | Lím. inf. 95 % |
+|---|---|---|---|
+| QuotexSignalfreee | 748 | 52,1 % | 48,6 % |
+| PocketSignalsM1 | 616 | 47,7 % | 43,8 % |
+| PocketOptionSignalsM5 | 137 | 54,0 % | 45,7 % |
+| quotexsignals2814 | 100 | 43,0 % | 33,7 % |
+| gotraderssinaisfree | 58 | 48,3 % | 35,9 % |
+| Unidos | 5 | 20,0 % | 3,6 % |
+
+Lo que se ve (descriptivo): igual que hace una semana. PocketOptionSignalsM5 subió a 54,0 %, pero con 137 señales su
+límite inferior (45,7 %) está muy por debajo del 50 %; no se le da peso. Ningún canal tiene límite inferior sobre el azar.
+
+**Estudio nuevo:** ninguno (el tema no da para uno; la siguiente fecha es el Estudio 62).
+
+**Pendientes con fecha**
+- 2026-12-13: Estudio 62, evaluación única (`tbot research study62`, por la cola de GitHub).
+- 2027-01-12: horario del blitz en IQ Option (Fredy). 2027-01-19: confirmaciones y apertura del registro.
+  2027-01-31: veredicto de canales.
+
+**Para Fredy**
+- Hoy revisé otra vez los canales de Telegram que vigilamos (unas 1 660 señales comprobadas).
+- Ninguno acierta claramente más que tirar una moneda; uno marca 54 %, pero con tan pocas señales puede ser suerte.
+- No encontré canales nuevos que valga la pena vigilar. El veredicto oficial sigue siendo el 31 de enero.
+- Todo lo automático sigue funcionando. Nada cambió en el bot. Solo demo; no operes con dinero real.
