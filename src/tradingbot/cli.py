@@ -545,6 +545,13 @@ def cmd_research_study65(a) -> int:
     return 0
 
 
+def cmd_research_study55(a) -> int:
+    from .research import study55
+
+    study55.run(a.hipotesis)
+    return 0
+
+
 def cmd_research_study64(a) -> int:
     from .research import study64
 
@@ -1245,6 +1252,10 @@ def build_parser() -> argparse.ArgumentParser:
     x.set_defaults(func=cmd_research_study67)
     x = r.add_parser("study65", help="Estudio 65: gran bot ampliado a 10 opiniones (desarrollo)")
     x.set_defaults(func=cmd_research_study65)
+    x = r.add_parser("study55", help="Estudio 55: confirmación de OKX 5 min, ETH (H55a) y BTC (H55b); una sola vez "
+                                     "cada una, desde el 2027-01-19")
+    x.add_argument("--hipotesis", choices=["ambas", "H55a", "H55b"], default="ambas")
+    x.set_defaults(func=cmd_research_study55)
     x = r.add_parser("study64", help="Estudio 64: confirmación del gran bot (enero: desde el 2027-01-19; abril: "
                                      "desde el 2027-04-27)")
     x.add_argument("--mirada", choices=["enero", "abril"], required=True)

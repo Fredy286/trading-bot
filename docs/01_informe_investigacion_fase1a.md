@@ -4440,6 +4440,19 @@ Código: `src/tradingbot/research/study54.py`, `tbot research study54`; pruebas 
 - la demo de OKX no sirve (libro vacío, otro índice);
 - antes de la ventana se compra a 0,51–0,52, con poca cantidad, y a veces un lado cuesta 0,55. De ahí el Estudio 56.
 
+**Nota de procedimiento (2026-12-05, rutina; ANTES de abrir el registro sellado y sin cambiar ningún criterio).** El
+código de evaluación (`research/study55.py`, `tbot research study55 [--hipotesis H55a|H55b]`) se escribió hoy, sin
+datos posteriores al 2026-10-25 a la vista. Lo que el pre-registro no fijaba con palabras, se fija así:
+- criterio 4: cuantil 2,5 % (unilateral, igual a α) de la media del EV por acción en 10 000 remuestreos de semanas ISO
+  completas con reemplazo, semilla 55; la semana es la del inicio de la ventana;
+- criterio 2: binomial exacta unilateral («mayor que») frente a 0,5312; criterio 3: Wilson bilateral 95 % (z = 1,96);
+- solo cuentan las señales con resultado «gana» o «pierde»; las que no tienen resultado se informan aparte;
+- ampliación del criterio 1: para fijar dónde termina la muestra solo se cuentan operaciones (nunca si ganan); se
+  añaden días enteros seguidos desde el 2027-01-19 hasta llegar a 300, como mucho hasta el 2027-04-26. Cada hipótesis
+  se evalúa una sola vez, cuando su muestra está completa y registrada día por día; si al tope no llega a 300, no
+  confirma;
+- informativo extra: al alza y a la baja por separado.
+
 ## Estudio 56 — las señales de OKX al precio real del libro (pre-registro, 2026-11-08, ANTES de grabar el libro de las ventanas del estudio y de mirar resultados posteriores al 2026-10-25)
 
 **Origen.** La comprobación del 2026-11-07/08 (docs/03, 2.3) mostró tres cosas que el Estudio 55 no cuenta:

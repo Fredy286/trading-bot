@@ -1808,3 +1808,43 @@ límite inferior (45,7 %) está muy por debajo del 50 %; no se le da peso. Ning�
 - Ninguno acierta claramente más que tirar una moneda; uno marca 54 %, pero con tan pocas señales puede ser suerte.
 - No encontré canales nuevos que valga la pena vigilar. El veredicto oficial sigue siendo el 31 de enero.
 - Todo lo automático sigue funcionando. Nada cambió en el bot. Solo demo; no operes con dinero real.
+
+## 2026-12-05 (autónoma)
+
+**Tema del día (sábado):** robustez y calidad.
+
+**Preparación:** sin ramas de rutina pendientes; cola de estudios vacía y todo lo hecho ya documentado. Registro diario:
+39 días (2026-10-26 → 12-03) en todas las carpetas (`tbot registro resumen`, solo conteos). Vigilancia de canales
+(archivos de hoy) y cadena del libro de OKX (guardado a las 10:42 UTC de hoy) funcionan. Pruebas: pasan todas.
+
+**Revisiones (sin precios nuevos de nuestras estrategias ni aciertos sellados):**
+- **Código de los Estudios 64 y 70 frente a sus pre-registros:** coinciden (costo 0,5312, margen 0,02, franja
+  [0; 0,02) del fin de semana por inicio de ventana UTC, remuestreo por semanas ISO con sus semillas, miradas enero
+  α 0,01 / abril α 0,04, «abril solo si enero no pasó», bloqueo si falta un día). Sin cambios.
+- **Completitud del registro del gran bot** (solo se contó si el campo de resultado está vacío, sin mirar su valor):
+  `gran5` 22 464 filas (39 × 576, completo), 28 sin resultado; `gran15` 7 488 filas, 22 sin resultado; `granblitz`
+  1 751 filas, 0 sin resultado. Ningún día con más de 2 % sin resultado.
+- **Hallazgo:** de las confirmaciones que se evalúan desde el 2027-01-19, solo 9 tenían su comando de evaluación
+  escrito (49, 56, 58, 60, 62, 64, 70, 71, 72). Faltaban 16: 12, 14, 15, 16, 19, 21, 29, 35, 40, 43, 44, 46, 52, 55,
+  68 y 69. Escribir ese código en enero, con los datos ya a la vista, sería un riesgo (tentación de ajustarlo).
+  - **Hecho hoy: evaluador del Estudio 55** (OKX 5 min, ETH y BTC; `tbot research study55`), al pie de la letra del
+    pre-registro 1067c6f, con 6 pruebas sintéticas: bloqueo antes del 2027-01-19, una sola evaluación por hipótesis,
+    bloqueo si falta un día, ampliación hasta 300 operaciones contando solo operaciones (nunca aciertos) y tope del
+    2027-04-26. Lo que el pre-registro no decía con palabras quedó en una nota de procedimiento fechada en docs/01
+    (cuantil unilateral 2,5 %, semilla 55, binomial exacta, Wilson bilateral).
+  - Los otros 15 quedan anotados en docs/10 con plazo antes del 2027-01-18.
+
+**Estudio nuevo:** ninguno (día de revisión).
+
+**Pendientes con fecha**
+- 2026-12-13: Estudio 62, evaluación única (`tbot research study62`, por la cola de GitHub).
+- Antes del 2027-01-18: escribir los evaluadores que faltan (docs/10, inventario).
+- 2027-01-12: horario del blitz en IQ Option (Fredy). 2027-01-19: confirmaciones y apertura del registro.
+  2027-01-31: veredicto de canales.
+
+**Para Fredy**
+- Hoy tocaba revisar que todo funcione: el registro diario, la vigilancia de canales y la grabación de OKX van bien.
+- Encontré algo que arreglar a tiempo: muchas de las pruebas finales de enero aún no tenían su «programa de
+  calificación» escrito. Conviene escribirlo ANTES de ver los datos, para no caer en la tentación de acomodarlo.
+- Hoy dejé listo el de OKX 5 minutos (ETH y BTC). Los demás se irán escribiendo antes del 18 de enero.
+- Nada cambió en las señales. Solo demo; no operes con dinero real.
