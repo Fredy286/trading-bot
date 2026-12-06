@@ -478,6 +478,13 @@ def cmd_research_study26(a) -> int:
     return 0
 
 
+def cmd_research_confirmacion_btc(a) -> int:
+    from .research import confirmacion_btc
+
+    confirmacion_btc.run(a.estudio)
+    return 0
+
+
 def cmd_research_study49(a) -> int:
     from .research import study49
 
@@ -1236,6 +1243,10 @@ def build_parser() -> argparse.ArgumentParser:
     x.set_defaults(func=cmd_research_study34)
     x = r.add_parser("study26", help="Estudio 26: aviso anticipado + umbral p ≥ 0,60 en XRP, SOL, ETH y DOGE")
     x.set_defaults(func=cmd_research_study26)
+    x = r.add_parser("study16conf", help="Estudio 16: confirmación de H16b con el registro (solo después del 2027-01-19)")
+    x.set_defaults(func=cmd_research_confirmacion_btc, estudio="16")
+    x = r.add_parser("study21", help="Estudio 21: umbral p ≥ 0,60 con el registro (solo después del 2027-01-19)")
+    x.set_defaults(func=cmd_research_confirmacion_btc, estudio="21")
     x = r.add_parser("study49", help="Estudio 49: confirmación del filtro de racha (solo después del 2027-01-19)")
     x.set_defaults(func=cmd_research_study49)
     x = r.add_parser("study58", help="Estudio 58: entradas M5 de las señales de BTC (solo después del 2027-01-19)")

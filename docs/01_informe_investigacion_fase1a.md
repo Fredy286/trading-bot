@@ -1747,6 +1747,18 @@ H16b es la más tolerante: aún con 15 s de demora da 55,6 % y EV +0,027.
 **Siguiente paso pre-registrado:** confirmación con los datos del 2026-10-26 al 2027-01-18. Antes de usarla
 en la demo, medir la latencia real del clic del usuario.
 
+**Nota de procedimiento (2026-12-06, código de evaluación escrito ANTES de abrir el registro, sellado hasta el
+2027-01-19; sin mirar ningún acierto):**
+- **H16b** se evalúa con `tbot research study16conf` (`research/confirmacion_btc.py`), con las señales del registro
+  diario (`results/registro/btc/`, modelo congelado `BTCUSDT-anticipada-k50-L10-35b764`, regla EV ≥ 0,02 con pago 85 %).
+  Velas del 2026-10-26 al 2027-01-18. Si falta un día en el registro, no se evalúa (ítem 54). Una sola vez.
+- Lo que el texto no fijaba con palabras: acierto = ganadas / (ganadas + perdidas); empate = 0 en el EV; «IC unilateral
+  97,5 %» = cuantil 2,5 % del EV medio remuestreando semanas ISO (10 000 veces, semilla 16); Wilson bilateral 95 %;
+  α = 0,025 (familia de 2 del desarrollo). El criterio 1 (≥ 300) no está entre los «criterios 2–4», así que no se exige.
+- **H16a no tiene modelo congelado** (el 2026-10-27 solo se congeló H16b, el de la demo). Queda pendiente decidir,
+  antes del 2027-01-18, si se congela uno entrenado SOLO con datos hasta el 2026-10-25 y se evalúa con velas nuevas por
+  la cola de GitHub, o si H16a se declara no evaluada. Mientras tanto, nada de H16a se calcula con datos nuevos.
+
 ## Estudio 17 — Fibonacci («zona dorada») e ICT, desarmados (pre-registro, 2026-10-26, ANTES de calcular nada)
 
 **Origen:** dos transcripciones de videos de redes que trajo el usuario:
@@ -2118,6 +2130,13 @@ latencias 0 / 5 / 15 s.
 
 **Consecuencia:** la demo gana la opción `--umbral 0.60` desde ya, **solo como práctica**. Si H21 pasa, el
 umbral queda como la forma recomendada de usar la demo.
+
+**Nota de procedimiento (2026-12-06, código escrito ANTES de abrir el registro; sin mirar ningún acierto):**
+`tbot research study21` (`research/confirmacion_btc.py`): las mismas señales registradas de H16b con probabilidad
+≥ 0,60; acierto sin empates; empate = 0 en el EV; «límite inferior del IC 95 %» = cuantil 2,5 % del EV medio
+remuestreando semanas ISO (10 000 veces, semilla 21); Wilson bilateral 95 %; α = 0,05. La meta del 60 % y el cuarto de
+hora con pago 87 % (señales del registro con `cuarto_hora` y EV87 ≥ 0,02) se informan aparte. Las latencias 0 / 5 / 15 s
+no salen del registro (que solo guarda la de 10 s); si se quieren, se calculan aparte, después, como informativas.
 
 ## Estudio 22 — estrategias de comunidades de binarias (Brasil, Rusia, Asia, bots de GitHub), desarmadas y probadas mes a mes (pre-registro, 2026-10-27, ANTES de calcular nada)
 
