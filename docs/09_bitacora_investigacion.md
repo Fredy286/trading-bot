@@ -1848,3 +1848,47 @@ límite inferior (45,7 %) está muy por debajo del 50 %; no se le da peso. Ning�
   calificación» escrito. Conviene escribirlo ANTES de ver los datos, para no caer en la tentación de acomodarlo.
 - Hoy dejé listo el de OKX 5 minutos (ETH y BTC). Los demás se irán escribiendo antes del 18 de enero.
 - Nada cambió en las señales. Solo demo; no operes con dinero real.
+
+## 2026-12-06 (autónoma)
+
+**Tema del día (domingo):** resumen semanal (2026-11-30 → 12-06) y repriorización de docs/10.
+
+**Preparación:** sin ramas de rutina pendientes; cola de estudios vacía y todo lo hecho ya documentado. Registro diario:
+40 días en todas las carpetas (último commit «Registro diario 2026-12-05»; `tbot registro resumen`, solo conteos).
+Vigilancia de canales (03:55 UTC de hoy) y cadena del libro de OKX (09:55 UTC de hoy) siguen corriendo.
+
+**Resumen de la semana**
+- **Investigación (lunes a jueves), sin estudio nuevo** (detalle y fuentes en docs/06, 3o–3r y entradas de cada día):
+  - microestructura: la información de los segundos se pierde rápido; lo nuevo exige el libro completo al segundo, que
+    no es público;
+  - historial verificado: en los mercados «sube/baja» gana sobre todo quien deja la orden puesta (*maker*);
+  - Kalshi EUR/USD 15 min: liquida con Pyth, ventana fija de 15 min y acceso dudoso desde Colombia; no se probó nada.
+- **Canales (viernes):** tabla descriptiva hasta el 12-02; ninguno con límite inferior sobre el 50 %. Sin canales nuevos
+  (t.me sigue bloqueado desde la nube).
+- **Calidad (sábado):** registros del gran bot completos; hallazgo: 16 confirmaciones sin código de evaluación; se
+  escribió el del Estudio 55.
+- **Hoy:** evaluador de los **Estudios 16 (H16b) y 21** (`tbot research study16conf` y `study21`,
+  `research/confirmacion_btc.py`, 5 pruebas sintéticas), al pie de los pre-registros, con nota de procedimiento fechada
+  en docs/01. Se niegan a correr antes del 2027-01-19, exigen todos los días registrados y se ejecutan una sola vez.
+  **Hallazgo:** H16a nunca tuvo modelo congelado (solo se congeló H16b); queda como decisión pendiente antes del
+  2027-01-18 (congelar uno con datos ≤ 2026-10-25 o declararla no evaluada). No se calculó nada con datos nuevos.
+- **Registro (solo conteos, 40 días):** OKX 15 min, gran bot 1 080 señales frente a 677 de la base; blitz, 1 644 frente
+  a 408. Aciertos sellados.
+
+**Repriorización (docs/10):** sube arriba escribir los evaluadores que faltan (quedan 13: 12, 14, 15, 19, 29, 35, 40, 43,
+44, 46, 52, 68, 69) más la decisión sobre H16a. Lo demás, igual.
+
+**Próximas fechas**
+- 2026-12-13 (domingo): añadir `tbot research study62` a la cola (evaluación única) y documentarlo al día siguiente.
+- Antes del 2027-01-18: evaluadores restantes y decisión sobre H16a.
+- 2027-01-12: horario del blitz en IQ Option (Fredy). 2027-01-19: confirmaciones y apertura del registro.
+  2027-01-31: veredicto de los canales (Estudio 32).
+
+**Para Fredy**
+- Semana tranquila: busqué ideas nuevas cuatro días y ninguna valía una prueba; los canales siguen sin ganarle al azar.
+- Estoy dejando listos los «programas de calificación» de las pruebas finales de enero, antes de ver los datos, para
+  que nadie (ni yo) pueda acomodarlos. Hoy quedó el de la señal de Bitcoin a 1 minuto (y su versión con p ≥ 0,60).
+- Encontré un cabo suelto: una de las dos variantes de esa señal (avisar en el segundo 55) nunca se congeló; lo decido
+  antes del 18 de enero. La que usa tu demo (segundo 50) sí está congelada.
+- El 13 de diciembre se hace, una sola vez, la prueba de OKX (comprar al favorito al minuto 1).
+- Todo lo automático sigue funcionando (40 días registrados). Solo demo; no operes con dinero real.

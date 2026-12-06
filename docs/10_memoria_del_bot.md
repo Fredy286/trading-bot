@@ -287,18 +287,26 @@ Lo detallado está en docs/01 (pre-registros y resultados), docs/06 (ideas de te
   que nuestra reversión de 3–5 min probablemente no sobreviva allí (Estudios 39 y 59). Los jueves ya no rinden en la
   nube: las páginas que deciden (Kalshi, Pyth, CFTC) no abren desde aquí.
 
-## Ideas pendientes (prioridad de arriba abajo; repriorizado el 2026-11-29)
+## Ideas pendientes (prioridad de arriba abajo; repriorizado el 2026-12-06)
 
 **Inventario de las confirmaciones (revisión del sábado 2026-12-05).** Escribir el código de evaluación ANTES de que
 se abran los datos es parte de la honestidad del método (código congelado antes del resultado). Estado hoy:
-- **Con comando listo, que se niega a correr antes de su fecha:** Estudios 49, 55 (escrito hoy), 56, 58, 60, 62, 64,
-  70, 71 y 72.
+- **Con comando listo, que se niega a correr antes de su fecha:** Estudios 16 (H16b, `study16conf`) y 21 (`study21`)
+  (escritos el 2026-12-06), 49, 55 (2026-12-05), 56, 58, 60, 62, 64, 70, 71 y 72.
+- **Decisión pendiente (antes del 2027-01-18): H16a** no tiene modelo congelado (solo se congeló H16b). Congelar uno
+  con datos ≤ 2026-10-25 y evaluarlo con velas nuevas por la cola, o declararla no evaluada (nota en docs/01).
 - **SIN comando de evaluación todavía (escribir uno por día hábil de rutina, siguiendo su pre-registro al pie de la
   letra, con pruebas sintéticas y sin abrir el registro):** 12, 14 y 15 (velas de Binance posteriores al 2026-10-25,
-  por la cola de GitHub); 16, 19 y 21 (registro de BTC H16b); 29 (ticks de HistData); 35 (registro de ETH); 40 (Deriv);
+  por la cola de GitHub); 19 (registro de BTC H16b, cuarto de hora); 29 (ticks de HistData); 35 (registro de ETH); 40 (Deriv);
   43, 44 y 46 (registro del blitz y precio compuesto); 52 (registro `blitz_eth`); 68 y 69 (registros `granblitz` y
   `gran15`). Plazo: antes del 2027-01-18. Prioridad: los de registro sellado (ya tienen sus datos guardados), luego
   los que dependen de descargas.
+
+Repriorización del 2026-12-06: arriba de todo, **escribir los evaluadores de las confirmaciones** que faltan (uno
+por día de rutina; lista arriba), porque su plazo es fijo (2027-01-18) y escribirlos con los datos a la vista sería un
+riesgo. Tercera semana sin estudio nuevo: las búsquedas solo dieron variantes de lo ya probado o cosas que no se pueden
+probar con datos públicos desde la nube. El **domingo 2026-12-13** la rutina añade `tbot research study62` a la cola.
+El resto, igual.
 
 Repriorización del 2026-11-29: sin cambios de orden. Segunda semana seguida sin estudio nuevo (la búsqueda diaria
 solo halló variantes de lo ya probado o cosas que no se pueden probar con datos públicos). Lo siguiente con fecha es el
