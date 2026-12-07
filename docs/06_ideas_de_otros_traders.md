@@ -548,3 +548,20 @@ preguntas de la idea 5b (docs/10):
 - Para medirlo haría falta el historial de 1 min de Pyth (`benchmarks.pyth.network`), que no abre desde aquí.
 
 Queda como idea 5b de baja prioridad, con un paso concreto para una sesión local (docs/10).
+
+## 3s. Microestructura y reversión, 4.ª pasada del lunes (2026-12-07, solo resúmenes del buscador)
+
+arxiv.org no se pudo abrir (límite de comprobaciones de la red de la nube); todo sale de los resúmenes del buscador.
+- **Nuevo:** *Short-horizon mean reversion in cryptocurrency markets: a matched cross-market measurement*
+  (https://arxiv.org/pdf/2608.21888, 2026). Según el resumen: en 183 pares de cripto hay reversión a 15 min (el signo del
+  siguiente cuarto de hora tiende a ir contra el anterior) fuera de muestra, y en 187 acciones y ETF de EE. UU. es demasiado
+  débil. No se pudo leer el tamaño del efecto ni si sobrevive a costos.
+  - Lectura: es una reversión de 15 min sobre 15 min; nuestro modelo de 15 min (Estudios 18, 60 y 67) ya ve los
+    retornos de 15 y 60 min como variables (`cum15`, `cum60`) y no pasó con pago 85 % (Estudio 18). Probarla sola sería una
+    variante de lo ya probado; queda anotada sin estudio. Si algún día se lee el texto y el efecto supera ~54 % de signo,
+    pasaría a idea con su propio pre-registro (datos hasta el 2026-10-25).
+- Ya conocidos: efecto del cuarto de hora (2607.09426), microestructura explicable (2602.00776), Krohn, Mueller y Whelan
+  (las 17:00 de NY, mayor diferencial y menor volumen; base de la reversión nocturna), CME sobre la pausa de 17:00–18:00
+  NY (https://www.cmegroup.com/news/2026/when-fx-futures-pause.html).
+- Procesos de Hawkes sobre el libro de BTC/USD (Springer, https://link.springer.com/article/10.1007/s10203-026-00570-z):
+  necesitan el flujo de eventos del libro, que no es público (misma conclusión que la sección 3q).

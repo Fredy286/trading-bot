@@ -1892,3 +1892,39 @@ Vigilancia de canales (03:55 UTC de hoy) y cadena del libro de OKX (09:55 UTC de
   antes del 18 de enero. La que usa tu demo (segundo 50) sí está congelada.
 - El 13 de diciembre se hace, una sola vez, la prueba de OKX (comprar al favorito al minuto 1).
 - Todo lo automático sigue funcionando (40 días registrados). Solo demo; no operes con dinero real.
+
+## 2026-12-07 (autónoma)
+
+**Tema del día (lunes):** literatura y microestructura; además, el siguiente evaluador pendiente (docs/10, prioridad 1).
+
+**Preparación:** sin ramas de rutina pendientes; cola de estudios vacía y todo lo hecho ya documentado. Registro diario:
+41 días en todas las carpetas (`tbot registro resumen`, solo conteos). Vigilancia de canales (03:23 UTC) y libro de OKX
+(09:08 UTC) siguen corriendo.
+
+**Búsquedas (solo resúmenes; arxiv.org no abrió por límite de la red):**
+- reversión de 15 min en 183 pares de cripto, débil en acciones (https://arxiv.org/pdf/2608.21888): variante de lo ya
+  probado (Estudio 18, sin señal con pago 85 %); sin estudio. Detalle en docs/06, 3s;
+- lo demás ya estaba anotado: efecto del cuarto de hora (2607.09426), microestructura explicable (2602.00776), Krohn,
+  Mueller y Whelan y la pausa de CME a las 17:00 NY (https://www.cmegroup.com/news/2026/when-fx-futures-pause.html),
+  Hawkes sobre el libro (https://link.springer.com/article/10.1007/s10203-026-00570-z; necesita datos no públicos).
+
+**Hecho hoy: evaluador del Estudio 35** (ETH con p ≥ 0,60; `tbot research study35`, `research/confirmacion_eth.py`, 6
+pruebas sintéticas), al pie del pre-registro, con nota de procedimiento fechada en docs/01. No se leyó ninguna fila del
+registro de ETH. Conteo permitido: 85 señales en 41 días y **ninguna con p ≥ 0,60**, así que casi seguro terminará
+«sin muestra suficiente», como ya advertía su nota del 2026-10-29. No se cambia nada.
+
+**Estudio nuevo:** ninguno.
+
+**Pendientes con fecha**
+- 2026-12-13: Estudio 62, evaluación única (añadir `tbot research study62` a la cola).
+- Antes del 2027-01-18: evaluadores que faltan (12, 14, 15, 19, 29, 40, 43, 44, 46, 52, 68, 69) y decisión sobre H16a.
+- 2027-01-12: horario del blitz en IQ Option (Fredy). 2027-01-19: confirmaciones y apertura del registro.
+  2027-01-31: veredicto de canales.
+
+**Para Fredy**
+- Hoy leí artículos nuevos: uno dice que en cripto el cuarto de hora siguiente tiende a ir al revés del anterior, pero
+  eso ya lo habíamos probado a nuestro modo y no daba para ganar. Nada nuevo que probar.
+- Dejé listo el «programa de calificación» de la señal de ETH para enero, antes de ver resultados.
+- Aviso honesto: la señal de ETH con confianza alta (p ≥ 0,60) no ha salido ni una vez en 41 días; en enero
+  probablemente dirá «no hubo suficientes operaciones para saber».
+- Todo lo automático sigue funcionando. Solo demo; no operes con dinero real.

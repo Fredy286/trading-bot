@@ -292,12 +292,12 @@ Lo detallado está en docs/01 (pre-registros y resultados), docs/06 (ideas de te
 **Inventario de las confirmaciones (revisión del sábado 2026-12-05).** Escribir el código de evaluación ANTES de que
 se abran los datos es parte de la honestidad del método (código congelado antes del resultado). Estado hoy:
 - **Con comando listo, que se niega a correr antes de su fecha:** Estudios 16 (H16b, `study16conf`) y 21 (`study21`)
-  (escritos el 2026-12-06), 49, 55 (2026-12-05), 56, 58, 60, 62, 64, 70, 71 y 72.
+  (escritos el 2026-12-06), 35 (`study35`, 2026-12-07), 49, 55 (2026-12-05), 56, 58, 60, 62, 64, 70, 71 y 72.
 - **Decisión pendiente (antes del 2027-01-18): H16a** no tiene modelo congelado (solo se congeló H16b). Congelar uno
   con datos ≤ 2026-10-25 y evaluarlo con velas nuevas por la cola, o declararla no evaluada (nota en docs/01).
 - **SIN comando de evaluación todavía (escribir uno por día hábil de rutina, siguiendo su pre-registro al pie de la
   letra, con pruebas sintéticas y sin abrir el registro):** 12, 14 y 15 (velas de Binance posteriores al 2026-10-25,
-  por la cola de GitHub); 19 (registro de BTC H16b, cuarto de hora); 29 (ticks de HistData); 35 (registro de ETH); 40 (Deriv);
+  por la cola de GitHub); 19 (registro de BTC H16b, cuarto de hora); 29 (ticks de HistData); 40 (Deriv);
   43, 44 y 46 (registro del blitz y precio compuesto); 52 (registro `blitz_eth`); 68 y 69 (registros `granblitz` y
   `gran15`). Plazo: antes del 2027-01-18. Prioridad: los de registro sellado (ya tienen sus datos guardados), luego
   los que dependen de descargas.

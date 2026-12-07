@@ -371,8 +371,8 @@ Fase 2 y bajo condiciones estrictas, ejecutar automáticamente.
    - **docs/06_ideas_de_otros_traders.md:** catálogo vivo de ideas de terceros probadas, errores típicos,
      estudios sobre traders de redes y lista de señales de estafa. El usuario NO quiere comprar nada: busca
      piezas para pulir el modelo propio. Añadir ahí cada idea nueva.
-   - **Evaluadores de las confirmaciones (2026-12-06):** con comando listo 16 (H16b, `study16conf`), 21, 49, 55, 56, 58,
-     60, 62, 64, 70, 71, 72; faltan 12, 14, 15, 19, 29, 35, 40, 43, 44, 46, 52, 68, 69 (escribirlos antes del 2027-01-18;
+   - **Evaluadores de las confirmaciones (2026-12-07):** con comando listo 16 (H16b, `study16conf`), 21, 35, 49, 55, 56, 58,
+     60, 62, 64, 70, 71, 72; faltan 12, 14, 15, 19, 29, 40, 43, 44, 46, 52, 68, 69 (escribirlos antes del 2027-01-18;
      inventario en docs/10). H16a no tiene modelo congelado: decidir antes del 2027-01-18.
    - **Pendientes:** auditor de señales de terceros y gestión/diario para la demo.
 
