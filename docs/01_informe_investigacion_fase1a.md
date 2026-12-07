@@ -2971,6 +2971,20 @@ probabilidades, no aciertos.
 Si sigue así, H35 terminará con «sin muestra suficiente». No se cambia nada: el modelo y el umbral quedan
 congelados.
 
+**Nota de procedimiento del Estudio 35 (2026-12-07, rutina; ANTES de abrir `results/registro/eth/`, sellado hasta el
+2027-01-19; no se leyó ninguna fila del registro).** Evaluador `tbot research study35`
+(`src/tradingbot/research/confirmacion_eth.py`, 6 pruebas sintéticas), al pie del pre-registro:
+- muestra: señales del registro diario de ETH del modelo `ETHUSDT-anticipada-k50-L10-02b1e4`, velas del 2026-10-26 al
+  2027-01-18, EV ≥ 0,02 (pago 85 %, empate reembolsado) y p ≥ 0,60; una fila por vela;
+- criterios: ≥ 100 operaciones (con empates) y binomial exacta unilateral p < 0,05 frente a 54,05 % (ganadas sobre
+  ganadas + perdidas);
+- veredicto: «CONFIRMA» si se cumplen ambos; «SIN MUESTRA SUFICIENTE» si hay menos de 100 operaciones (como dice el
+  pre-registro: no refuta la idea); si no, «NO CONFIRMA»;
+- informativo: Wilson 95 % bilateral, ganancia total y EV medio, y todas las señales sin umbral;
+- la etiqueta robusta (promedio de los 5 últimos segundos) NO está en el registro; queda sin calcular (informativa);
+- se niega a correr antes del 2027-01-19, si falta algún día del registro o si ya existe
+  `results/estudio35/confirmacion.json` (una sola evaluación).
+
 ## Estudio 36 — ¿la reversión nocturna existe en el precio de un bróker (Deriv)? (pre-registro, 2026-10-29, ANTES de descargar velas históricas de Deriv)
 
 **Origen:** docs/10, idea 7. Los Estudios 25–31 midieron con precios de HistData. Una plataforma de binarias liquida
