@@ -286,19 +286,23 @@ Lo detallado está en docs/01 (pre-registros y resultados), docs/06 (ideas de te
   (partida al abrir, cierre al final; fuente secundaria). Ventana fija de 15 min y libro con bots: dos razones por las
   que nuestra reversión de 3–5 min probablemente no sobreviva allí (Estudios 39 y 59). Los jueves ya no rinden en la
   nube: las páginas que deciden (Kalshi, Pyth, CFTC) no abren desde aquí.
+- **Historial verificado, 4.ª pasada (2026-12-08; docs/06, 3t):** en 1,72 millones de cuentas de Polymarket (LBS y
+  Yale, según la prensa) solo el 3,14 % gana con habilidad, medida contra un placebo de signos al azar; los ganadores
+  «parecen bots». Nada nuevo que copiar; los martes ya no dan piezas nuevas desde la nube (las páginas de cuentas no
+  abren). Usar el martes para los evaluadores pendientes si la búsqueda no da nada.
 
 ## Ideas pendientes (prioridad de arriba abajo; repriorizado el 2026-12-06)
 
 **Inventario de las confirmaciones (revisión del sábado 2026-12-05).** Escribir el código de evaluación ANTES de que
 se abran los datos es parte de la honestidad del método (código congelado antes del resultado). Estado hoy:
 - **Con comando listo, que se niega a correr antes de su fecha:** Estudios 16 (H16b, `study16conf`) y 21 (`study21`)
-  (escritos el 2026-12-06), 35 (`study35`, 2026-12-07), 49, 55 (2026-12-05), 56, 58, 60, 62, 64, 70, 71 y 72.
+  (escritos el 2026-12-06), 35 (`study35`, 2026-12-07), 49, 52 (`study52`, 2026-12-08), 55 (2026-12-05), 56, 58, 60, 62, 64, 70, 71 y 72.
 - **Decisión pendiente (antes del 2027-01-18): H16a** no tiene modelo congelado (solo se congeló H16b). Congelar uno
   con datos ≤ 2026-10-25 y evaluarlo con velas nuevas por la cola, o declararla no evaluada (nota en docs/01).
 - **SIN comando de evaluación todavía (escribir uno por día hábil de rutina, siguiendo su pre-registro al pie de la
   letra, con pruebas sintéticas y sin abrir el registro):** 12, 14 y 15 (velas de Binance posteriores al 2026-10-25,
   por la cola de GitHub); 19 (registro de BTC H16b, cuarto de hora); 29 (ticks de HistData); 40 (Deriv);
-  43, 44 y 46 (registro del blitz y precio compuesto); 52 (registro `blitz_eth`); 68 y 69 (registros `granblitz` y
+  43, 44 y 46 (registro del blitz y precio compuesto); 68 y 69 (registros `granblitz` y
   `gran15`). Plazo: antes del 2027-01-18. Prioridad: los de registro sellado (ya tienen sus datos guardados), luego
   los que dependen de descargas.
 

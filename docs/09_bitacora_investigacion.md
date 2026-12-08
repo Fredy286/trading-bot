@@ -1928,3 +1928,45 @@ registro de ETH. Conteo permitido: 85 señales en 41 días y **ninguna con p ≥
 - Aviso honesto: la señal de ETH con confianza alta (p ≥ 0,60) no ha salido ni una vez en 41 días; en enero
   probablemente dirá «no hubo suficientes operaciones para saber».
 - Todo lo automático sigue funcionando. Solo demo; no operes con dinero real.
+
+## 2026-12-08 (autónoma)
+
+**Tema del día (martes):** estrategias de otras personas con historial verificado; además, el siguiente evaluador
+pendiente (docs/10, prioridad 1).
+
+**Preparación:** sin ramas de rutina pendientes; cola de estudios vacía y todo lo hecho ya documentado. Registro diario:
+42 días en todas las carpetas (`tbot registro resumen`, solo conteos). Vigilancia de canales y libro de OKX (02:06 UTC de
+hoy) siguen corriendo.
+
+**Búsquedas (solo resúmenes; ideas.repec.org y kucoin.com no abren desde la nube; detalle en docs/06, 3t):**
+- Polymarket, 1,72 millones de cuentas (LBS y Yale, según
+  https://www.theblock.co/amp/post/398902/skilled-polymarket-traders-are-a-3-minority-and-everyone-else-funds-their-gains-study):
+  3,14 % «ganadores con habilidad», separados de la suerte con un placebo de signos al azar;
+- Motley Fool (https://www.fool.com/research/prediction-markets-vs-stock-market-returns/): > 82 % de ~313 000 billeteras
+  perdió en 2025; el 1 % de arriba se llevó ~85 % de las ganancias;
+- acierto alto con pérdidas: minoristas 63,8 % de acierto con relación ganancia/pérdida 0,5
+  (https://briefglance.com/articles/retail-traders-win-64-of-trades-but-still-lose-money-report-finds).
+- Lectura: nada que copiar; confirma que quien gana es una minoría rápida e informada (riesgo de selección adversa que
+  mide el Estudio 56). Sin estudio.
+
+**Hecho hoy: evaluador del Estudio 52** (blitz de ETH, H52a todas y H52b p ≥ 0,57; `tbot research study52`,
+`research/study52.py`, 5 pruebas sintéticas), con nota de procedimiento fechada en docs/01 (commit 07e6878, antes del
+código 464c66b): lo que el pre-registro no decía se tomó de la implementación del Estudio 51. Se niega a correr antes del
+2027-01-19, exige todos los días registrados, amplía la muestra contando solo operaciones y evalúa cada hipótesis una
+vez. **Transparencia:** al mirar la estructura del registro `blitz_eth` se vio por descuido una sola fila (la primera
+del 2026-10-26, con su resultado). No cambia nada; queda anotado en la nota de docs/01.
+
+**Estudio nuevo:** ninguno.
+
+**Pendientes con fecha**
+- 2026-12-13: Estudio 62, evaluación única (añadir `tbot research study62` a la cola).
+- Antes del 2027-01-18: evaluadores que faltan (12, 14, 15, 19, 29, 40, 43, 44, 46, 68, 69) y decisión sobre H16a.
+- 2027-01-12: horario del blitz en IQ Option (Fredy). 2027-01-19: confirmaciones y apertura del registro.
+  2027-01-31: veredicto de canales.
+
+**Para Fredy**
+- Hoy busqué gente con historial verificado que acierte mucho. Un estudio grande de Polymarket dice que solo 3 de cada
+  100 cuentas ganan por habilidad, y parecen robots. Nada que copiar.
+- Dejé listo el «programa de calificación» de la señal blitz de ETH para enero, antes de ver resultados.
+- Recuerda: en IQ Option el blitz de ETH es OTC (precio propio), así que esa señal es solo una medida científica.
+- Todo lo automático sigue funcionando (42 días registrados). Solo demo; no operes con dinero real.

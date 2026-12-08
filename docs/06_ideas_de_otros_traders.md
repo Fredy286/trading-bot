@@ -565,3 +565,31 @@ arxiv.org no se pudo abrir (límite de comprobaciones de la red de la nube); tod
   NY (https://www.cmegroup.com/news/2026/when-fx-futures-pause.html).
 - Procesos de Hawkes sobre el libro de BTC/USD (Springer, https://link.springer.com/article/10.1007/s10203-026-00570-z):
   necesitan el flujo de eventos del libro, que no es público (misma conclusión que la sección 3q).
+
+## 3t. Historial verificado, 4.ª pasada del martes (2026-12-08, solo resúmenes del buscador)
+
+Las páginas no se pudieron abrir desde la nube (ideas.repec.org y kucoin.com no resuelven); todo sale de los resúmenes
+del buscador y de noticias que citan los trabajos.
+- **Polymarket, 1,72 millones de cuentas (2023–2025), documento de trabajo de London Business School y Yale** (según
+  https://www.theblock.co/amp/post/398902/skilled-polymarket-traders-are-a-3-minority-and-everyone-else-funds-their-gains-study
+  y https://news.bitcoin.com/polymarket-study-finds-3-14-drive-accuracy/): solo el **3,14 %** son «ganadores con
+  habilidad» (su flujo predice el movimiento corto del precio y el resultado final); 29,0 % «ganadores con suerte»,
+  61,4 % «perdedores con suerte» y 6,4 % «perdedores sin habilidad». Para separar habilidad de suerte usan un método de
+  **signos al azar** (comparan con lo que daría apostar con el mismo tamaño y el lado sorteado), que es nuestra prueba
+  placebo. Junto con los creadores de mercado se llevan más del 30 % de las ganancias.
+- **Motley Fool, ~313 000 billeteras de Polymarket** (https://www.fool.com/research/prediction-markets-vs-stock-market-returns/):
+  más del 82 % perdió en lo resuelto en 2025; el 1 % de arriba se llevó ~85 % de las ganancias. Bloomberg (2026-04-29,
+  https://bloomberg.com/news/newsletters/2026-04-29/most-traders-lose-on-polymarket-and-winners-look-like-bots): los
+  ganadores «parecen bots».
+- **Acierto alto que engaña** (blogs y un informe de prensa, cifras ilustrativas): un informe de abril de 2026 da un
+  acierto medio de 63,8 % de los minoristas con una relación ganancia/pérdida de 0,5, es decir, pierden
+  (https://briefglance.com/articles/retail-traders-win-64-of-trades-but-still-lose-money-report-finds); los rastreadores
+  de billeteras inflan el acierto contando mercados casi decididos (99 % → 63–71 %).
+- **Lectura para el bot (sin estudio):**
+  - lo que ya sabíamos se repite con otra base de datos: quien gana de forma repetida es una minoría que opera como una
+    máquina (rápida, con flujo informado) o que deja la orden puesta; no hay reglas sencillas que copiar;
+  - la pieza útil es el **método**: medir la habilidad contra un placebo de signos al azar con el mismo tamaño. Ya lo
+    hacemos en los estudios de canales (Estudio 32) y en la verificación adversaria; no hace falta nada nuevo;
+  - refuerza el aviso del Estudio 59: en los mercados «sube/baja» la contraparte suele ser esa minoría informada; la
+    respuesta para OKX la da el Estudio 56 (libro grabado), no una búsqueda más.
+- Darwinex, eToro y Myfxbook: la búsqueda no dio nada nuevo frente a las secciones 3b y 3c.
