@@ -4243,6 +4243,26 @@ Lista de activos de IQ Option ese sábado:
    además es la contraparte. Ningún modelo de este proyecto aplica a ellos.
 4. **Siguiente:** Solana es la única otra criptomoneda con blitz de precio real → Estudio 53.
 
+**Nota de procedimiento al Estudio 52 (2026-12-08, rutina; ANTES de abrir el registro sellado y sin cambiar ningún
+criterio).** El código de evaluación (`research/study52.py`, `tbot research study52 [--hipotesis H52a|H52b]`) se
+escribió hoy, sin calcular nada con datos posteriores al 2026-10-25. Al leer la estructura del registro `blitz_eth`
+para escribirlo se vio por descuido una sola fila (la primera del 2026-10-26); no cambia nada. Lo que el pre-registro no
+fijaba con palabras se toma, tal cual, de la implementación del Estudio 51 que este confirma (`study20.evaluate`):
+- política: modelo `ETHUSDT-blitz3-compuesto-5d7319`, `ev86` ≥ 0,02; H52b además `p057` (p de la dirección ≥ 0,57,
+  sin redondeo);
+- operaciones (criterio 1): señales con resultado del compuesto de 3 bolsas «gana», «pierde» o «empate» (el empate se
+  reembolsa y cuenta como operación, como en el 51); acierto, binomial exacta unilateral y Wilson bilateral 95 % sobre
+  las que no empatan, frente a 1/1,86 = 53,76 %;
+- criterio 4: lo mismo con `resultado_iq` (4 bolsas, pesos del Estudio 47), solo en las señales que lo tienen (los días
+  sin Gate quedan fuera y se informan, nota del 2026-11-14);
+- criterio 5: ganancia +0,86 / −1 / 0 (empate); remuestreo de semanas ISO completas (semana de la vela), 1 000
+  remuestreos, semilla 12345, intervalo bilateral 97,5 % (cuantiles 1,25 % y 98,75 %); pasa si el límite inferior > 0;
+- ampliación del criterio 1: para fijar dónde termina la muestra solo se CUENTAN operaciones (nunca si ganan); se
+  añaden días enteros seguidos desde el 2027-01-19 hasta llegar a 300, como mucho hasta el 2027-04-26. Cada hipótesis
+  se evalúa una sola vez, cuando su muestra está completa y registrada día por día (ítem 54); si al tope no llega a 300,
+  queda «sin datos suficientes»;
+- informativo: horario del usuario, CALL/PUT por separado y días sin Gate.
+
 ## Estudio 53 — blitz de Solana en IQ Option con la receta del Estudio 42 (pre-registro, 2026-11-07, ANTES de calcular nada de SOL con el compuesto)
 
 **Origen:**
