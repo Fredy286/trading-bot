@@ -9,6 +9,14 @@ name: Libro de OKX (Estudio 56)
 # horario de GitHub no sirve para esto: el 2026-11-08 la ejecución de las 06:03 no ocurrió, la de las 12:03 empezó a
 # las 13:05 y la de las 18:03 a las 21:53 (registro de errores 57). El horario (cada hora) solo hace de VIGÍA: si no hay
 # ninguna grabación en curso ni en espera, relanza la cadena. Después del 2027-04-26 (fin del Estudio 56) no lanza más.
+# Si «grabar» no confirma que lanzó la siguiente (su salida «lanzada»: GitHub perdió su máquina o se agotaron los
+# intentos), el trabajo RELEVO la relanza desde otra máquina en cuanto GitHub da «grabar» por terminado (con la máquina
+# perdida del 2026-12-07, al vencer su tiempo: 6 h después). Hace falta porque en la práctica el vigía corre unas 3
+# veces al día, no 24 (huecos del 2026-11-16, del 2026-11-30 y del 2026-12-07, este de 17 h). Vigía y relevo
+# reintentan la consulta a GitHub y, si sigue fallando, relanzan igual: un lanzamiento de más no hace daño (el grupo de
+# concurrencia deja una sola grabación en espera). Si lo grabado no se puede subir, «Guardar en la rama» FALLA a la
+# vista y lo grabado queda como artefacto 90 días (antes quedaba en verde sin subir nada). Registro de errores 62, 65
+# y 66.
 
 on:
   schedule:
@@ -37,10 +45,24 @@ jobs:
       - name: Relanzar la cadena si se cortó
         run: |
           if [ "$(date -u +%Y%m%d)" -gt 20270426 ]; then echo "El Estudio 56 terminó"; exit 0; fi
-          vivas=$(gh run list --workflow libro_okx.yml --event workflow_dispatch --limit 20 --json status \
-                  --jq '[.[] | select(.status != "completed")] | length')
-          if [ "$vivas" -gt 0 ]; then echo "La cadena sigue viva ($vivas en curso o en espera)"; exit 0; fi
-          echo "La cadena se cortó: se relanza"
+          # Se reintenta la consulta: con «bash -e», un error 5xx o el límite de la API mataba el paso sin relanzar.
+          vivas=""
+          for i in 1 2 3; do
+            if vivas=$(gh run list --workflow libro_okx.yml --event workflow_dispatch --limit 20 --json status \
+                --jq '[.[] | select(.status != "completed")] | length'); then
+              case "$vivas" in ''|*[!0-9]*) ;; *) break ;; esac
+            fi
+            vivas=""
+            if [ "$i" -lt 3 ]; then sleep 10; fi
+          done
+          if [ -z "$vivas" ]; then
+            # Un lanzamiento de más no hace daño: el grupo de concurrencia deja una sola grabación en espera.
+            echo "::warning::No se pudo consultar la cadena (3 intentos): se relanza igual"
+          elif [ "$vivas" -gt 0 ]; then
+            echo "La cadena sigue viva ($vivas en curso o en espera)"; exit 0
+          else
+            echo "La cadena se cortó: se relanza"
+          fi
           gh workflow run libro_okx.yml --ref "${{ github.ref_name }}"
 
   grabar:
@@ -50,6 +72,8 @@ jobs:
     permissions:
       contents: write
       actions: write
+    outputs:
+      lanzada: ${{ steps.lanzar.outputs.ok }}   # «1» solo si se lanzó la siguiente grabación (lo mira «relevo»)
     env:
       PYTHONIOENCODING: utf-8
       PYTHONPATH: src
@@ -70,6 +94,7 @@ jobs:
           wait $DENTRO || echo "La grabación dentro de la ventana falló (no afecta al Estudio 56)"
           tail -3 dentro.log || true
       - name: Guardar en la rama
+        id: guardar
         if: always()
         run: |
           git config user.name "github-actions[bot]"
@@ -78,17 +103,87 @@ jobs:
           git add results/okx_dentro/ 2>/dev/null || true
           git commit -m "Libro de OKX $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]" || exit 0
           for i in 1 2 3 4 5 6; do
-            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break
+            if git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            git rebase --abort 2>/dev/null || true  # un rebase a medias bloquearía los intentos siguientes
             sleep $((i * 5))
           done
+          # No se pudo subir (antes el paso quedaba en verde y lo grabado se perdía sin aviso; registro de errores
+          # 65): se copia lo de este commit para el artefacto (HEAD~1 existe: el commit se hizo sobre el de la copia) y
+          # el paso FALLA.
+          git diff --name-only -z --diff-filter=d HEAD~1 HEAD > "$RUNNER_TEMP/libro_sin_subir.lst" \
+            && mkdir -p "$RUNNER_TEMP/libro_sin_subir" \
+            && xargs -0 -r cp --parents -t "$RUNNER_TEMP/libro_sin_subir/" -- < "$RUNNER_TEMP/libro_sin_subir.lst" \
+            || echo "::warning::No se pudo copiar todo lo grabado para el artefacto"
+          echo "::error::No se pudo subir la grabación a ${GITHUB_REF_NAME} tras 6 intentos; queda en el artefacto «libro-sin-subir-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}» (90 días)."
+          exit 1
       - name: Lanzar la siguiente grabación
+        id: lanzar
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [ "$(date -u +%Y%m%d)" -gt 20270426 ]; then echo "El Estudio 56 terminó: no se lanza otra"; exit 0; fi
           for i in 1 2 3 4 5; do
+            if gh workflow run libro_okx.yml --ref "${GITHUB_REF_NAME}"; then
+              echo "ok=1" >> "$GITHUB_OUTPUT"  # solo si se lanzó; sin esto, «relevo» relanza desde otra máquina
+              exit 0
+            fi
+            sleep $((i * 10))
+          done
+          echo "::warning::No se lanzó la siguiente grabación (5 intentos); «relevo» lo intentará desde otra máquina"
+      - name: Conservar lo grabado como artefacto
+        if: always() && steps.guardar.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: libro-sin-subir-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/libro_sin_subir/
+          retention-days: 90
+          if-no-files-found: warn
+
+  relevo:
+    # Corre en OTRA máquina cuando «grabar» no confirma que lanzó la siguiente grabación (salida «lanzada» distinta
+    # de «1»): GitHub perdió su máquina («The hosted runner lost communication with the server», 2026-11-16 y
+    # 2026-11-30; el 2026-12-07 la dio por «cancelled» al vencer el tiempo; ahí no corre ni un paso más, ni los
+    # «if: always()», y la salida queda vacía) o el paso «Lanzar» agotó sus intentos. Relanza la cadena si no hay otra
+    # grabación en curso o en espera. Si «grabar» falló pero sí lanzó la siguiente, se salta: así no ocupa el grupo de
+    # concurrencia ni la retrasa. Después del 2027-04-26 corre, pero no relanza. Registro de errores 62, 65 y 66.
+    needs: grabar
+    if: always() && github.event_name == 'workflow_dispatch' && needs.grabar.outputs.lanzada != '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Relanzar si «grabar» no lanzó la siguiente
+        run: |
+          if [ "$(date -u +%Y%m%d)" -gt 20270426 ]; then echo "El Estudio 56 terminó"; exit 0; fi
+          # Se reintenta la consulta (con «bash -e», un error 5xx o el límite de la API mataba el paso sin relanzar) y,
+          # si sigue fallando, se relanza igual: un lanzamiento de más no hace daño (el grupo de concurrencia deja una
+          # sola grabación en espera).
+          otras=""
+          for i in 1 2 3; do
+            if otras=$(gh run list --workflow libro_okx.yml --event workflow_dispatch --limit 20 \
+                --json databaseId,status \
+                --jq '[.[] | select(.status != "completed" and .databaseId != ${{ github.run_id }})] | length'); then
+              case "$otras" in ''|*[!0-9]*) ;; *) break ;; esac
+            fi
+            otras=""
+            if [ "$i" -lt 3 ]; then sleep 10; fi
+          done
+          if [ -z "$otras" ]; then
+            echo "::warning::No se pudo consultar GitHub (3 intentos): se relanza igual"
+          elif [ "$otras" -gt 0 ]; then
+            echo "La siguiente grabación ya está en curso o en espera ($otras)"; exit 0
+          fi
+          echo "«grabar» terminó (${{ needs.grabar.result }}) sin lanzar la siguiente: se relanza"
+          for i in 1 2 3 4 5; do
             gh workflow run libro_okx.yml --ref "${GITHUB_REF_NAME}" && exit 0
             sleep $((i * 10))
           done
-          echo "No se pudo lanzar la siguiente; el vigía (cada hora) la relanzará"
+          echo "No se pudo relanzar; queda el vigía"
+          exit 1
