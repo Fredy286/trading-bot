@@ -371,9 +371,30 @@ Fase 2 y bajo condiciones estrictas, ejecutar automáticamente.
    - **docs/06_ideas_de_otros_traders.md:** catálogo vivo de ideas de terceros probadas, errores típicos,
      estudios sobre traders de redes y lista de señales de estafa. El usuario NO quiere comprar nada: busca
      piezas para pulir el modelo propio. Añadir ahí cada idea nueva.
-   - **Evaluadores de las confirmaciones (2026-12-09):** con comando listo 16 (H16b, `study16conf`), 19 (`study19conf`, R = 1),
-     21, 35, 49, 52, 55, 56, 58, 60, 62, 64, 70, 71, 72; faltan 12, 14, 15, 29, 40, 43, 44, 46, 68, 69 (escribirlos antes del 2027-01-18;
-     inventario en docs/10). H16a no tiene modelo congelado: decidir antes del 2027-01-18.
+   - **Evaluadores de las confirmaciones (2026-12-09):** con comando listo 16 (H16b, `study16conf`), 19 (`study19conf`,
+     R = 1), 21, 35, 49, 52, 55, 56, 58, 60, 62, 64, 70, 71, 72; faltan 12, 14, 15, 29, 40, 43, 44, 46, 68, 69
+     (escribirlos antes del 2027-01-18; inventario y REGLAS en docs/10). H16a no tiene modelo congelado: decidir antes
+     del 2027-01-18.
+   - **Revisiones adversarias del 2026-12-05 → 12-08 (docs/04, ítems 62–66; notas comunes al final de docs/01):**
+     - el evaluador del 55 se corrigió antes de abrir el registro: intervalo BILATERAL de 97,5 %, como el 54;
+     - 49 y 58 ya no evalúan dos veces; con la muestra incompleta solo dan el conteo, y amplían de 7 en 7 días;
+     - códigos de salida de TODOS los evaluadores: 0 = ya existen sus resultados; 3 = todavía no (muestra incompleta,
+       días sin registrar o, en las miradas, la mirada previa; excepción `SinEvaluar`): la cola deja la orden en
+       [pendientes] y la repite; 1 = error (puerta de fecha, «ya se evaluó» en miradas y 62): FALLÓ, corrida en rojo;
+     - la cola acepta `studyNN`, `studyNNconf` y `studyNN --mirada enero|abril|julio`; guarda con
+       `scripts/guardar_cola.py` (no pisa una evaluación ya subida); si lo evaluado pudo no llegar a la rama, el trabajo
+       «guardia» la desactiva; 240 min por orden; «Ejecutar» y «Guardar» van con `exec` (si GitHub corta el paso, la
+       orden en curso se detiene) y las órdenes se cuentan con `cola_estudios.py --contar`;
+     - **días perdidos (regla mecánica):** un día del registro sin archivo 14 días después lo anota el registro diario en
+       `results/registro/<carpeta>/perdidos.txt` (`tbot registro faltantes --declarar`) y cuenta como registrado y sin
+       señales (ya no se registra aunque sus datos aparezcan después, y si su archivo aparece igual, ningún evaluador lo
+       lee: `dias_perdidos.archivos`). NADIE escribe ese archivo a mano. Todos los informes listan sus días perdidos.
+       `tbot registro faltantes` lista los días que faltan (0 normal, 1 atraso, 2 error: el registro diario termina en
+       rojo);
+     - 16, 21 y 35: filas sin resultado contadas en `sin_resultado`; p ≥ 0,60 con la marca exacta `umbral_060`;
+     - libro de OKX: trabajo `relevo` (según la salida `lanzada`; probado en GitHub el 2026-12-08) y
+       `tbot okx cobertura` (códigos 0/1/2; alerta también si una serie se queda atrás). Hueco del 2026-12-07: 17 h
+       (204 ventanas) por una máquina perdida que GitHub cerró como «cancelled» al vencer su tiempo.
    - **Pendientes:** auditor de señales de terceros y gestión/diario para la demo.
 
 ## Cómo trabajar aquí

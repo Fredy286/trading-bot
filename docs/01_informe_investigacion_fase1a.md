@@ -3965,6 +3965,21 @@ evaluación es única, `tbot research study49` ahora se niega a correr si falta 
 GitHub no es fiable, ítem 46). La ampliación de la ventana, si hiciera falta, solo usa días seguidos ya registrados.
 No cambia datos, reglas, hipótesis ni umbrales (registro de errores, ítem 54).
 
+**Nota de procedimiento (2026-12-06, sesión local; sin mirar ningún acierto ni cambiar criterios):**
+- `tbot research study49` no corre si ya existe `results/estudio49/resultado.json` (evaluación única; antes podía
+  repetirse y sobrescribirlo).
+- La ampliación del criterio 3 va de 7 en 7 días, como la del Estudio 58: el último día de la ventana es el 2027-01-18
+  más 7·k días, con el menor k que da 300 tomadas y 300 saltadas en las dos hipótesis (la ventana es común, como en el
+  código congelado con el pre-registro, 7ac6117). Así el final no depende del día en que corra la cola. El tope
+  «2027-04-26» se lee como en ese código: es el primer día que ya no entra, así que la ventana acaba como mucho el
+  2027-04-25 (el último tramo es de 6 días).
+- Mientras la muestra no llega y la ventana aún puede ampliarse, o falta el archivo de algún día, solo informa conteos
+  (nunca aciertos), no escribe nada y sale con código 3: la cola deja la orden pendiente y la repite en la próxima
+  corrida («se informa el conteo y se amplía»).
+- Si al tope una hipótesis sigue sin llegar, solo esa queda «sin datos suficientes»; la otra se evalúa.
+
+Registro de errores 64 y 65.
+
 ## Estudio 50 — «blitz continuo»: el modelo del blitz decide cada 10 s y no una vez por minuto (pre-registro, 2026-11-07, ANTES de calcular nada con este diseño)
 
 **Origen:** pedido del usuario del 2026-11-07: «la prioridad ahora es tener mejores probabilidades en las señales y
@@ -4234,6 +4249,12 @@ Si aun así no llega, queda «sin datos suficientes».
 - **Si no pasa:** el blitz vuelve a vigilar solo BTC.
 - **Si el usuario comprueba que IQ Option no tiene «Ethereum Blitz»:** el modo de práctica no vigila ETH. El registro
   sigue como medida científica.
+
+**Nota de procedimiento (2026-12-06, sesión local; ANTES de escribir el evaluador y sin abrir el registro):** el
+criterio 5 («intervalo del EV (bootstrap por semanas ISO, 97,5 %) por encima de 0») se calcula como en los Estudios 50
+(0ad5de4) y 51 (596a400), de donde sale la frase: límite inferior del intervalo BILATERAL de 97,5 % (cuantiles 1,25 % y
+98,75 %; `metrics.block_bootstrap_mean` con level = 1 − α) por encima de 0. No es el cuantil 2,5 % (registro de
+errores 63).
 
 **Nota sobre los identificadores de commit de los Estudios 50–52 (2026-11-07):** al subirlos, los commits se
 reordenaron sobre uno automático de la nube («Vigilancia de canales», 18:42 UTC), así que cambiaron de identificador.
@@ -4541,6 +4562,32 @@ datos posteriores al 2026-10-25 a la vista. Lo que el pre-registro no fijaba con
   confirma;
 - informativo extra: al alza y a la baja por separado.
 
+**Corrección de la nota de procedimiento (2026-12-06, sesión local; ANTES de abrir el registro sellado, sin ningún
+acierto posterior al 2026-10-25 a la vista).** La nota anterior fijó el criterio 4 como «cuantil 2,5 % (unilateral)», y
+eso sí cambiaba el criterio. El Estudio 54 usa las mismas palabras («intervalo del EV por acción (bootstrap por semanas
+ISO, 97,5 %)») y su código, del mismo commit que su pre-registro (e4bd5d9), lo calcula como intervalo BILATERAL de
+97,5 % (cuantiles 1,25 % y 98,75 %; `metrics.block_bootstrap_mean` con level = 1 − α). Su resultado se publicó así en
+1067c6f, el commit que pre-registró este estudio. Cuando el autor quiso un límite unilateral lo escribió («97,5 %
+unilateral», «cuantil α»). Queda así:
+- **criterio 4:** límite inferior del intervalo bilateral de 97,5 % del EV medio por acción (10 000 remuestreos de
+  semanas ISO completas con reemplazo, semilla 55; la semana es la del inicio de la ventana) por encima de 0. Es más
+  exigente que la nota anterior (registro de errores 63);
+- la ventana del 2026-10-26 00:00 UTC se decidió el 2026-10-25 a las 23:59:50 y el registro empieza el 2026-10-26: la
+  muestra empieza en la ventana de las 00:05 (como mucho 1 operación; se espera menos de 0,1);
+- `tbot research study55` sale con código 0 cuando ya existen los resultados de todas las hipótesis pedidas (evaluadas en
+  esa corrida o antes) y con código 3 mientras falte alguno (muestra incompleta o días sin registrar): la cola de GitHub
+  deja la orden pendiente y la repite en la próxima corrida (registro de errores 65).
+
+Nada más cambia.
+
+**Precisión de la nota del 2026-12-05 (2026-12-08, sesión local; ANTES de abrir el registro sellado, sin cambiar
+ningún criterio).** En esa nota, «0,5312» y «z = 1,96» son redondeos. El código usa los valores exactos, y así se queda:
+- costo y equilibrio = 0,52 + 0,045 × 0,52 × 0,48 = **0,531232**: la fórmula del pre-registro (su «0,0112» es 0,011232
+  redondeado), la misma que usó el Estudio 54 y con la que el registro elige las señales;
+- z = **1,959964** (cuantil 97,5 % de la normal) en el intervalo de Wilson.
+Solo importa en casos al borde: 179 aciertos de 304 dan p = 0,02503 frente a 0,531232 y NO pasan el criterio 2 (frente
+a 0,5312 darían 0,02497). Una prueba de tests/test_study55.py fija ese caso (registro de errores 66).
+
 ## Estudio 56 — las señales de OKX al precio real del libro (pre-registro, 2026-11-08, ANTES de grabar el libro de las ventanas del estudio y de mirar resultados posteriores al 2026-10-25)
 
 **Origen.** La comprobación del 2026-11-07/08 (docs/03, 2.3) mostró tres cosas que el Estudio 55 no cuenta:
@@ -4627,6 +4674,21 @@ se corta. No cambia nada del análisis.
   real sigue requiriendo la autorización expresa y específica del usuario.
 - **Si no pasa:** la ventaja del Estudio 54 no sobrevive al libro real, aunque el Estudio 55 pase. Sin señal para
   operar.
+
+**Nota operativa (2026-12-06, sesión local; sin unir ninguna foto con su resultado):** GitHub perdió la máquina de dos
+grabaciones y quedaron sin foto, en ETH y BTC, 95 ventanas de 5 min el 2026-11-16 (03:35 → 11:25 UTC) y 101 el
+2026-11-30/12-01 (17:55 → 02:15 UTC). Este pre-registro ya lo cubre: se excluyen como «sin foto» y se informan como
+cobertura (hasta el 2026-12-05, 97,4 % de las ventanas con foto válida de −10 s, frente al 90 % supuesto en la
+potencia). Nada cambia. Desde el 2026-12-06 un trabajo de relevo relanza la cadena en cuanto se pierde una máquina y
+`tbot okx cobertura` lista los huecos (registro de errores 62).
+
+**Corrección de la nota operativa anterior (2026-12-08, sesión local; sin unir ninguna foto con su resultado):** la
+última frase era inexacta. El relevo se subió a GitHub el 2026-12-08 (antes solo estaba en la copia local) y relanza la
+cadena cuando GitHub da por terminado el trabajo «grabar», lo que puede tardar horas. El 2026-12-07 GitHub perdió otra
+máquina y no cerró la grabación hasta que venció su tiempo (6 h después, como «cancelled»); el vigía tardó 11 h más: sin
+foto 204 ventanas en ETH y BTC (2026-12-07 09:10 → 2026-12-08 02:05 UTC). Del 2026-11-11 13:45 al 2026-12-08 13:40 UTC
+quedan con foto el 94,7 % (ETH) y el 94,8 % (BTC) de las ventanas, todavía por encima del 90 % supuesto en la potencia.
+Nada cambia: se excluyen y se informan como cobertura (registro de errores 66).
 
 ## Estudio 57 — ¿la manipulación del cierre de los contratos de 5 min de Polymarket dejó huella en Binance y en nuestro modelo de BTC? (pre-registro, 2026-11-09, ANTES de calcular nada con este diseño)
 
@@ -4786,6 +4848,17 @@ existía; otro modelo).
 
 **Evaluación:** una sola vez, después del 2027-01-19 (sello del registro), con `tbot research study58`, que se niega a
 correr antes y si falta el archivo de algún día de la ventana (igual que el Estudio 49).
+
+**Nota de procedimiento (2026-12-06, sesión local; sin mirar ningún acierto ni cambiar criterios):**
+- `tbot research study58` no corre si ya existe `results/estudio58/resultado.json` (evaluación única; antes podía
+  repetirse y sobrescribirlo).
+- La ampliación «de 7 en 7» usa una rejilla fija: el último día de la ventana es el 2027-01-18 más 7·k días (el menor k
+  que da 500 señales M5 sin empate). Así el final no depende del día en que corra la cola. El tope es el del código
+  congelado con el pre-registro (4e21135, que lo toma del Estudio 49): la ventana acaba como mucho el 2027-04-25.
+- Mientras no llega y la ventana aún puede ampliarse, o falta el archivo de algún día, solo informa el conteo (nunca
+  aciertos), no escribe nada y sale con código 3: la cola deja la orden pendiente y la repite en la próxima corrida.
+
+Registro de errores 64 y 65.
 
 ## Estudio 59 — ¿el mercado ya sabía lo que sabe nuestro modelo? Polymarket 5 min, BTC y ETH, marzo–mayo de 2026 (pre-registro, 2026-11-10, ANTES de descargar los datos de Polymarket)
 
@@ -5011,6 +5084,17 @@ Con menos de 300 operaciones: «SIN CONCLUSIÓN».
 - **Si pasa:** se pre-registra una confirmación con datos nuevos y se diseña un aviso de práctica al minuto 1, siempre
   sin dinero real sin autorización expresa.
 - **Si no pasa:** el sesgo del favorito no sirve en OKX.
+
+**Estudio 62 — nota operativa (2026-12-06, sesión local; sin unir ninguna foto con su resultado):** faltan las fotos
+del segundo 60 de 95 ventanas el 2026-11-16 (03:35 → 11:25 UTC) y de 100 el 2026-11-30/12-01 (17:55 → 02:10 UTC),
+porque GitHub perdió la máquina de esas grabaciones. El pre-registro ya lo cubre: la cobertura se informa frente a
+8 640 ventanas, y las ventanas sin resultado se excluyen y se cuentan. La evaluación única del 2026-12-13 no cambia
+(cobertura esperada ~97,7 %; registro de errores 62).
+
+**Estudio 62 — nota operativa (2026-12-08, sesión local; sin unir ninguna foto con su resultado):** faltan además las
+fotos del segundo 60 de 204 ventanas, del 2026-12-07 09:10 al 2026-12-08 02:05 UTC (otra máquina perdida; registro de
+errores 66). Del 2026-11-11 13:45 al 2026-12-08 13:40 UTC hay foto en el 94,8 % de las ventanas (7 373 de 7 776). La
+evaluación única del 2026-12-13 no cambia; la cobertura se informa frente a 8 640 ventanas.
 
 ### Resultado del Estudio 61 (2026-11-11, aplicado mecánicamente): Solana NO PASA en OKX
 
@@ -5612,3 +5696,78 @@ Lo más probable es «sin confirmar». Si el mercado se mueve más, habrá más 
 - **si pasa H72b** (y pasó H69): lo mismo en el gran bot de OKX 15 min;
 - **si no:** nada cambia.
 Siempre sin dinero real; nunca dinero real sin autorización expresa y específica del usuario.
+
+## Notas de procedimiento comunes a las confirmaciones (2026-12-08, sesión local; ANTES de abrir el registro sellado y sin cambiar ningún criterio de aprobación)
+
+Tercera revisión independiente del código de evaluación (registro de errores 66). Nada de esto cambia qué se mide ni con
+qué umbral; fija cosas que los pre-registros no decían o que el código hacía distinto de lo escrito. La nota 1 sí cambia
+una condición de PROCEDIMIENTO de varios pre-registros («se comprueba que estén los archivos de todos los días»): un día
+que nunca llega deja de bloquear para siempre. Es mecánica y no depende de ningún resultado.
+
+**1. Días perdidos (16, 21, 35, 49, 52, 55, 58 y las miradas de 56, 60, 64, 70, 71 y 72).** Todas estas evaluaciones
+únicas se niegan a evaluar mientras falte algún día del registro en su ventana (registro de errores 54). Si una fuente
+nunca publica un día (como Gate el 2026-11-06, ítem 59), la espera sería eterna. Regla: si el archivo de un día sigue
+sin existir 14 días después de que ese día terminó, el registro diario de GitHub (`tbot registro faltantes --declarar`)
+lo anota en `results/registro/<carpeta>/perdidos.txt`; desde entonces cuenta como registrado y sin señales (el registro
+diario ya no lo registra aunque sus datos aparezcan después), y el informe de cada evaluador lista sus días perdidos. La regla es mecánica: solo mira si el archivo existe, nunca la causa ni ningún
+resultado, y nadie escribe ese archivo a mano. Así, después del 2027-01-19, cuando los aciertos ya se publican, ninguna
+decisión humana puede adelantar ni atrasar el final de una muestra. Mientras tanto, el aviso de cada evaluador nombra el
+día que falta y su atraso; con más de 3 días sale como error en GitHub (`::error::`).
+
+**2. «Todavía no» no es un error.** Código de salida (`cli._cumplida` y la excepción `SinEvaluar`): 0 = existen todos los
+archivos de resultado; 3 = todavía no se puede evaluar (muestra incompleta, días sin registrar o, en las miradas, la
+mirada previa que falta), y la cola de GitHub deja la orden en [pendientes] y la repite en cada corrida; 1 = error: la
+puerta de fecha (una orden puesta antes de su fecha), «ya se evaluó» en las miradas y en el 62, o un fallo del código.
+Antes, en las miradas, «faltan días» salía con 1: el 2027-01-19 las de enero habrían quedado como FALLÓ, porque el
+registro diario suele correr después de la cola. Los evaluadores 35 y 52, escritos por la rutina el 2026-12-07 y el
+2026-12-08, salían con 0 sin haber evaluado; ahora siguen la misma regla.
+
+**3. Filas sin resultado (16, 21 y 35).** Las señales registradas sin resultado (por ejemplo, la vela de las 23:59 UTC,
+que se registra antes de que Binance publique el día siguiente; registro de errores 52) se excluyen del acierto, de la
+ganancia y de los bloques, como en el desarrollo (el Estudio 16 descartaba los minutos sin resultado), y se cuentan
+aparte en `sin_resultado`. En el blitz de ETH (Estudio 52, y en enero 44, 46 y 68) son las velas de las 23:57 a las
+23:59 UTC (3 por día, ~0,2 %), porque el registro corre antes de que existan el 1 min de Binance y el archivo de Bybit
+del día siguiente; en los días registrados con retraso sí tienen resultado. 49 y 58 también las dejan fuera. No se recalculan al evaluar: esto reemplaza lo que decía el ítem 52 («se recalcula al evaluar
+la confirmación»), que nunca se programó. La exclusión depende de la hora, no de si la señal acertó.
+
+**4. «p ≥ 0,60» (Estudio 21, el informativo del 16, el Estudio 35 y los informativos de 49 y 58).** Se usa la marca `umbral_060` que el registro
+calcula con la probabilidad exacta, como dicen los pre-registros («probabilidad ≥ 0,60») y como la usan el desarrollo
+(Estudio 20) y la demo. El registro también guarda la p redondeada a 4 decimales; solo si una fila no trae la marca se
+compara esa p con 0,60. Así el evaluador y `tbot registro resumen` eligen las mismas señales p ≥ 0,60. Sus números no
+tienen por qué coincidir: el resumen cuenta todo el registro (también las filas sin resultado y los días posteriores a la
+muestra) y sus `medidas` no incluyen los empates; el informe del evaluador da `sin_resultado` aparte (corregido en la
+revisión final del 2026-12-08: antes esta nota decía que los números coincidían).
+
+**5. Estudio 55:** valores exactos del equilibrio (0,531232) y del z (1,959964); ver la precisión al final de su
+sección.
+
+**6. Lecturas e informes (pruebas de mutación del 2026-12-08; ningún criterio cambia).**
+- El informe de cada evaluador lista solo los días perdidos de SU muestra (antes, todos los de `perdidos.txt`).
+- Un día declarado perdido ya no se registra aunque sus datos aparezcan después (`live/registro.run_day`): así se cumple
+  «sin señales» de la nota 1 y la muestra no depende de si un archivo tardío llegó antes de la evaluación única.
+- Estudio 52: lee el registro solo si queda alguna hipótesis por evaluar (antes lo leía aunque las dos ya existieran;
+  regla 2 de docs/10). Con todas las operaciones en empate, el informe da `min_300` según el número de operaciones y
+  los demás criterios como no cumplidos (el veredicto ya era «NO CONFIRMA»).
+- Estudios 49 y 58: solo cuentan las filas del modelo congelado `BTCUSDT-anticipada-k50-L10-35b764`, como 16 y 21 (hoy
+  el registro de BTC solo trae ese modelo); con el registro completo pero sin ninguna señal informan el conteo 0 en
+  vez de fallar.
+- Estudio 49, criterio 1 (se mantiene como se pre-registró): `diff_bootstrap` del Estudio 48 (7ac6117) no descarta los
+  remuestreos sin ninguna saltada o sin ninguna tomada. Si las saltadas se concentran en k semanas ISO de las 12, la
+  parte de remuestreos sin saltadas es ((12 − k)/12)^12: 11 % con k = 2, 3 % con k = 3 y menos del 1 % con k ≥ 4. En
+  ese caso el límite inferior es algo optimista (en una simulación con k = 2, −0,0080 en vez de −0,0084). Al
+  interpretar el 49 se mirará en cuántas semanas hay saltadas.
+
+**7. Revisión final antes de subir (2026-12-08; ningún criterio cambia; sin abrir el registro).**
+- Todos los evaluadores leen el registro SIN los archivos de los días declarados perdidos (`dias_perdidos.archivos`):
+  si el archivo de un día perdido aparece igual (p. ej., lo escribió una corrida que partió de un commit viejo, que aún
+  no veía la línea de `perdidos.txt`), sus señales no cuentan. Así «sin señales» de la nota 1 se cumple también al leer.
+  Además, el registro diario de GitHub ahora parte de la punta de la rama, como la cola (registro de errores 65).
+- Los informes de las miradas de 56, 60, 64, 70, 71 y 72 también listan los días perdidos de su muestra (por carpeta
+  si leen varias), como prometía la nota 1; antes solo lo hacían 16, 21, 35, 49, 52, 55 y 58.
+- Estudio 71: la mirada de abril espera (código 3) a la de enero del propio 71, aunque el 70 ya haya pasado. Antes la
+  evaluaba fuera de orden si la de enero del 71 faltaba; el pre-registro dice «abril solo si H71 no pasó en enero».
+- Estudio 72: si las dos hipótesis ya pasaron, la mirada de julio sale con «no hay más miradas» (código 1), como la de
+  abril. Antes esperaba (código 3) una mirada de abril que nunca iba a existir, y la cola la repetía para siempre.
+- `tbot registro faltantes`: si un `perdidos.txt` tiene una fecha imposible, esa carpeta no declara nada, las demás
+  siguen y el código es 2 (error), distinto del 1 (atraso). El registro diario lo muestra como error y termina en rojo
+  después de guardar. Antes salía como un simple aviso de atraso, en verde, y frenaba a las carpetas siguientes.

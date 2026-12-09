@@ -298,14 +298,80 @@ Lo detallado está en docs/01 (pre-registros y resultados), docs/06 (ideas de te
 
 ## Ideas pendientes (prioridad de arriba abajo; repriorizado el 2026-12-06)
 
-**Inventario de las confirmaciones (revisión del sábado 2026-12-05).** Escribir el código de evaluación ANTES de que
-se abran los datos es parte de la honestidad del método (código congelado antes del resultado). Estado hoy:
+**Inventario de las confirmaciones (revisión del sábado 2026-12-05; actualizado el 2026-12-06).** Escribir el código de
+evaluación ANTES de que se abran los datos es parte de la honestidad del método (código congelado antes del resultado).
+Estado hoy:
 - **Con comando listo, que se niega a correr antes de su fecha:** Estudios 16 (H16b, `study16conf`) y 21 (`study21`)
   (escritos el 2026-12-06), 19 (`study19conf`, R = 1, 2026-12-09; recalcula con Binance por la cola, porque el registro
   solo guarda EV al 85 %; R = 5 declarada no evaluada), 35 (`study35`, 2026-12-07), 49, 52 (`study52`, 2026-12-08), 55
   (2026-12-05), 56, 58, 60, 62, 64, 70, 71 y 72. La cola acepta ahora también órdenes `tbot research studyNNconf`.
 - **Decisión pendiente (antes del 2027-01-18): H16a** no tiene modelo congelado (solo se congeló H16b). Congelar uno
   con datos ≤ 2026-10-25 y evaluarlo con velas nuevas por la cola, o declararla no evaluada (nota en docs/01).
+- **Revisiones adversarias del 2026-12-05/06 (sesión local; docs/04, ítems 62–65):**
+  - el evaluador del 55 usaba el cuantil 2,5 % donde el Estudio 54, con las mismas palabras, usó el intervalo BILATERAL
+    de 97,5 % (corregido antes de abrir el registro);
+  - los evaluadores 49 y 58 ya no corren dos veces; con la muestra incompleta solo dan el conteo, y amplían la ventana
+    de 7 en 7 días desde el 2027-01-18;
+  - la cola repite las órdenes que aún no pudieron evaluarse, no pisa una evaluación que otro ya subió y, si no puede
+    guardar lo evaluado, falla a la vista, lo guarda como artefacto y se desactiva sola.
+- **Tercera revisión (2026-12-08, sesión local; docs/04, ítem 66; notas comunes al final de docs/01):**
+  - una orden FALLÓ o IGNORADA pone la corrida de la cola en rojo, con el motivo en su línea de [hechas];
+  - la cola acepta `tbot research studyNN --mirada enero|abril|julio`;
+  - «todavía no» (muestra incompleta, días sin registrar, mirada previa que falta) sale con código 3 en TODOS los
+    evaluadores, también 35, 52 y las miradas: la orden sigue en [pendientes];
+  - **días perdidos** con regla mecánica (sección propia más abajo);
+  - 16, 21 y 35 cuentan las filas sin resultado y usan la marca exacta `umbral_060`;
+  - el relevo del libro de OKX y el guardia de la cola se probaron en GitHub (registro de errores 66);
+  - **pruebas de mutación (mismo día; nota común 6 al final de docs/01):** el informe lista solo los días perdidos de
+    su muestra; un día declarado perdido ya no se registra después; el 52 lee el registro solo si queda algo por
+    evaluar; 49 y 58 solo cuentan el modelo congelado, no fallan sin señales y usan `umbral_060` en lo informativo.
+  - **Regla 5 aplicada a 35 y 52 (2026-12-08; revisor independiente que solo leyó código y pre-registros):** ningún
+    cambio de criterio de aprobación; hipótesis, α, umbrales, equilibrio, prueba, intervalo, remuestreo, semilla,
+    bloque, ventana y tope coinciden con el pre-registro y con el desarrollo (mismo cálculo que `study20.evaluate`,
+    comprobado con números). Diferencias anotadas, ninguna cambia un veredicto: 35 no calcula la etiqueta robusta
+    (informativa; nota del 2026-12-07); en 35 «SIN MUESTRA SUFICIENTE» es solo con menos de 100 operaciones (nota del
+    2026-12-07); el 52 fija un final por hipótesis (nota de la rutina) y usa la q fija del modelo congelado. Arreglado:
+    el 52 leía el registro antes de «ya se evaluó». Pruebas: con las nuevas mueren todas las mutaciones no equivalentes
+    (se probaron 72 en el 35 y 86 en el 52). Las 9 que sobreviven en 16/21/35/52/55 son equivalentes: 6 bordes «<»
+    frente a «≤» que ningún dato real puede tocar y 3 que no cambian ningún resultado (detalle en docs/09).
+  - **Revisión final antes de subir (mismo día; nota común 7 al final de docs/01; docs/04, ítem 66 (f)):** 11 detalles,
+    todos arreglados con su prueba y ninguno de criterio. «Ejecutar» y «Guardar» de la cola se lanzan con `exec` (al
+    cortar un paso, GitHub avisa solo a su proceso principal; sin exec la orden en curso seguía sola); el artefacto se
+    sube también si «Guardar» quedó cancelado; las órdenes se cuentan con `cola_estudios.py --contar` (el grep se
+    saltaba las líneas que empiezan por «[»). Todos los evaluadores leen el registro sin los archivos de los días
+    perdidos (`dias_perdidos.archivos`) y todos los informes, también los de las miradas, listan sus días perdidos. La
+    mirada de abril del 71 espera a la de enero del 71; la de julio del 72 sale con «no hay más miradas» si las dos ya
+    pasaron. `tbot registro faltantes` da 2 si falla (el registro diario termina en rojo después de guardar) y el
+    registro diario parte de la punta de la rama. Pruebas de los pasos de GitHub tal cual, con bash: tests/test_flujos.py.
+- **Reglas para escribir los que faltan (obligatorias; plantilla: `research/study55.py` y `tests/test_study55.py`):**
+  1. La misma frase del pre-registro se programa como en el estudio de desarrollo del que sale. «Intervalo … 97,5 %» sin
+     la palabra «unilateral» es el intervalo BILATERAL (`metrics.block_bootstrap_mean(..., level=1 − α)`, cuantil
+     1,25 %); solo «unilateral» o «cuantil α» es el cuantil α. Lo que el pre-registro no fije, en una nota fechada en
+     docs/01 que diga exactamente qué se eligió y por qué; nunca «sin cambiar ningún criterio» sin comprobarlo.
+  2. La puerta de fecha va ANTES de leer el registro. «Ya se evaluó» (archivo de resultado presente) sale sin cargar ni
+     mostrar nada. Si faltan días, no evalúa. El final de la muestra se fija solo CONTANDO operaciones y, si el
+     pre-registro amplía la ventana, en una rejilla fija (p. ej., el final previsto más 7·k días), nunca con «hoy»: así
+     no depende del día en que corra la cola. Mientras la muestra esté incompleta, solo se informa el conteo y no se
+     escribe nada. Los días que faltan se miran con `dias_perdidos.presentes` (los perdidos cuentan como registrados y
+     sin señales) y el aviso se escribe con `dias_perdidos.aviso_faltantes` (nombra el día y su atraso). El registro se
+     lee SIEMPRE con `dias_perdidos.archivos` (nunca con un glob directo: no lee los días perdidos) y el informe lleva
+     `"dias_perdidos": perdidos_en(carpeta, inicio, fin)` de su muestra (por carpeta si lee varias). En las miradas,
+     «ya pasó / no hay más miradas» sale con error (1), también cuando la mirada previa nunca existirá.
+  3. Código de salida según los archivos de resultado (`cli._cumplida`): 0 = ya existen todos (evaluados en esta corrida
+     o antes); 3 = falta alguno (muestra incompleta o días sin registrar): la cola deja la orden en [pendientes] y la
+     repite en cada corrida; otro = error (FALLÓ: pasa a [hechas] con el motivo y la corrida queda en rojo). Si el
+     evaluador no devuelve el código (miradas), cada «todavía no» lanza `SinEvaluar` (sale con 3). La puerta de fecha
+     sale con error: una orden no se pone en la cola antes de su fecha. En la cola solo van líneas
+     «tbot research studyNN», «tbot research studyNNconf» o «tbot research studyNN --mirada enero|abril|julio», sin
+     notas en la misma línea (se anotan IGNORADA, también con la corrida en rojo). Cada evaluador nuevo lleva una prueba
+     de su código de salida por la CLI (`cli.main`): 3 con un día faltante, 0 con todos sus archivos de resultado.
+  4. Las pruebas sintéticas deben fallar si se rompe cualquiera de estas cosas: el cuantil, α, los umbrales (con datos al
+     borde y valores calculados a mano); el número de remuestreos, la semilla y el bloque (semana ISO o día UTC); filas
+     sin resultado; el tope; puerta antes de cargar (cargadoras parcheadas para fallar); final de la muestra igual con
+     todo «gana», todo «pierde» o mezclado; segunda corrida sin cargar ni mostrar.
+  5. Antes de darlo por terminado, pedir a un subagente independiente que compare el código con el pre-registro y con
+     el estudio de desarrollo del que sale. Se le da el código, no la conclusión, y se le pide que intente encontrar
+     una diferencia. Anotar aquí el resultado; si no se pudo revisar, dejarlo como «pendiente de revisión».
 - **SIN comando de evaluación todavía (escribir uno por día hábil de rutina, siguiendo su pre-registro al pie de la
   letra, con pruebas sintéticas y sin abrir el registro):** 12, 14 y 15 (velas de Binance posteriores al 2026-10-25,
   por la cola de GitHub); 29 (ticks de HistData); 40 (Deriv);
@@ -318,6 +384,48 @@ por día de rutina; lista arriba), porque su plazo es fijo (2027-01-18) y escrib
 riesgo. Tercera semana sin estudio nuevo: las búsquedas solo dieron variantes de lo ya probado o cosas que no se pueden
 probar con datos públicos desde la nube. El **domingo 2026-12-13** la rutina añade `tbot research study62` a la cola.
 El resto, igual.
+
+**Revisión diaria de la cola de estudios (desde el 2026-12-06; registro de errores 65 y 66).** Si una orden lleva más de
+un día en [pendientes], mirar en GitHub (Actions → «Cola de estudios», o la API pública del repositorio: campo `state`
+del flujo `cola_estudios.yml`) si la cola corre y qué dijo la orden. «Todavía sin evaluar (código 3)» es lo esperado
+mientras su muestra no esté completa: anotarlo en docs/09 una vez por semana. Revisar también las líneas NUEVAS de
+[hechas] con «FALLÓ» o «IGNORADA» (traen el motivo; la corrida quedó en rojo): corregir la causa, anotarlo en docs/09 y
+volver a poner la orden en [pendientes] (nunca una evaluación que ya existe). Si la cola quedó DESACTIVADA
+(`disabled_manually`, con un «::error::» que lo explica: lo pone el trabajo «guardia» cuando lo evaluado pudo no llegar
+a la rama, por una máquina perdida o un «Guardar» fallido o cancelado), anotarlo en docs/09 como urgente para la sesión
+local. No reactivarla ni volver a poner la orden sin revisar antes el artefacto «cola-resultados-…» (es una evaluación
+única; se ve en la API pública: `/actions/artifacts`). Si quedó una rama `claude/rutina-AAAA-MM-DD` de un día anterior
+(`git ls-remote --heads origin 'claude/rutina-*'`), su integración falló (la corrida de «Integrar la rutina» queda en
+rojo y ya no borra la rama): reaplicarla a mano sobre la rama principal y borrarla después. Las corridas de la cadena
+del libro y de la cola las lanza github-actions[bot]: GitHub no avisa a nadie por correo; esta revisión es la alarma.
+
+**Días perdidos (desde el 2026-12-08; nota común al final de docs/01).** `tbot registro faltantes` (solo nombres de
+archivo, nunca resultados) lista, por carpeta del registro, los días sin archivo del 2026-10-26 a anteayer. Código: 0
+normal; 1 = algún día con más de 3 días de atraso (ALERTA: mirar el registro diario en GitHub y anotarlo en docs/09);
+2 = error: no existe la carpeta o un `perdidos.txt` tiene una fecha imposible (esa carpeta no declara nada, las demás
+siguen y el registro diario termina en rojo después de guardar: reparar esa línea). Si el archivo de un día sigue sin
+existir 14 días después de terminar, el propio registro diario lo anota en `results/registro/<carpeta>/perdidos.txt`
+(`--declarar`) y desde entonces cuenta como registrado y sin señales en todas las confirmaciones: el registro diario ya
+no lo registra aunque sus datos aparezcan después, y si su archivo aparece igual, ningún evaluador lo lee
+(`dias_perdidos.archivos`). Es mecánico: NADIE escribe perdidos.txt a mano (ni la rutina ni la sesión
+local), ni lo borra, ni lo cambia después de ver resultados (la única excepción es reparar una fecha imposible, que no
+puede salir del registro diario). Si la causa es nuestra (el registro diario falla),
+arreglarlo dentro de esos 14 días: así el día se registra y no se pierde.
+
+**Revisión diaria del libro de OKX (desde el 2026-12-06; registro de errores 62 y 65).** En la preparación diaria,
+después de `git pull`, correr `tbot okx cobertura` (solo cuenta fotos; nunca abre resultados) y anotar en docs/09 los
+huecos de 3 o más ventanas que aparezcan nuevos. Código de salida:
+- 0: normal;
+- 1: ALERTA (la última ventana guardada tiene más de 6,5 h, una serie no tiene fotos o una serie se quedó más de
+  6,5 h atrás de las otras): revisar en GitHub las ejecuciones de libro_okx.yml;
+- 2: falta la carpeta de fotos (se corrió fuera de la carpeta del proyecto) o `--dias` no está entre 1 y 3650.
+
+Si avisa de líneas ilegibles, anotarlo. «Sin grabaciones antes del …» solo dice desde cuándo se cuenta esa serie. El
+trabajo `relevo` relanza la cadena cuando «grabar» no lanzó la siguiente grabación (máquina perdida o intentos agotados);
+en una ejecución normal sale «skipped» (saltado), y eso es lo esperado. Ojo: solo actúa cuando GitHub da «grabar» por
+terminado, y con una máquina perdida eso puede tardar hasta que vence su tiempo (~6 h; el 2026-12-07 la cerró como
+«cancelled»). Si «Guardar en la rama» falla, lo grabado queda 90 días como artefacto «libro-sin-subir-…» (se ve en la
+API pública: `/actions/artifacts`): anotarlo en docs/09 como urgente para la sesión local.
 
 Repriorización del 2026-11-29: sin cambios de orden. Segunda semana seguida sin estudio nuevo (la búsqueda diaria
 solo halló variantes de lo ya probado o cosas que no se pueden probar con datos públicos). Lo siguiente con fecha es el

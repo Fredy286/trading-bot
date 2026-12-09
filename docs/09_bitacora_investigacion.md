@@ -1971,6 +1971,124 @@ del 2026-10-26, con su resultado). No cambia nada; queda anotado en la nota de d
 - Recuerda: en IQ Option el blitz de ETH es OTC (precio propio), así que esa señal es solo una medida científica.
 - Todo lo automático sigue funcionando (42 días registrados). Solo demo; no operes con dinero real.
 
+## 2026-12-05 → 12-08 — sesión local (con Fredy): «cómo vamos», tres revisiones adversarias y correcciones
+
+**Pedido:** «cómo vamos» (estado tras dos semanas de trabajo autónomo) y, después del informe, «sí, corrígelas».
+
+**Estado (solo conteos; nada sellado abierto):**
+- Registro diario: 40 de 40 días en las 12 carpetas (2026-10-26 → 12-04).
+- Señales del gran bot frente a su base: OKX 5 min 1 863 / 1 182; OKX 15 min 1 080 / 677; blitz 1 644 / 408.
+- GitHub sin fallos en la cola (43 ejecuciones), la vigilancia (53), la integración (15) y el registro (14 de 14).
+- Libro de OKX: 97,4 % de ventanas con foto. Dos huecos por máquinas perdidas de GitHub: 2026-11-16, 95 ventanas, y
+  2026-11-30/12-01, 101 ventanas. La rutina no había visto el segundo.
+- Rutina: 14 días sin estudio nuevo; el 12-05 escribió el evaluador del Estudio 55.
+- Práctica local de Fredy: ninguna desde el 2026-10-26.
+
+**Revisión adversaria (workflow: 3 revisores independientes y un escéptico por hallazgo; sin abrir el registro ni unir
+fotos con resultados):**
+- Evaluador del 55:
+  - usaba el cuantil 2,5 %, cuando el Estudio 54, con las mismas palabras, usó el intervalo bilateral de 97,5 %
+    (registro de errores 63; confirmado, gravedad media);
+  - sus pruebas no cubrían varias reglas: puerta antes de cargar, final de la muestra independiente del acierto,
+    segunda corrida, filas sin resultado, α, Wilson y cuantil (32 versiones mutadas; varias sobrevivían).
+- Cola: el guardado podía perder en silencio la marca de «evaluación única»; los Estudios 49 y 58 no tenían marca
+  (registro de errores 64).
+- Huecos del libro: no sesgan ni bloquean los Estudios 56 y 62 (los pre-registros los excluyen y los informan como
+  cobertura). La tardanza en relanzar la cadena era evitable (registro de errores 62).
+
+**Correcciones (antes del Estudio 62 del 2026-12-13 y de las confirmaciones de enero):**
+- `research/study55.py`: criterio 4 con `block_bootstrap_mean(level = 1 − α)`, igual que el Estudio 54; guarda
+  `ev_ic_97_5`. Nota fechada en docs/01, que también anota la ventana del 2026-10-26 00:00 (fuera del registro, como mucho
+  1 operación).
+- Estudio 52: el mismo intervalo bilateral queda fijado en docs/01 antes de escribir su evaluador.
+- `research/study49.py` y `study58.py`: no corren si ya existe su resultado. Con la muestra incompleta solo informan el
+  conteo y no escriben nada (el pre-registro dice «se informa el conteo»).
+- `cli.py`: código de salida según los archivos de resultado (forma final tras la segunda revisión, abajo).
+- `scripts/cola_estudios.py` (`--anotar`, `--marcar`) y un guardado nuevo que, en cada intento, rehace el commit sobre
+  la última versión de la rama y, si no puede subirlo, falla a la vista.
+- `.github/workflows/libro_okx.yml`: trabajo `relevo` (otra máquina relanza la cadena si se corta).
+- `tbot okx cobertura` (live/okx_cobertura.py): huecos del libro contados solo con las fotos, nunca con resultados.
+- docs/10: reglas obligatorias para los 15 evaluadores que faltan y la revisión diaria de cobertura del libro de OKX.
+
+**Segunda revisión (2026-12-06/07, antes de subir nada; registro de errores 65).** Otro workflow de revisores que
+recibieron el código y no las conclusiones encontró fallos en las propias correcciones. El más serio: con el código 3,
+la cola archivaba la orden como «SIN EVALUAR» y en enero una confirmación con la muestra incompleta no se habría vuelto
+a intentar. Arreglado:
+- **Cola:** 0 = ya existen los resultados; 3 = aún no, y la orden sigue pendiente y se repite en cada corrida.
+  `scripts/guardar_cola.py` (sustituye a guardar_cola.sh) no pisa una evaluación que otro ya subió; lleva borrados y
+  nombres raros; si no puede subir, el flujo guarda lo evaluado como artefacto y desactiva la cola. El checkout toma la
+  punta de la rama. Se acepta `studyNNconf` y una orden con nota se anota IGNORADA. Al probarlo apareció que
+  `:(exclude)*.parquet` hace que git se salte carpetas nuevas enteras; se usa `:(exclude,glob)**/*.parquet`.
+- **Evaluadores 49 y 58:** ampliación en rejilla fija de 7 días (no depende del día en que corra la cola), días
+  faltantes = código 3, y en el 49 la etiqueta «sin datos suficientes» solo para la hipótesis corta.
+- **Libro de OKX:** el relevo mira si «grabar» lanzó de verdad la siguiente grabación (salida `lanzada`); vigía y
+  relevo reintentan la consulta a GitHub; «Guardar» falla a la vista y deja artefacto.
+- **`tbot okx cobertura`:** cada serie desde su primera grabación, aviso de líneas ilegibles, `--dias` de 1 a 3650 y
+  códigos 0/1/2. Con datos reales (30 días): libro 96,0–96,1 %, dentro 97,3 %; solo los huecos ya conocidos (más dos del
+  primer día del libro, 2026-11-08, anteriores al Estudio 56).
+- **Docs:** el pre-registro del Estudio 54 es e4bd5d9 (no 1067c6f); la frase del 52 viene de los Estudios 50 y 51; las
+  notas del 52 y del 62 se movieron a su sección.
+- Tres agentes trabajaron en paralelo en archivos separados, y cada uno probó con versiones mutadas a propósito
+  (37, 40 y 7; todas detectadas).
+- 63 pruebas nuevas en las dos revisiones (de 314 a 377).
+
+**2026-12-08 («cómo vamos» otra vez; registro de errores 66).**
+- Estado (solo conteos): registro diario completo, 42 de 42 días en las 12 carpetas (2026-10-26 → 12-06; `tbot registro
+  faltantes`, código 0). Libro de OKX, últimos 27 días: 94,7 % (ETH), 94,8 % (BTC y la foto del segundo 60).
+- **Hueco nuevo en el libro:** GitHub perdió la máquina de la grabación del 2026-12-07 a las 09:10 UTC, la dio por
+  «cancelled» 6 h después (no por «failure») y el vigía no relanzó hasta el 12-08 a las 02:05 UTC: 17 h, 204 ventanas.
+  La rutina del 12-08 no lo vio. Con el relevo ya en GitHub habría sido ~6 h. No sesga los Estudios 56 y 62 (notas
+  fechadas en docs/01).
+- **Tercera revisión** (workflow de 4 áreas con un escéptico por hallazgo y un crítico final; sin abrir el registro):
+  18 hallazgos confirmados en lo que aún no se había subido, más 2 del crítico en los evaluadores nuevos de la rutina
+  (35 y 52 salían con 0 sin evaluar) y en las miradas de enero (habrían fallado el 2027-01-19 porque el registro diario
+  corre después de la cola). Arreglado todo (detalle en docs/04, ítem 66, y en las notas comunes al final de docs/01):
+  cola en rojo con FALLÓ/IGNORADA, `--mirada` aceptado, 240 min por orden, coincidencia exacta, trabajo «guardia»;
+  integración que ya no borra la rama de la rutina si falla; `git_sha` con HEAD; días perdidos con regla MECÁNICA
+  (14 días, los declara el registro diario, nadie a mano); «todavía no» = código 3 en todos los evaluadores; filas sin
+  resultado contadas y marca exacta `umbral_060` en 16, 21 y 35; alerta por serie en `tbot okx cobertura`; «Guardar»
+  del registro diario falla a la vista.
+- **Probado en GitHub** (flujo temporal `pruebas_temporales.yml`, que luego se borra): el relevo relanza una sola vez
+  con «grabar» perdido («failure») o pasado de tiempo («cancelled»), no corre si «grabar» falló pero lanzó la
+  siguiente, y no hay bucle. El guardia de la cola decide bien en cada caso; la prueba destapó que la API de GitHub
+  tarda unos segundos en mostrar un trabajo saltado (habría desactivado la cola sin motivo): ahora pregunta hasta 4 veces.
+- **Pruebas de mutación** (workflow de 5 agentes que escriben pruebas, cada uno en sus archivos, y 4 auditores que las
+  atacan con cambios deliberados en COPIAS del código; nunca con el registro real):
+  - días perdidos: 33 casos sondeados, 7 sobreviven y son equivalentes (no pueden cambiar ningún resultado);
+  - 16, 21 y 35: el auditor probó 216 mutaciones; 24 sobrevivían a las pruebas del redactor y ahora mueren; quedan
+    3 equivalentes;
+  - 48, 49 y 58: 142 mutaciones; 15 no equivalentes sobrevivían y ahora mueren; quedan 9 equivalentes;
+  - 52 y 55: 179 mutaciones; 24 no equivalentes sobrevivían y ahora mueren; quedan 6 bordes «<» frente a «≤» que
+    ningún dato real puede tocar (búsqueda exhaustiva hasta 30 000 operaciones: el valor exacto nunca aparece);
+  - cobertura del libro y `git_sha`: 31 mutaciones, 1 equivalente sobrevive.
+- **Regla 5 (35 y 52 frente a su pre-registro; revisor que solo leyó código y pre-registros):** ningún cambio de
+  criterio; diferencias anotadas en docs/10. 10 detalles de código hallados en la ronda; 8 arreglados el mismo día
+  con una prueba que falla si se deshacen (comprobado deshaciendo cada uno en una copia) y 2 que se mantienen (nota
+  común 6 al final de docs/01; docs/04, ítem 66 e).
+- Pruebas: de 325 en el último commit subido a 670 (669 pasan y 1 se omite, como siempre); Python 3.11 revisado en
+  los 31 archivos de código cambiados.
+- **Revisión final antes de subir** (3 revisores por área, un escéptico por hallazgo y un crítico de lo que faltaba; sin
+  abrir el registro): 11 hallazgos confirmados, todos de gravedad baja o media y ninguno de criterio; los 11 arreglados
+  con su prueba (docs/04, ítem 66 (f); nota común 7 al final de docs/01). Lo principal: al cortar un paso, GitHub avisa
+  solo a su proceso principal, así que la orden en curso de la cola seguía sola mientras «Guardar» subía (ahora se lanza
+  con `exec`); los evaluadores contaban las señales de un día perdido si su archivo aparecía igual; la mirada de abril
+  del 71 podía evaluarse antes que la de enero; la de julio del 72 podía esperar para siempre. Pruebas nuevas de los
+  pasos de GitHub ejecutados tal cual con bash (tests/test_flujos.py). Cada corrección se comprobó sembrando el error
+  en una copia: la prueba correspondiente lo detecta. Pruebas: 700 pasan y 1 se omite.
+
+**Para Fredy**
+- El programa que calificará la prueba de OKX en enero tenía una regla un poco más fácil de pasar que la del estudio
+  original. Ya está corregido, antes de mirar ningún dato.
+- Si GitHub no logra guardar una calificación, la cola se apaga sola y lo avisa, para revisarla a mano.
+- Si GitHub pierde una máquina, la grabación del libro de OKX se relanza sola en cuanto GitHub da por terminada la
+  grabación perdida (puede tardar unas horas), sin esperar al vigía.
+- Si un día del registro nunca llega, a los 14 días se marca solo como «perdido» y las calificaciones de enero no se
+  quedan esperando para siempre. Nadie lo decide a mano.
+- Los programas que calificarán en enero se probaron con unos 1 000 errores sembrados a propósito: las pruebas
+  detectan todos los que podrían cambiar una calificación.
+- Si GitHub corta la cola a mitad de una calificación, ahora la detiene de verdad y la repite en la siguiente corrida.
+- Nada cambió en las señales ni en los modelos. Solo demo; no operes con dinero real.
+
 ## 2026-12-09 (autónoma)
 
 **Tema del día (miércoles):** mejorar el modelo de BTC 1 min o el de ETH; además, el siguiente evaluador pendiente
