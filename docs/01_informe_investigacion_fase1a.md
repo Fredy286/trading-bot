@@ -2018,6 +2018,41 @@ queda 1,6 puntos por debajo, dentro de lo esperable por azar con 2 769 operacion
 - Es solo práctica: la confirmación de H16b con datos nuevos sigue siendo la que decide (enero de 2027).
 - R ≥ 2 no tiene ventaja: no se usa.
 
+**Nota de procedimiento al Estudio 19 (2026-12-09, rutina; ANTES de abrir el registro sellado y de calcular ningún
+acierto posterior al 2026-10-25).** El pre-registro deja la confirmación «para la R que el usuario confirme como la
+mínima disponible», pero no fija sus criterios. Se precisa así, sin haber visto ningún resultado de la ventana:
+
+1. **Qué R se evalúa.** En IQ Option la compra de la binaria de 15 min se cierra 5 min antes (capturas del usuario,
+   2026-10-29), así que la R mínima real es 5. **R = 5 no se evalúa como confirmación:** (a) no pasó el desarrollo y
+   su EV fue negativo (53,22 % frente a 53,48 %); (b) no existe su modelo congelado, y entrenarlo exigiría un año de
+   velas de 1 s en la nube; (c) esa binaria se liquida con el promedio de bolsas en USDT, no con Binance (Estudios 41
+   y 47), así que una confirmación con Binance no respondería la pregunta práctica. Queda declarada **no evaluada**.
+   Se evalúa **R = 1**, la única con ventaja puntual en desarrollo y la que el pre-registro ligó al modelo ya congelado
+   `BTCUSDT-anticipada-k50-L10-35b764` (su etiqueta es idéntica). Es una medida científica: hoy ninguna plataforma
+   del usuario permite R = 1.
+2. **Muestra.** Velas del 2026-10-26 al 2027-01-18 (UTC) con vencimiento en :00, :15, :30 o :45 (`quarter_turn(t, 1)`),
+   política EV ≥ 0,02 con pago del 87 % y la tasa de empates del modelo congelado (como en el registro diario).
+   **Ojo:** el registro diario (`results/registro/btc/`) solo guarda las velas con EV ≥ 0,02 al 85 %, que son un
+   subconjunto de la política del 87 %. Por eso el evaluador **recalcula** cada día con el mismo código del registro
+   (`btc_day`, con el filtro al 87 %) y los archivos públicos de Binance. Comprobación: las velas con EV ≥ 0,02 al
+   85 % recalculadas deben coincidir con las del registro. Si no coinciden, o falta algún día, no se evalúa y se
+   anota.
+3. **Criterios (todos), los del desarrollo con la misma α = 0,0125:**
+   - ≥ 300 operaciones (empates incluidos);
+   - binomial unilateral p < 0,0125 frente a 53,48 % (sin empates);
+   - Wilson 95 % > 53,48 %;
+   - límite inferior del IC 98,75 % del EV (remuestreo por semanas ISO, 10 000 réplicas) > 0;
+   - EV > 0 en ≥ 60 % de los meses naturales con ≥ 50 operaciones (la ventana dura menos de un trimestre, así que
+     los trimestres del desarrollo se cambian por meses).
+4. **Solo informativo:** las mismas señales con pago del 85 %; el subconjunto con EV ≥ 0,02 al 85 %; con p ≥ 0,60.
+   No hay latencias (el registro solo usa el clic a +10 s).
+5. **Una sola vez**, desde el 2027-01-19, con `tbot research study19` por la cola de GitHub (necesita internet);
+   antes de esa fecha el comando se niega. Resultado en `results/estudio19/confirmacion.json`.
+
+**Expectativa declarada:** con ~7 señales al día habrá unas 600 operaciones; si el acierto real fuese el del
+desarrollo (55,4 %), la potencia es de solo ~10 %. Lo más probable es «NO CONFIRMA» aunque la ventaja exista. La
+confirmación que decide sobre el modelo de BTC sigue siendo la de H16b (Estudio 16).
+
 ## Estudio 20 — repetición mes a mes «como si no hubiera pasado» (2025-09 → 2026-10) (pre-registro, 2026-10-27, ANTES de calcular nada)
 
 **Origen (pedido del usuario, 2026-10-27):** probar mes a mes lo corrido del mercado, decidiendo cada mes
