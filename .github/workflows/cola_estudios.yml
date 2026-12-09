@@ -1,7 +1,8 @@
 name: Cola de estudios
 
 # Ejecuta los estudios pre-registrados que la investigación diaria deja en config/cola_estudios.txt
-# (solo órdenes «tbot research studyNN»), con internet completo, y guarda results/ y la cola en la rama.
+# (solo órdenes «tbot research studyNN», «…studyNNconf» o «…studyNN --mirada enero|abril|julio»), con internet
+# completo, y guarda results/ y la cola en la rama.
 
 on:
   schedule:
@@ -18,34 +19,156 @@ jobs:
     timeout-minutes: 340
     permissions:
       contents: write
+      actions: read    # solo para comprobar al empezar que la cola sigue activa
+    outputs:
+      # «1» = nada de lo evaluado quedó sin guardar. Queda vacío si GitHub pierde la máquina (ahí no corre ni un paso
+      # más, ni los «if: always()»; docs/04, ítem 62): entonces corre el trabajo «guardia» de abajo.
+      seguro: ${{ steps.fin.outputs.seguro }}
     env:
       PYTHONIOENCODING: utf-8
     steps:
       - uses: actions/checkout@v4
+        with:
+          # La punta de la rama al empezar. Sin «ref», checkout usa el commit que disparó el flujo, que puede ser viejo
+          # si la ejecución esperó en la fila de «concurrency»: vería como pendientes órdenes ya hechas (docs/04, 65).
+          ref: ${{ github.ref_name }}
       - name: ¿Hay órdenes pendientes?
         id: hay
+        # Cuenta toda línea pendiente con el MISMO código que las ejecuta (python3 del sistema: aún no se instaló nada).
+        # Una mal escrita, aunque empiece por «[», también se procesa y queda anotada IGNORADA, en vez de esperar para
+        # siempre sin que nadie lo vea (antes un grep se saltaba esas líneas; revisión final del 2026-12-08).
         run: |
-          n=$(sed -n '/^\[pendientes\]/,/^\[hechas\]/p' config/cola_estudios.txt | grep -c '^tbot ' || true)
+          n=$(python3 scripts/cola_estudios.py --contar)
           echo "n=$n" >> "$GITHUB_OUTPUT"
       - if: steps.hay.outputs.n != '0'
+        name: ¿Sigue activa la cola?
+        id: activa
+        # Desactivar el flujo no detiene una corrida que ya esperaba en la fila de «concurrency»: esa corrida no evalúa
+        # nada si la cola se desactivó mientras tanto (docs/04, ítem 66).
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          estado=""
+          for i in 1 2 3; do
+            if estado=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/cola_estudios.yml" --jq .state); then
+              break
+            fi
+            estado=""
+            sleep $((i * 10))
+          done
+          if [ "$estado" = "active" ]; then
+            echo "activa=1" >> "$GITHUB_OUTPUT"
+          elif [ -n "$estado" ]; then
+            echo "::error::La cola de estudios está «${estado}»: esta corrida no evalúa nada. Revisar y luego: gh workflow enable cola_estudios.yml"
+          else
+            echo "::warning::No se pudo consultar si la cola sigue activa: esta corrida no evalúa nada (se repite en la próxima)."
+          fi
+      - if: steps.activa.outputs.activa == '1'
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: pip
-      - if: steps.hay.outputs.n != '0'
+      - if: steps.activa.outputs.activa == '1'
         run: pip install -e .
-      - if: steps.hay.outputs.n != '0'
+      - if: steps.activa.outputs.activa == '1'
+        id: ejecutar
         name: Ejecutar la cola
-        run: python scripts/cola_estudios.py || echo "Alguna orden falló (queda anotado en la cola)"
-      - if: steps.hay.outputs.n != '0'
+        timeout-minutes: 320   # cada orden tiene además su propio tope (240 min) para no frenar a las de detrás
+        # Sin «|| echo»: una orden FALLÓ o IGNORADA pone este paso en ROJO, con un «::error::» y el motivo en [hechas]
+        # (antes quedaba en verde y la orden salía de [pendientes] sin que nadie lo viera; docs/04, ítem 66).
+        # «Guardar» corre igual (always()).
+        # «exec»: si GitHub corta el paso (cancelación o sus 320 min), manda la señal solo al proceso del paso. Sin exec
+        # era bash, que moría y dejaba la orden en curso corriendo sola mientras «Guardar» subía; con exec la recibe
+        # cola_estudios.py, que detiene la orden y todo lo que lanzó (revisión final del 2026-12-08).
+        run: exec python scripts/cola_estudios.py --anotar "$RUNNER_TEMP/cola_hechas.txt"
+      - if: always() && steps.activa.outputs.activa == '1'
+        id: guardar
         name: Guardar en la rama
+        # Rehace el commit sobre la última versión de la rama en cada intento, NO pisa un archivo de results/ que otro
+        # haya cambiado desde que empezó esta corrida (sería una segunda evaluación) y FALLA a la vista si no pudo subir
+        # (antes quedaba en verde y la marca de «evaluación única» podía perderse sin aviso; docs/04, ítems 64 y 65).
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add config/cola_estudios.txt
-          git add results/ -- ':!results/**/*.parquet' || true
-          git commit -m "Cola de estudios: resultados $(date -u +%Y-%m-%d) [skip ci]" || exit 0
+          # «exec», como en «Ejecutar»: si cortan el paso, guardar_cola.py se detiene con él y no sigue subiendo solo.
+          exec python3 scripts/guardar_cola.py "${GITHUB_REF_NAME}" "$RUNNER_TEMP/cola_hechas.txt" \
+            --paquete "$RUNNER_TEMP/cola_resultados.tgz"
+      # También si «Guardar» quedó cancelado (corrida cancelada o tiempo agotado): el paquete ya existe y el guardia remite
+      # a él (antes solo con «failure»; revisión final del 2026-12-08).
+      - if: always() && (steps.guardar.outcome == 'failure' || steps.guardar.outcome == 'cancelled')
+        name: Conservar lo evaluado (artefacto)
+        uses: actions/upload-artifact@v4
+        with:
+          name: cola-resultados-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/cola_resultados.tgz
+          retention-days: 90
+          if-no-files-found: warn
+      - if: always()
+        id: fin
+        name: ¿Quedó algo evaluado sin guardar?
+        env:
+          EJECUTAR: ${{ steps.ejecutar.outcome }}
+          GUARDAR: ${{ steps.guardar.outcome }}
+        # Seguro si la cola no llegó a ejecutarse (nada evaluado) o si «Guardar» subió todo. Si no, corre «guardia».
+        run: |
+          case "$EJECUTAR" in
+            success|failure|cancelled)
+              if [ "$GUARDAR" = "success" ]; then
+                echo "seguro=1" >> "$GITHUB_OUTPUT"
+              else
+                echo "::error::Lo evaluado en esta corrida pudo no llegar a la rama (Guardar: «${GUARDAR:-no corrió}»)."
+              fi ;;
+            *)
+              echo "seguro=1" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+  # Trabajo aparte, para que corra aunque la máquina de «cola» se pierda o «Guardar» quede cancelado: desactiva la
+  # cola para que la próxima corrida no evalúe OTRA VEZ una evaluación única (docs/04, ítem 66). Con la máquina perdida
+  # («cola» sin salidas; GitHub la da por «failure» o, si antes vence el tiempo, por «cancelled», como el 2026-12-07 en
+  # libro_okx.yml) no se sabe si llegó a evaluar algo: se desactiva igual (es lo prudente) y se revisa a mano.
+  guardia:
+    needs: cola
+    if: always() && needs.cola.outputs.seguro != '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Desactivar la cola hasta revisar
+        run: |
+          # Una corrida que se canceló sin llegar a empezar (la reemplazó otra en la fila) no tuvo máquina ni pasos:
+          # nada que proteger. Un trabajo que no corrió puede tardar unos segundos en aparecer en la API (visto en
+          # GitHub el 2026-12-08 con un trabajo saltado: «?» sin motivo), así que se pregunta hasta 4 veces. Si la
+          # consulta sigue fallando o no encuentra «cola», se desactiva igual (lo prudente).
+          empezo="?"
           for i in 1 2 3 4; do
-            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break
-            sleep $((i * 5))
+            empezo=$(gh api "repos/${GH_REPO}/actions/runs/${GITHUB_RUN_ID}/attempts/${GITHUB_RUN_ATTEMPT}/jobs" \
+                       --jq '[.jobs[] | select(.name == "cola")]
+                             | if length == 0 then "?"
+                               elif any(.[]; ((.runner_name // "") != "") or ((.steps | length) > 0)) then "si"
+                               else "no" end' || echo "?")
+            case "$empezo" in si|no) break ;; esac
+            if [ "$i" -lt 4 ]; then sleep 15; fi
           done
+          echo "¿Empezó «cola»?: $empezo (consultas: $i)"
+          if [ "$empezo" = "no" ]; then
+            echo "La corrida se canceló antes de empezar (sin máquina ni pasos): nada que proteger."
+            exit 0
+          fi
+          ok=0
+          for i in 1 2 3; do
+            if gh workflow disable cola_estudios.yml; then
+              ok=1
+              break
+            fi
+            sleep $((i * 10))
+          done
+          if [ "$ok" = 1 ]; then
+            echo "::error::La cola de estudios quedó DESACTIVADA: lo evaluado en la corrida ${GITHUB_RUN_ID} pudo no llegar a la rama (si existe, el artefacto «cola-resultados-${GITHUB_RUN_ID}-…» lo guarda 90 días). Revisar, subir a mano lo que falte y luego: gh workflow enable cola_estudios.yml"
+          else
+            echo "::error::No se pudo desactivar la cola tras la corrida ${GITHUB_RUN_ID} (lo evaluado pudo no llegar a la rama): desactivarla a mano (gh workflow disable cola_estudios.yml) antes de la próxima corrida."
+          fi
+          exit 1

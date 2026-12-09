@@ -1,6 +1,7 @@
 # Cola de estudios para GitHub Actions (.github/workflows/cola_estudios.yml).
-# Una orden por línea, SOLO de la forma «tbot research studyNN» (lo demás se ignora).
-# El flujo ejecuta cada orden pendiente, guarda results/ en la rama y la mueve a la sección «hechas».
+# Una orden por línea, SOLO «tbot research studyNN», «tbot research studyNNconf» o «tbot research studyNN --mirada
+# enero|abril|julio», sin notas (otra cosa queda IGNORADA y la corrida en rojo). El flujo ejecuta cada orden pendiente,
+# guarda results/ en la rama y la mueve a «hechas»; si aún no se puede evaluar (código 3), la deja y la repite.
 # Regla: añadir una orden aquí solo DESPUÉS de los commits del pre-registro y del código (docs/01).
 [pendientes]
 [hechas]

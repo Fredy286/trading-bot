@@ -42,11 +42,23 @@ jobs:
       - name: Pruebas
         run: python -m pytest -q
       - name: Subir a la rama principal y borrar la rama del día
+        # La rama del día se borra SOLO si llegó a la principal. Antes, un choque en el rebase final dejaba el rebase a
+        # medias (los intentos siguientes morían), se borraba la rama igual y el paso quedaba en verde: se perdían sin
+        # aviso las órdenes de la cola y los pre-registros del día (docs/04, ítem 66).
         run: |
+          ok=0
           for i in 1 2 3 4; do
-            git fetch origin "$MAIN" && git rebase "origin/$MAIN" && git push origin "HEAD:$MAIN" && break
+            if git fetch origin "$MAIN" && git rebase "origin/$MAIN" && git push origin "HEAD:$MAIN"; then
+              ok=1
+              break
+            fi
+            git rebase --abort 2>/dev/null || true
             sleep $((i * 5))
           done
+          if [ "$ok" != 1 ]; then
+            echo "::error::No se pudo integrar ${GITHUB_REF_NAME} en ${MAIN} (choque o subida rechazada): la rama del día NO se borra. La rutina siguiente debe reaplicar su trabajo (docs/10)."
+            exit 1
+          fi
           git push origin --delete "${GITHUB_REF_NAME}" || true
       # Los horarios de GitHub se retrasan o se saltan con carga alta: la cola y la vigilancia se disparan aquí
       # mismo, en cuanto llega el trabajo de la rutina (workflow_dispatch sí se permite con el token del flujo).
