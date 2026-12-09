@@ -23,6 +23,9 @@ name: Pruebas temporales (relevo del libro de OKX, guardia de la cola y guardar_
 #   desactivaría»;
 # - guardia-espera: «cola_sim» espera 100 s y sube todo. Lanzarlo TRES veces seguidas: la segunda queda reemplazada en
 #   la fila por la tercera; si en esa corrida corre «guardia_sim», debe decir «nada que proteger».
+# - exec (revisión final del 2026-12-08): un paso que corre scripts/cola_estudios.py con un «tbot» falso se corta al
+#   minuto (timeout-minutes del paso). Con «exec», la orden en curso debe quedar DETENIDA; en el control sin exec debe
+#   seguir viva (lo que vio la revisión). Debe terminar con «PRUEBA DE exec: OK».
 # En los modos que no son «guardia-…», «cola_sim» se salta y «guardia_sim» debe decir «nada que proteger».
 # «relevo» es una copia EXACTA del de libro_okx.yml salvo el nombre del flujo y «-f modo=ok» al relanzar;
 # «guardia_sim» y el paso «fin» de «cola_sim» son copias de los de cola_estudios.yml salvo el nombre del trabajo
@@ -35,7 +38,7 @@ on:
         description: "perdida | cancelada | falla-lanzada | ok | guardar | guardia-…"
         type: choice
         options: [perdida, cancelada, falla-lanzada, ok, guardar, guardia-orden-falla, guardia-guardar-falla,
-                  guardia-perdida, guardia-cancelada, guardia-espera]
+                  guardia-perdida, guardia-cancelada, guardia-espera, exec]
         default: perdida
 
 concurrency:
@@ -297,3 +300,66 @@ jobs:
       - name: Borrar la rama temporal
         if: always()
         run: git push -q origin --delete "$RAMA" || true
+
+  exec:
+    # ¿Al cortar un paso lanzado con «exec», GitHub detiene la orden en curso de la cola? Control: sin exec sigue viva.
+    if: github.event_name == 'workflow_dispatch' && inputs.modo == 'exec'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Cola falsa y «tbot» falso (escribe su PID y espera 10 min)
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          printf '%s\n' '#!/usr/bin/env python3' 'import os, time' \
+            'open(os.environ["PID_ORDEN"], "w").write(str(os.getpid()))' \
+            'print("calculando", flush=True)' 'time.sleep(600)' > "$RUNNER_TEMP/bin/tbot"
+          chmod +x "$RUNNER_TEMP/bin/tbot"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          printf '[pendientes]\ntbot research study10\ntbot research study11\n[hechas]\n' > config/cola_estudios.txt
+      - name: Con exec (GitHub corta el paso al minuto)
+        timeout-minutes: 1
+        continue-on-error: true
+        env:
+          PID_ORDEN: ${{ runner.temp }}/con_exec.pid
+        run: exec python scripts/cola_estudios.py --anotar "$RUNNER_TEMP/hechas_con_exec.txt"
+      - name: ¿Quedó viva la orden con exec? (debe estar detenida)
+        if: always()
+        run: |
+          sleep 5
+          pid=$(cat "$RUNNER_TEMP/con_exec.pid")
+          if kill -0 "$pid" 2>/dev/null; then
+            echo "::error::CON EXEC: la orden (PID $pid) SIGUE VIVA"
+            exit 1
+          fi
+          if [ -s "$RUNNER_TEMP/hechas_con_exec.txt" ]; then
+            echo "::error::CON EXEC: se anotó algo en [hechas] aunque la orden se cortó"
+            exit 1
+          fi
+          echo "CON EXEC: la orden (PID $pid) se detuvo y no se anotó nada."
+      - name: Sin exec (control; GitHub corta el paso al minuto)
+        if: always()
+        timeout-minutes: 1
+        continue-on-error: true
+        env:
+          PID_ORDEN: ${{ runner.temp }}/sin_exec.pid
+        run: python scripts/cola_estudios.py --anotar "$RUNNER_TEMP/hechas_sin_exec.txt"
+      - name: ¿Quedó viva la orden sin exec? (control)
+        if: always()
+        run: |
+          sleep 5
+          pid=$(cat "$RUNNER_TEMP/sin_exec.pid")
+          if kill -0 "$pid" 2>/dev/null; then
+            echo "SIN EXEC: la orden (PID $pid) sigue viva, como vio la revisión (lo que corrige exec)."
+            kill "$pid" || true
+          else
+            echo "::warning::SIN EXEC: la orden (PID $pid) ya no vive: distinto de lo que vio la revisión."
+          fi
+          echo "PRUEBA DE exec: OK"
