@@ -14,6 +14,11 @@ copiados de la implementación del Estudio 51 (`study20.evaluate`).
 Muestra: velas del 2026-10-26 al 2027-01-18; si no hay 300 operaciones se amplía con días enteros seguidos ya
 registrados, como mucho hasta el 2027-04-26 (solo se CUENTAN operaciones). Antes de calcular se exige que estén todos los
 días (ítem 54). Código escrito el 2026-12-08, antes de abrir el registro (sellado hasta el 2027-01-19).
+Revisión del 2026-12-08 (sesión local; nota en docs/01): un día declarado perdido (`perdidos.txt`,
+research/dias_perdidos.py) cuenta como registrado y sin señales, y si la muestra no llega por un día ya terminado sin
+archivo, el aviso dice cuántos días de atraso lleva (con «::error::» si pasa de 3). Pruebas de mutación del mismo día
+(nota común 6 al final de docs/01): el registro se lee solo si queda alguna hipótesis por evaluar; con todas las
+operaciones en empate, criterios coherentes; el informe lista solo los días perdidos de su muestra.
 """
 
 from __future__ import annotations
@@ -24,6 +29,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from .dias_perdidos import (ARCHIVO, ATRASO_AVISO, PLAZO_DIAS, archivos, atraso, aviso_faltantes, perdidos_en,
+                            presentes)
 from .experiment import git_sha, jsonable
 from .metrics import binom_pvalue_greater, block_bootstrap_mean, wilson
 
@@ -48,7 +55,7 @@ COLS = ["vela", "lado", "p", "ev86", "p057", "horario_usuario", "resultado", "re
 def cargar(registro: Path = REGISTRO) -> pd.DataFrame:
     """Señales de la política (modelo congelado, EV ≥ 0,02) con vela ≥ INICIO, sin duplicados."""
     rows = []
-    for f in sorted(Path(registro).glob("*.jsonl")):
+    for f in archivos(registro):  # sin los días declarados perdidos (revisión final del 2026-12-08)
         for line in f.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 r = json.loads(line)
@@ -68,7 +75,22 @@ def filtrar(df: pd.DataFrame, h: str) -> pd.DataFrame:
 
 
 def dias_registrados(registro: Path = REGISTRO) -> set[str]:
-    return {f.stem for f in Path(registro).glob("*.jsonl")}
+    """Días con archivo o declarados perdidos (research/dias_perdidos.py)."""
+    return presentes(Path(registro))
+
+
+def _aviso_incompleta(etiqueta: str, motivo: str, registrados: set[str], hoy: pd.Timestamp) -> str:
+    """Muestra incompleta: si el día que falta (el primero sin archivo desde FIN_BASE) ya terminó, dice su atraso."""
+    msg = f"{etiqueta}: muestra incompleta ({motivo}). No se evaluó."
+    dia = next((d for d in pd.date_range(FIN_BASE, FIN_MAX, freq="D", inclusive="left")
+                if f"{d:%Y-%m-%d}" not in registrados), None)
+    if dia is not None and dia + pd.Timedelta(days=1) <= hoy.normalize():
+        a = atraso(f"{dia:%Y-%m-%d}", hoy)
+        msg += f" El {dia:%Y-%m-%d} ya terminó y lleva {a} días de atraso."
+        if a > ATRASO_AVISO:
+            msg = ("::error::" + msg + f" Si la fuente nunca lo publica, a los {PLAZO_DIAS} días se declara perdido en "
+                   f"{ARCHIVO} de esa carpeta (docs/10, «días perdidos»).")
+    return msg
 
 
 def dias_faltantes(fin: pd.Timestamp, registro: Path = REGISTRO) -> list[str]:
@@ -106,8 +128,10 @@ def evaluar(df: pd.DataFrame, n_boot: int = N_BOOT) -> dict:
     out = _medir(d["resultado"]) if not d.empty else {"operaciones": 0, "sin_empate": 0, "aciertos": 0}
     out["sin_resultado"] = sin
     n, w = out["sin_empate"], out["aciertos"]
-    if not n:
-        out.update({"criterios": {"min_300": False}, "pasa": False})
+    if not n:  # ninguna operación decidida (solo empates o nada): el mínimo cuenta los empates, el resto no se cumple
+        out.update({"criterios": {"min_300": out["operaciones"] >= MIN_OPS, "binomial_p_menor_0025": False,
+                                  "wilson_3_bolsas": False, "wilson_4_bolsas": False, "ev_ic_mayor_0": False},
+                    "pasa": False})
         return out
     p = binom_pvalue_greater(w, n, EQ)
     iq = d[d["resultado_iq"].isin(RESULTADOS)]
@@ -142,24 +166,27 @@ def run(hipotesis: str = "ambas", registro: Path = REGISTRO, salida: Path = SALI
     if any(h not in HIPOTESIS for h in nombres):
         raise SystemExit(f"Estudio 52: hipótesis «{hipotesis}» desconocida (H52a, H52b o ambas).")
     salida = Path(salida)
-    todas = cargar(registro)
+    todas = None
     hechas = {}
     for h in nombres:
         destino = salida / f"{h}.json"
         if destino.exists():
             log(f"Estudio 52 {h}: ya se evaluó ({destino}); no se repite.")
             continue
+        if todas is None:  # se lee el registro solo si queda algo por evaluar (regla 2 de docs/10; revisión 2026-12-08)
+            todas = cargar(registro)
         df = filtrar(todas, h)
-        fin, motivo = fin_de_muestra(df, dias_registrados(registro))
+        registrados = dias_registrados(registro)
+        fin, motivo = fin_de_muestra(df, registrados)
         if fin is None:
-            log(f"Estudio 52 {h}: muestra incompleta ({motivo}). No se evaluó.")
+            log(_aviso_incompleta(f"Estudio 52 {h}", motivo, registrados, hoy))
             continue
         if hoy < fin:
             log(f"Estudio 52 {h}: la muestra termina el {fin - pd.Timedelta(days=1):%Y-%m-%d}; no antes. No se evaluó.")
             continue
         falta = dias_faltantes(fin, registro)
         if falta:  # evaluación única: no gastarla con días sin registrar (ítem 54)
-            log(f"Estudio 52 {h}: faltan {len(falta)} días en el registro ({', '.join(falta[:6])}…). No se evaluó.")
+            log(aviso_faltantes(f"Estudio 52 {h}", falta, hoy))
             continue
         rep = evaluar(df[df["vela"] < fin] if not df.empty else df, n_boot)
         rep["veredicto"] = ("CONFIRMA" if rep["pasa"] else
@@ -167,7 +194,7 @@ def run(hipotesis: str = "ambas", registro: Path = REGISTRO, salida: Path = SALI
         rep.update({"estudio": "Estudio 52 — confirmación del blitz de ETH (pre-registro 706b6ab)", "hipotesis": h,
                     "descripcion": HIPOTESIS[h], "modelo": MODELO, "alfa": ALFA, "equilibrio": EQ, "muestra": motivo,
                     "velas_periodo": [str(INICIO.date()), str((fin - pd.Timedelta(days=1)).date())],
-                    "git_sha": git_sha(), "evaluado": str(hoy)})
+                    "dias_perdidos": perdidos_en(Path(registro), INICIO, fin), "git_sha": git_sha(), "evaluado": str(hoy)})
         salida.mkdir(parents=True, exist_ok=True)
         destino.write_text(json.dumps(jsonable(rep), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         log(f"Estudio 52 {h}: {rep['veredicto']} | {rep['criterios']}")

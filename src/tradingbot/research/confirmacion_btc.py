@@ -12,6 +12,13 @@
 Acierto = ganadas / (ganadas + perdidas); los empates cuentan 0 en el EV (reembolso). Se evalúa UNA sola vez cada
 estudio, desde el 2027-01-19 (sello del registro), y solo si están registrados todos los días (ítem 54).
 Código escrito el 2026-12-06, antes de abrir el registro (nota de procedimiento en docs/01, Estudio 16).
+
+Revisión del 2026-12-08 (nota en docs/01, Estudios 16 y 21; antes de abrir el registro, sin mirar resultados):
+- «p ≥ 0,60» usa la marca exacta `umbral_060` del registro (calculada con la probabilidad sin redondear), no la `p`
+  redondeada a 4 decimales: una señal con p = 0,59996 se guarda como 0.6 y no entra;
+- las señales sin resultado (`null`: p. ej., la vela de las 23:59, porque el registro corre antes de que Binance
+  publique el 1 s del día siguiente) se excluyen, como en el desarrollo (`~isnan`), y se informa cuántas fueron;
+- un día declarado perdido (`perdidos.txt`, research/dias_perdidos.py) cuenta como registrado y sin señales.
 """
 
 from __future__ import annotations
@@ -22,6 +29,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from .dias_perdidos import archivos, aviso_faltantes, perdidos_en, presentes
 from .experiment import git_sha, jsonable
 from .metrics import binom_pvalue_greater, block_bootstrap_mean, wilson
 
@@ -42,16 +50,18 @@ ESTUDIOS = {
 }
 
 
+COLS = ["vela", "lado", "p", "umbral_060", "ev85", "ev87", "cuarto_hora", "resultado", "modelo"]
+RESULTADOS = ["gana", "pierde", "empate"]
+
+
 def cargar(registro: Path = REGISTRO) -> pd.DataFrame:
     rows = []
-    for f in sorted(Path(registro).glob("*.jsonl")):
+    for f in archivos(registro):  # sin los días declarados perdidos (revisión final del 2026-12-08)
         for line in f.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 r = json.loads(line)
-                rows.append({k: r.get(k) for k in ("vela", "lado", "p", "ev85", "ev87", "cuarto_hora", "resultado",
-                                                    "modelo")})
-    cols = ["vela", "lado", "p", "ev85", "ev87", "cuarto_hora", "resultado", "modelo"]
-    df = pd.DataFrame(rows, columns=cols)
+                rows.append({k: r.get(k) for k in COLS})
+    df = pd.DataFrame(rows, columns=COLS)
     if df.empty:
         return df
     df["vela"] = pd.to_datetime(df["vela"], utc=True)
@@ -61,7 +71,7 @@ def cargar(registro: Path = REGISTRO) -> pd.DataFrame:
 
 
 def dias_faltantes(registro: Path = REGISTRO) -> list[str]:
-    have = {f.stem for f in Path(registro).glob("*.jsonl")}
+    have = presentes(registro)  # con archivo o declarados perdidos
     return [f"{d:%Y-%m-%d}" for d in pd.date_range(INICIO, FIN, freq="D", inclusive="left") if f"{d:%Y-%m-%d}" not in have]
 
 
@@ -77,11 +87,25 @@ def _medir(d: pd.DataFrame, pago: float = PAGO) -> dict:
             if len(d) else None}
 
 
+def p060(df: pd.DataFrame) -> pd.Series:
+    """Señales con probabilidad ≥ 0,60 según la marca EXACTA del registro (`umbral_060`, calculada sin redondear); solo
+    si una fila no la trae se usa la `p` guardada (redondeada a 4 decimales)."""
+    if df.empty:
+        return pd.Series([], dtype=bool, index=df.index)
+    respaldo = df["p"].astype(float) >= 0.60
+    if "umbral_060" not in df:  # tabla sin la marca (p. ej., en pruebas de 49 y 58): solo la p guardada
+        return respaldo
+    marca = df["umbral_060"]
+    return marca.where(marca.notna(), respaldo).astype(bool)
+
+
 def evaluar(df: pd.DataFrame, estudio: str, n_boot: int = N_BOOT) -> dict:
     cfg = ESTUDIOS[estudio]
-    d = df if cfg["umbral_p"] is None else df[df["p"].astype(float) >= cfg["umbral_p"] - 1e-9]
-    d = d[d["resultado"].isin(["gana", "pierde", "empate"])] if not d.empty else d
-    out = _medir(d)
+    if cfg["umbral_p"] not in (None, 0.60):
+        raise ValueError("solo está programado el umbral 0,60 (marca `umbral_060` del registro)")
+    todas = df if cfg["umbral_p"] is None else df[p060(df)]
+    out = _medir(todas)  # cuenta aparte las señales sin resultado y las excluye
+    d = todas[todas["resultado"].isin(RESULTADOS)] if not todas.empty else todas
     n, w = out["sin_empate"], out["aciertos"]
     if not n:
         out.update({"criterios": {"min_ops": False}, "pasa": False})
@@ -96,14 +120,12 @@ def evaluar(df: pd.DataFrame, estudio: str, n_boot: int = N_BOOT) -> dict:
         crit = {"min_ops": out["operaciones"] >= cfg["min_ops"], **crit}
     out.update({"wilson95": [lo, hi], "p_binomial": p, "ev_ic": [b["lo"], b["hi"]], "semanas": int(len(set(semanas))),
                 "ganancia_total": float(pnl.sum()), "criterios": crit, "pasa": all(crit.values())})
+    cuarto = todas[todas["cuarto_hora"].fillna(False).astype(bool) & (todas["ev87"].astype(float) >= 0.02 - 1e-9)]
     if estudio == "21":
         out["meta_usuario_informativa"] = {"acierto_ge_060": out["acierto"] >= 0.60, "wilson_lo_ge_058": lo >= 0.58}
-        cuarto = d[d["cuarto_hora"].fillna(False).astype(bool)]
-        out["informativo_cuarto_hora_pago_87"] = _medir(cuarto[cuarto["ev87"].astype(float) >= 0.02 - 1e-9], 0.87)
+        out["informativo_cuarto_hora_pago_87"] = _medir(cuarto, 0.87)
     else:
-        out["informativo"] = {"p_ge_060": _medir(d[d["p"].astype(float) >= 0.60 - 1e-9]),
-                              "cuarto_hora_pago_87": _medir(d[d["cuarto_hora"].fillna(False).astype(bool)
-                                                              & (d["ev87"].astype(float) >= 0.02 - 1e-9)], 0.87)}
+        out["informativo"] = {"p_ge_060": _medir(todas[p060(todas)]), "cuarto_hora_pago_87": _medir(cuarto, 0.87)}
     return out
 
 
@@ -121,13 +143,13 @@ def run(estudio: str, registro: Path = REGISTRO, salida: Path | None = None, hoy
         return None
     falta = dias_faltantes(registro)
     if falta:
-        log(f"Estudio {estudio}: faltan {len(falta)} días en el registro ({', '.join(falta[:6])}…). No se evaluó.")
+        log(aviso_faltantes(f"Estudio {estudio}", falta, hoy))
         return None
     rep = evaluar(cargar(registro), estudio, n_boot)
     rep["veredicto"] = "CONFIRMA" if rep["pasa"] else "NO CONFIRMA"
     rep.update({"estudio": cfg["nombre"], "modelo": MODELO, "equilibrio": EQ, "alfa": cfg["alfa"],
                 "velas_periodo": [str(INICIO.date()), str((FIN - pd.Timedelta(days=1)).date())],
-                "git_sha": git_sha(), "evaluado": str(hoy)})
+                "dias_perdidos": perdidos_en(registro, INICIO, FIN), "git_sha": git_sha(), "evaluado": str(hoy)})
     destino.parent.mkdir(parents=True, exist_ok=True)
     destino.write_text(json.dumps(jsonable(rep), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     log(f"Estudio {estudio}: {rep['veredicto']} | {rep['criterios']}")

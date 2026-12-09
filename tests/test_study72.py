@@ -126,3 +126,37 @@ def test_development_figures_match_the_preregistration():
     assert a["suma_vetadas"] == pytest.approx(-133.56, abs=0.01) and a["p"] < 0.01
     assert a["resto"]["acierto_sin_empates"] == pytest.approx(0.5589, abs=1e-4)
     assert b["n_vetadas"] == 3_273 and b["suma_vetadas"] == pytest.approx(-58.72, abs=0.01)
+
+
+# --- revisión final del 2026-12-08 ------------------------------------------------------------------------------------
+
+def test_el_informe_lista_sus_dias_perdidos(tmp_path):
+    from tradingbot.research import dias_perdidos as dp
+
+    rb, r15 = _registros(tmp_path / "a", saltar=T("2026-12-01"))
+    for c in (rb, r15):
+        (c / dp.ARCHIVO).write_text("2026-12-01  # prueba\n2027-03-01  # fuera de la muestra\n", encoding="utf-8")
+    rep = s72.run("enero", rb, r15, tmp_path / "o", hoy=T("2027-01-20"), n_boot=50, cierres=lambda s: C,
+                  horario=SIEMPRE, log=lambda *_: None)
+    assert rep["dias_perdidos"] == {"blitz": ["2026-12-01"], "gran15": ["2026-12-01"]}
+
+
+def test_julio_con_las_dos_aprobadas_no_espera_para_siempre(tmp_path):
+    """Si las dos pasaron en enero no habrá mirada de abril: julio sale con «no hay más miradas» (error, código 1),
+    no con la espera «primero va la mirada de abril» (código 3), que la cola repetía para siempre."""
+    from tradingbot.research.sin_evaluar import SinEvaluar
+
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "enero.json").write_text(json.dumps({"hipotesis": {"H72a": {"pasa": True}, "H72b": {"pasa": True}}}),
+                                    encoding="utf-8")
+    kw = dict(n_boot=50, cierres=lambda s: C, horario=SIEMPRE, log=lambda *_: None)
+    for mirada, hoy in (("abril", T("2027-04-28")), ("julio", T("2027-07-28")), ("julio", T("2028-01-01"))):
+        with pytest.raises(SystemExit, match="ya pasaron; no hay más miradas") as e:
+            s72.run(mirada, tmp_path / "nada", tmp_path / "nada15", out, hoy=hoy, **kw)
+        assert not isinstance(e.value, SinEvaluar)
+    assert sorted(p.name for p in out.iterdir()) == ["enero.json"]
+    (out / "enero.json").write_text(json.dumps({"hipotesis": {"H72a": {"pasa": True}, "H72b": {"pasa": False}}}),
+                                    encoding="utf-8")
+    with pytest.raises(SinEvaluar, match="primero va la mirada de abril"):  # con una pendiente, sí espera
+        s72.run("julio", tmp_path / "nada", tmp_path / "nada15", out, hoy=T("2027-07-28"), **kw)

@@ -48,12 +48,16 @@ def config_hash(cfg: dict) -> str:
 
 
 def git_sha() -> str:
-    if os.environ.get("GITHUB_SHA"):
-        return os.environ["GITHUB_SHA"]
+    """Commit del código que se está ejecutando. Primero `git rev-parse HEAD`: en GitHub, GITHUB_SHA es el commit que
+    DISPARÓ el flujo, y la cola de estudios ejecuta la punta de la rama, que puede ser más nueva (docs/04, ítem 66).
+    GITHUB_SHA solo si git no responde."""
     try:
-        return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True, stderr=subprocess.DEVNULL).strip()
+        sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True, stderr=subprocess.DEVNULL).strip()
+        if sha:
+            return sha
     except Exception:  # pragma: no cover
-        return "desconocido"
+        pass
+    return os.environ.get("GITHUB_SHA") or "desconocido"
 
 
 def jsonable(obj):

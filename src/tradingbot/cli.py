@@ -478,32 +478,48 @@ def cmd_research_study26(a) -> int:
     return 0
 
 
+# Código de salida de los evaluadores de evaluación única: dice si la orden de la cola ya está cumplida.
+# - 0: existen todos sus resultados (evaluados en esta corrida o antes).
+# - 3 (NADA_EVALUADO): todavía no se puede evaluar; la cola de GitHub deja la orden en [pendientes] y la repite en cada
+#   corrida. En los de registro (16, 21, 35, 49, 52, 55, 58), si falta algún resultado (muestra incompleta o días sin
+#   registrar); en los de miradas (56, 60, 64, 70, 71, 72), si faltan días del registro o la mirada previa (excepción
+#   `SinEvaluar`, que `main` convierte en 3).
+# - 1: puerta de fecha o error: la orden pasa a [hechas] como FALLÓ, con el motivo, y la corrida queda en rojo. En las
+#   miradas y en el 62, también «ya se evaluó» y «ya pasó; no hay más miradas».
+# Revisiones del 2026-12-06 y 2026-12-08 (docs/04, ítems 64–66).
+NADA_EVALUADO = 3
+
+
+def _cumplida(*resultados: Path) -> int:
+    return 0 if all(Path(r).exists() for r in resultados) else NADA_EVALUADO
+
+
 def cmd_research_confirmacion_btc(a) -> int:
     from .research import confirmacion_btc
 
     confirmacion_btc.run(a.estudio)
-    return 0
+    return _cumplida(confirmacion_btc.ESTUDIOS[a.estudio]["salida"])
 
 
 def cmd_research_study35(a) -> int:
     from .research import confirmacion_eth
 
     confirmacion_eth.run()
-    return 0
+    return _cumplida(confirmacion_eth.SALIDA)
 
 
 def cmd_research_study49(a) -> int:
     from .research import study49
 
     study49.run()
-    return 0
+    return _cumplida(study49.SALIDA / "resultado.json")
 
 
 def cmd_research_study58(a) -> int:
     from .research import study58
 
     study58.run()
-    return 0
+    return _cumplida(study58.SALIDA / "resultado.json")
 
 
 def cmd_research_study60(a) -> int:
@@ -563,14 +579,16 @@ def cmd_research_study52(a) -> int:
     from .research import study52
 
     study52.run(a.hipotesis)
-    return 0
+    hs = list(study52.HIPOTESIS) if a.hipotesis == "ambas" else [a.hipotesis]
+    return _cumplida(*(study52.SALIDA / f"{h}.json" for h in hs))  # con «ambas», 3 mientras falte una
 
 
 def cmd_research_study55(a) -> int:
     from .research import study55
 
     study55.run(a.hipotesis)
-    return 0
+    hs = list(study55.HIPOTESIS) if a.hipotesis == "ambas" else [a.hipotesis]
+    return _cumplida(*(study55.SALIDA / f"{h}.json" for h in hs))  # con «ambas», 3 mientras falte una (ítem 65)
 
 
 def cmd_research_study64(a) -> int:
@@ -950,6 +968,22 @@ def cmd_registro(a) -> int:
 
     from .live import registro
 
+    if a.accion == "faltantes":  # solo nombres de archivo; nunca resultados (revisión del 2026-12-08)
+        from .research import dias_perdidos
+
+        try:
+            if a.declarar:  # regla mecánica: solo el registro diario lo usa (docs/10, «días perdidos»)
+                for d in dias_perdidos.declarar():
+                    print(f"Declarado perdido (sin archivo {dias_perdidos.PLAZO_DIAS} días después de terminar): {d}")
+            texto, codigo = dias_perdidos.faltantes()
+        except Exception as exc:  # 2 = error, distinto del 1 (atraso): el flujo no lo confunde con un aviso (2026-12-08)
+            import traceback
+
+            traceback.print_exc()
+            print(f"::error::Días perdidos: la revisión falló ({type(exc).__name__}: {' '.join(str(exc).split())}).")
+            return 2
+        print(texto)
+        return codigo
     if a.accion == "pendientes":
         registro.run_pending(a.desde)
     elif a.accion == "dia":
@@ -1136,6 +1170,12 @@ def _gran_okx(a) -> int:
 
 def cmd_okx(a) -> int:
     """Event contracts de OKX «Up or Down 5min» (Estudios 54 y 55): avisos para practicar SIN dinero."""
+    if a.accion == "cobertura":  # solo fotos guardadas por GitHub; nunca resultados (registro de errores 62)
+        from .live import okx_cobertura
+
+        texto, codigo = okx_cobertura.informe(dias=a.dias)  # 0 normal, 1 ALERTA, 2 carpeta que falta o --dias inválido
+        print(texto)
+        return codigo
     from .live import anticipada, okx_eventos
 
     if a.accion == "libro":  # copia local; el Estudio 56 usa solo lo que graba GitHub en results/okx_libro
@@ -1510,10 +1550,12 @@ def build_parser() -> argparse.ArgumentParser:
     x.set_defaults(func=cmd_blitz)
 
     x = sub.add_parser("okx", help="avisos para los event contracts de OKX de 5 min, SIN dinero (Estudios 54 y 55)")
-    x.add_argument("accion", choices=["entrenar", "vivo", "libro"],
+    x.add_argument("accion", choices=["entrenar", "vivo", "libro", "cobertura"],
                    help="libro: graba el libro de órdenes antes de cada ventana (Estudio 56; en GitHub lo hace "
-                        ".github/workflows/libro_okx.yml)")
+                        ".github/workflows/libro_okx.yml); cobertura: huecos de esas grabaciones (solo fotos)")
     x.add_argument("--horas", type=float, default=1.0, help="con «libro»: cuántas horas grabar")
+    x.add_argument("--dias", type=int, default=7,
+                   help="con «cobertura»: cuántos días mirar hacia atrás desde la última ventana guardada (1 a 3650)")
     x.add_argument("--dur", type=int, choices=[5, 15], default=5,
                    help="duración del contrato en minutos (15: modelos del Estudio 60; en vivo, solo con --gran)")
     x.add_argument("--gran", action="store_true",
@@ -1554,11 +1596,16 @@ def build_parser() -> argparse.ArgumentParser:
     x.set_defaults(func=cmd_canales)
 
     x = sub.add_parser("registro", help="registro diario automático de señales y resultados (sin intervención)")
-    x.add_argument("accion", choices=["pendientes", "dia", "resumen"])
+    x.add_argument("accion", choices=["pendientes", "dia", "resumen", "faltantes"],
+                   help="faltantes: días sin archivo en cada carpeta (solo nombres; código 1 si alguno lleva más de 3 "
+                        "días de atraso; 2 si la revisión falló)")
     x.add_argument("--desde", default="2026-10-26", help="pendientes: primer día a registrar")
     x.add_argument("--fecha", help="dia: AAAA-MM-DD (UTC)")
     x.add_argument("--abrir", action="store_true",
                    help="resumen: mostrar aciertos antes del 2027-01-19 (rompe el sello; queda anotado)")
+    x.add_argument("--declarar", action="store_true",
+                   help="faltantes: anotar en perdidos.txt los días que siguen sin archivo 14 días después de terminar "
+                        "(regla mecánica; solo lo usa el registro diario)")
     x.set_defaults(func=cmd_registro)
 
     x = sub.add_parser("nocturna", help="señales de reversión nocturna en divisas para cuenta DEMO (Estudio 27)")
@@ -1574,8 +1621,14 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    from .research.sin_evaluar import SinEvaluar
+
     args = build_parser().parse_args(argv)
-    return int(args.func(args) or 0)
+    try:
+        return int(args.func(args) or 0)
+    except SinEvaluar as e:  # faltan días o la mirada previa: la cola repite la orden (revisión del 2026-12-08)
+        print(e)
+        return NADA_EVALUADO
 
 
 if __name__ == "__main__":  # pragma: no cover

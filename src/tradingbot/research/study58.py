@@ -3,6 +3,18 @@ de 5 min (:00, :05…) aciertan menos que las demás? Observación *post hoc* de
 
 Se evalúa UNA sola vez, después del sello del registro (2027-01-19). Antes de esa fecha, o si falta algún día de la
 ventana, `run` se niega a leer los resultados (las pruebas pasan `hoy` y datos sintéticos).
+
+Corrección del 2026-12-06 (nota de procedimiento en docs/01), antes de abrir el registro (sin mirar ningún acierto
+ni cambiar criterios):
+- si falta un día de la ventana base, no se evalúa: `run` devuelve {} y la cola repite la orden (código 3);
+- la ampliación usa una rejilla FIJA, que no depende del día en que se corre: cortes END + 7·k días (el último, en
+  END_MAX), solo con días seguidos ya registrados. Mientras el siguiente corte no esté registrado, solo el conteo.
+
+Revisión del 2026-12-08 (nota en docs/01): si el corte no llega porque FALTA el archivo de un día ya terminado, el
+mensaje nombra ese día y su atraso (con «::error::» si pasa de 3 días); un día declarado perdido (`perdidos.txt`,
+research/dias_perdidos.py) cuenta como registrado y sin señales. Pruebas de mutación del mismo día (nota común 6 al
+final de docs/01): «p ≥ 0,60» informativo con la marca exacta `umbral_060`; solo el modelo congelado (vía
+`study49.load_signals`); el informe lista solo los días perdidos de su ventana.
 """
 
 from __future__ import annotations
@@ -14,13 +26,16 @@ import numpy as np
 import pandas as pd
 
 from ..live.registro import SELLO
+from .confirmacion_btc import p060
 from .experiment import git_sha, jsonable
-from .study49 import END, END_MAX, START, _last_contiguous_end, load_signals, missing_days
+from .dias_perdidos import aviso_faltantes, perdidos_en
+from .study49 import END, END_MAX, START, _last_contiguous_end, load_signals, missing_days, no_llega
 
 PAYOUT = 0.85
 ALPHA = 0.05
 MIN_M5 = 500
 N_BOOT = 10_000
+SALIDA = Path("results/estudio58")  # la CLI mira aquí si la evaluación única ya está hecha
 SEED = 12345
 
 
@@ -82,7 +97,7 @@ def evaluate(df: pd.DataFrame, n_boot: int = N_BOOT) -> dict:
             "ev": solo_o["ev"] is not None and todas["ev"] is not None and solo_o["ev"] > todas["ev"],
             "min_500": t["m5_sin_empate"] >= MIN_M5}
     info = {}
-    hi = df["p"].to_numpy() >= 0.60
+    hi = p060(df).to_numpy(dtype=bool)  # marca exacta `umbral_060` (nota 4 del 2026-12-08 en docs/01)
     if hi.sum() and (res[hi] != 0).sum():
         info["p060"] = {"todas": _stats(res[hi]), "solo_o": _stats(res[hi & ~m5]), "solo_m5": _stats(res[hi & m5]),
                         "prueba": diff_test(res[hi], m5[hi], days[hi], min(n_boot, 2000))}
@@ -100,33 +115,46 @@ def evaluate(df: pd.DataFrame, n_boot: int = N_BOOT) -> dict:
             "informativo": info}
 
 
-def run(reg_dir: Path = Path("results/registro/btc"), out_dir: Path = Path("results/estudio58"),
+def run(reg_dir: Path = Path("results/registro/btc"), out_dir: Path = SALIDA,
         hoy: pd.Timestamp | None = None, n_boot: int = N_BOOT, log=print, exigir_completo: bool = True) -> dict:
     hoy = hoy or pd.Timestamp.now(tz="UTC")
     if hoy < SELLO:
         raise SystemExit(f"Estudio 58: el registro está sellado hasta {SELLO:%Y-%m-%d}; no se evalúa antes.")
+    out_dir = Path(out_dir)
+    destino = out_dir / "resultado.json"
+    if destino.exists():  # evaluación única (nota del 2026-12-06 en docs/01): no se vuelve a calcular ni a mostrar
+        log(f"Estudio 58: ya se evaluó ({destino}); evaluación única, no se repite.")
+        return {}
+    # Evaluación única: no gastarla con días sin registrar (ítem 54). Sin evaluar, la CLI sale con 3 y la cola repite
+    # la orden en su próxima corrida.
     falta = missing_days(reg_dir, END) if exigir_completo else []
     if falta:
-        raise SystemExit(f"Estudio 58: faltan {len(falta)} días en el registro ({', '.join(falta[:10])}…); "
-                         "esperar a que el registro diario los complete. No se evaluó nada.")
-    tope = _last_contiguous_end(reg_dir) if exigir_completo else END_MAX
+        log(aviso_faltantes("Estudio 58", falta, hoy))
+        return {}
+    # Ampliación del pre-registro («con días seguidos ya registrados, de 7 en 7»): rejilla FIJA de cortes END + 7·k días
+    # (el último, END_MAX), igual sea cual sea el día en que se corre, y nunca más allá de hoy.
+    disponible = min(_last_contiguous_end(reg_dir) if exigir_completo else END_MAX, hoy.normalize())
+    dia = pd.Timedelta(days=1)
     end = END
     while True:
         rep = evaluate(load_signals(reg_dir, end), n_boot)
         short = not rep["H58"]["criterios"]["min_500"]
-        if not short or end >= END_MAX or end >= hoy.normalize() or end >= tope:
+        if not short or end >= END_MAX:
             break
-        nuevo = min(end + pd.Timedelta(days=7), END_MAX, hoy.normalize(), max(tope, end))
-        if nuevo <= end:
-            break
+        nuevo = min(end + pd.Timedelta(days=7), END_MAX)
+        if nuevo > disponible:
+            # Muestra incompleta: solo el conteo (entero), sin criterios ni archivo (nota del 2026-12-06 en docs/01).
+            pre, final = no_llega(reg_dir, nuevo, hoy, exigir_completo)
+            log(f"{pre}Estudio 58: aún no hay {MIN_M5} señales M5 sin empate hasta el {end - dia:%Y-%m-%d} "
+                f"({int(rep['H58']['m5_sin_empate'])}). {final}")
+            return {}
         end = nuevo
     rep.update({"estudio": "Estudio 58 — entradas M5 de las señales registradas de BTC (H16b)", "git_sha": git_sha(),
-                "ventana": [str(START.date()), str((end - pd.Timedelta(days=1)).date())]})
-    if short:
-        rep["H58"]["veredicto"] = "sin datos suficientes" if end >= END_MAX else "esperar (faltan operaciones)"
+                "ventana": [str(START.date()), str((end - dia).date())], "dias_perdidos": perdidos_en(reg_dir, START, end)})
+    if short:  # solo en el tope (END_MAX): se evalúa con lo que hay
+        rep["H58"]["veredicto"] = "sin datos suficientes"
     log(f"H58: pasa={rep['H58']['pasa']} | D={rep['H58']['D']:+.4f} p={rep['H58']['p_unilateral']:.4f} | "
         f"{rep['H58']['criterios']}")
-    out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "resultado.json").write_text(json.dumps(jsonable(rep), indent=2, ensure_ascii=False), encoding="utf-8")
+    destino.write_text(json.dumps(jsonable(rep), indent=2, ensure_ascii=False), encoding="utf-8")
     return rep

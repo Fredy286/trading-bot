@@ -4,6 +4,11 @@ Lee `results/registro/gran5/` (todas las ventanas de 5 min de ETH y BTC desde el
 gran bot congelado y la de la base) y comprueba, con ETH y BTC juntos, que el gran bot gana y que mejora a la base.
 Dos miradas, cada una UNA sola vez (Bonferroni): enero (α = 0,01, desde el 2027-01-19) y abril (α = 0,04, desde el
 2027-04-27, solo si enero no pasó).
+
+Revisión del 2026-12-08 (nota de procedimiento en docs/01; docs/04, ítem 66): si faltan días del registro o la mirada
+previa aún no existe, lanza `SinEvaluar` (código 3: la cola de GitHub repite la orden en vez de anotarla como
+FALLÓ). Los días declarados perdidos por la regla mecánica (`dias_perdidos`) cuentan como registrados y sin señales:
+su archivo no se lee aunque aparezca y el informe los lista (revisión final del mismo día). Ningún criterio cambia.
 """
 
 from __future__ import annotations
@@ -14,7 +19,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from .dias_perdidos import archivos, aviso_faltantes, perdidos_en, presentes
 from .experiment import git_sha, jsonable
+from .sin_evaluar import SinEvaluar
 from .study63 import COSTO, MARGEN, _boot_semanas, politica
 
 REGISTRO = Path("results/registro/gran5")
@@ -29,7 +36,7 @@ SEMILLA = 64
 
 def cargar(registro: Path = REGISTRO, fin: pd.Timestamp | None = None) -> pd.DataFrame:
     rows = []
-    for f in sorted(Path(registro).glob("*.jsonl")):
+    for f in archivos(registro):  # sin los días declarados perdidos (revisión final del 2026-12-08)
         for line in f.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 r = json.loads(line)
@@ -46,7 +53,7 @@ def cargar(registro: Path = REGISTRO, fin: pd.Timestamp | None = None) -> pd.Dat
 
 
 def dias_faltantes(registro: Path, fin: pd.Timestamp) -> list[str]:
-    have = {f.stem for f in Path(registro).glob("*.jsonl")}
+    have = presentes(registro)  # con los días declarados perdidos (revisión del 2026-12-08)
     return [f"{d:%Y-%m-%d}" for d in pd.date_range(INICIO, fin, freq="D", inclusive="left") if f"{d:%Y-%m-%d}" not in have]
 
 
@@ -102,18 +109,19 @@ def run(mirada: str, registro: Path = REGISTRO, salida: Path = SALIDA, hoy: pd.T
     if mirada == "abril":
         previa = salida / "enero.json"
         if not previa.exists():
-            raise SystemExit("Estudio 64: primero va la mirada de enero.")
+            raise SinEvaluar("Estudio 64: primero va la mirada de enero.")
         if json.loads(previa.read_text(encoding="utf-8")).get("pasa"):
             raise SystemExit("Estudio 64: ya pasó en enero; no hay mirada de abril.")
     falta = dias_faltantes(registro, fin)
     if falta:  # evaluación única: no gastarla con días sin registrar (ítem 54)
-        raise SystemExit(f"Estudio 64: faltan {len(falta)} días en el registro ({', '.join(falta[:6])}…). No se evaluó.")
+        raise SinEvaluar(aviso_faltantes("Estudio 64", falta, hoy))
     rep = evaluar(cargar(registro, fin), alfa, n_boot)
     n = rep["gran_bot"].get("operaciones", 0)
     rep["veredicto"] = ("PASA" if rep["pasa"] else "sigue hasta abril" if mirada == "enero" else
                         "SIN CONCLUSIÓN (menos de 300 operaciones)" if n < MIN_OPS else "NO PASA")
     rep.update({"estudio": "Estudio 64 — confirmación del gran bot", "mirada": mirada, "git_sha": git_sha(),
-                "ventanas_periodo": [str(INICIO.date()), str((fin - pd.Timedelta(days=1)).date())]})
+                "ventanas_periodo": [str(INICIO.date()), str((fin - pd.Timedelta(days=1)).date())],
+                "dias_perdidos": perdidos_en(registro, INICIO, fin)})  # los de SU muestra (revisión final 2026-12-08)
     salida.mkdir(parents=True, exist_ok=True)
     (salida / f"{mirada}.json").write_text(json.dumps(jsonable(rep), indent=2, ensure_ascii=False) + "\n",
                                            encoding="utf-8")

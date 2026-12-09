@@ -10,6 +10,11 @@ La etiqueta robusta (promedio de los 5 últimos segundos), también informativa,
 aquí (nota de procedimiento del 2026-12-07 en docs/01, Estudio 35). Se evalúa UNA sola vez, desde el 2027-01-19
 (sello del registro), y solo si están registrados todos los días. Código escrito el 2026-12-07, antes de abrir el
 registro.
+
+Revisión del 2026-12-08 (notas comunes al final de docs/01; antes de abrir el registro, sin mirar resultados), igual que en
+las confirmaciones de BTC: «p ≥ 0,60» usa la marca exacta `umbral_060` del registro (no la `p` redondeada a 4
+decimales); las señales sin resultado se excluyen y se informa cuántas fueron; un día declarado perdido
+(`perdidos.txt`, research/dias_perdidos.py) cuenta como registrado y sin señales.
 """
 
 from __future__ import annotations
@@ -20,7 +25,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .confirmacion_btc import EQ, FIN, INICIO, PAGO, _medir
+from .confirmacion_btc import EQ, FIN, INICIO, PAGO, RESULTADOS, _medir, p060
+from .dias_perdidos import archivos, aviso_faltantes, perdidos_en, presentes
 from .experiment import git_sha, jsonable
 from .metrics import binom_pvalue_greater, wilson
 
@@ -30,13 +36,13 @@ UMBRAL_P = 0.60
 MIN_OPS = 100
 ALFA = 0.05
 SALIDA = Path("results/estudio35/confirmacion.json")
-COLS = ["vela", "lado", "p", "ev85", "resultado", "modelo"]
+COLS = ["vela", "lado", "p", "umbral_060", "ev85", "resultado", "modelo"]
 
 
 def cargar(registro: Path = REGISTRO) -> pd.DataFrame:
     """Todas las señales del modelo congelado con EV ≥ 0,02 en el periodo (sin aplicar aún el umbral de p)."""
     rows = []
-    for f in sorted(Path(registro).glob("*.jsonl")):
+    for f in archivos(registro):  # sin los días declarados perdidos (revisión final del 2026-12-08)
         for line in f.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 r = json.loads(line)
@@ -51,15 +57,17 @@ def cargar(registro: Path = REGISTRO) -> pd.DataFrame:
 
 
 def dias_faltantes(registro: Path = REGISTRO) -> list[str]:
-    have = {f.stem for f in Path(registro).glob("*.jsonl")}
+    have = presentes(registro)  # con archivo o declarados perdidos
     return [f"{d:%Y-%m-%d}" for d in pd.date_range(INICIO, FIN, freq="D", inclusive="left") if f"{d:%Y-%m-%d}" not in have]
 
 
 def evaluar(df: pd.DataFrame) -> dict:
     todas = df
-    d = df[df["p"].astype(float) >= UMBRAL_P - 1e-9] if not df.empty else df
-    d = d[d["resultado"].isin(["gana", "pierde", "empate"])] if not d.empty else d
-    out = _medir(d)
+    if UMBRAL_P != 0.60:  # la marca exacta del registro es `umbral_060`
+        raise ValueError("solo está programado el umbral 0,60 (marca `umbral_060` del registro)")
+    sel = df[p060(df)] if not df.empty else df
+    out = _medir(sel)  # cuenta aparte las señales sin resultado y las excluye
+    d = sel[sel["resultado"].isin(RESULTADOS)] if not sel.empty else sel
     n, w = out["sin_empate"], out["aciertos"]
     crit = {"min_ops": out["operaciones"] >= MIN_OPS,
             "binomial": bool(n) and binom_pvalue_greater(w, n, EQ) < ALFA}
@@ -90,14 +98,14 @@ def run(registro: Path = REGISTRO, salida: Path = SALIDA, hoy: pd.Timestamp | No
         return None
     falta = dias_faltantes(registro)
     if falta:
-        log(f"Estudio 35: faltan {len(falta)} días en el registro ({', '.join(falta[:6])}…). No se evaluó.")
+        log(aviso_faltantes("Estudio 35", falta, hoy))
         return None
     rep = evaluar(cargar(registro))
     rep["veredicto"] = veredicto(rep)
     rep.update({"estudio": "Estudio 35 — confirmación de ETH con aviso anticipado y umbral p ≥ 0,60",
                 "modelo": MODELO, "equilibrio": EQ, "alfa": ALFA, "umbral_p": UMBRAL_P, "min_ops": MIN_OPS,
                 "velas_periodo": [str(INICIO.date()), str((FIN - pd.Timedelta(days=1)).date())],
-                "git_sha": git_sha(), "evaluado": str(hoy)})
+                "dias_perdidos": perdidos_en(registro, INICIO, FIN), "git_sha": git_sha(), "evaluado": str(hoy)})
     salida.parent.mkdir(parents=True, exist_ok=True)
     salida.write_text(json.dumps(jsonable(rep), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     log(f"Estudio 35: {rep['veredicto']} | {rep['criterios']}")

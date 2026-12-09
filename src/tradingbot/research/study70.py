@@ -4,6 +4,11 @@ Lee `results/registro/gran5/` (todas las ventanas de 5 min de ETH y BTC desde el
 gran bot congelado) y suma la ganancia de las operaciones «extra» del fin de semana: 0 ≤ p_dir − 0,5312 < 0,02.
 Dos miradas, cada una UNA sola vez (Bonferroni): enero (α = 0,01, desde el 2027-01-19) y abril (α = 0,04, desde el
 2027-04-27, solo si enero no pasó). `desarrollo()` reproduce las cifras *post hoc* del pre-registro.
+
+Revisión del 2026-12-08 (nota de procedimiento en docs/01; docs/04, ítem 66): si faltan días del registro o la mirada
+previa aún no existe, lanza `SinEvaluar` (código 3: la cola de GitHub repite la orden en vez de anotarla como
+FALLÓ). Los días declarados perdidos por la regla mecánica (`dias_perdidos`) cuentan como registrados y sin señales:
+su archivo no se lee aunque aparezca y el informe los lista (revisión final del mismo día). Ningún criterio cambia.
 """
 
 from __future__ import annotations
@@ -15,7 +20,9 @@ import numpy as np
 import pandas as pd
 
 from . import study64
+from .dias_perdidos import aviso_faltantes, perdidos_en
 from .experiment import git_sha, jsonable
+from .sin_evaluar import SinEvaluar
 from .study63 import COSTO, MARGEN, _boot_semanas
 
 REGISTRO = study64.REGISTRO
@@ -133,12 +140,12 @@ def run(mirada: str, registro: Path = REGISTRO, salida: Path = SALIDA, hoy: pd.T
     if mirada == "abril":
         previa = salida / "enero.json"
         if not previa.exists():
-            raise SystemExit("Estudio 70: primero va la mirada de enero.")
+            raise SinEvaluar("Estudio 70: primero va la mirada de enero.")
         if json.loads(previa.read_text(encoding="utf-8")).get("pasa"):
             raise SystemExit("Estudio 70: ya pasó en enero; no hay mirada de abril.")
     falta = study64.dias_faltantes(registro, fin)
     if falta:  # evaluación única: no gastarla con días sin registrar (ítem 54)
-        raise SystemExit(f"Estudio 70: faltan {len(falta)} días en el registro ({', '.join(falta[:6])}…). No se evaluó.")
+        raise SinEvaluar(aviso_faltantes("Estudio 70", falta, hoy))
     rep = evaluar(study64.cargar(registro, fin), alfa, n_boot)
     n = rep["extra"].get("operaciones", 0)
     rep["veredicto"] = ("PASA" if rep["pasa"] else "sigue hasta abril" if mirada == "enero" else
@@ -148,6 +155,7 @@ def run(mirada: str, registro: Path = REGISTRO, salida: Path = SALIDA, hoy: pd.T
     rep.update({"estudio": "Estudio 70 — margen 0 el fin de semana en el gran bot de OKX 5 min (pre-registro ebe2874)",
                 "mirada": mirada, "git_sha": git_sha(),
                 "ventanas_periodo": [str(study64.INICIO.date()), str((fin - pd.Timedelta(days=1)).date())],
+                "dias_perdidos": perdidos_en(registro, study64.INICIO, fin),  # los de SU muestra (revisión final 2026-12-08)
                 "consecuencia": "la práctica usa margen 0 el fin de semana solo si pasan H70 y H64"})
     salida.mkdir(parents=True, exist_ok=True)
     (salida / f"{mirada}.json").write_text(json.dumps(jsonable(rep), indent=2, ensure_ascii=False) + "\n",

@@ -108,3 +108,45 @@ def test_gran_bot_registries_show_only_counts(tmp_path):
                            "señal de la base": {"senales": 0, "horario del usuario": 0}}
     abierto = registro.resumen(tmp_path, now=pd.Timestamp("2027-02-01", tz="UTC"))
     assert "acierto" not in abierto["gran5"]["señal del gran bot"]
+
+
+def test_a_lost_day_is_never_registered_later(tmp_path, monkeypatch):
+    """Revisión del 2026-12-08: un día declarado perdido (perdidos.txt, regla mecánica de research/dias_perdidos.py)
+    cuenta como registrado y sin señales; si sus datos aparecen después, el registro diario no lo registra, porque
+    un archivo tardío contradiría la regla con la que se cierran las muestras de las confirmaciones."""
+    calls = []
+    for name in ("btc_day", "eth_day", "night_day", "blitz_day", "blitz_eth_day", "okx_eth_day", "okx_btc_day",
+                 "okx15_eth_day", "okx15_btc_day"):
+        monkeypatch.setattr(registro, name, (lambda n: (lambda day: calls.append((n, day)) or []))(name))
+    from tradingbot.live import gran_bot
+
+    for name in ("gran5_day", "gran15_day", "granblitz_day"):
+        monkeypatch.setattr(gran_bot, name, (lambda n: (lambda day: calls.append((n, day)) or []))(name))
+    (tmp_path / "btc").mkdir()
+    (tmp_path / "btc" / "perdidos.txt").write_text(
+        "2026-11-01  # sin archivo 14 días después de terminar; declarado el 2026-11-16 por el registro diario\n",
+        encoding="utf-8")
+    out = registro.run_day("2026-11-01", root=tmp_path, log=lambda *_: None)
+    assert out["btc"] == "declarado perdido" and ("btc_day", "2026-11-01") not in calls
+    assert not (tmp_path / "btc" / "2026-11-01.jsonl").exists()
+    assert out["eth"] == 0 and (tmp_path / "eth" / "2026-11-01.jsonl").exists()  # las demás carpetas, normal
+    out = registro.run_day("2026-11-02", root=tmp_path, log=lambda *_: None)  # otro día de la misma carpeta, normal
+    assert out["btc"] == 0 and (tmp_path / "btc" / "2026-11-02.jsonl").exists()
+
+
+def test_an_invalid_lost_days_file_does_not_stop_the_registry(tmp_path, monkeypatch):
+    """Una fecha imposible en perdidos.txt (no la escribe `declarar`, pero podría llegar con un archivo dañado) sale como
+    error visible y no frena el registro de ese día ni el de las demás carpetas."""
+    for name in ("btc_day", "eth_day", "night_day", "blitz_day", "blitz_eth_day", "okx_eth_day", "okx_btc_day",
+                 "okx15_eth_day", "okx15_btc_day"):
+        monkeypatch.setattr(registro, name, lambda day: [])
+    from tradingbot.live import gran_bot
+
+    for name in ("gran5_day", "gran15_day", "granblitz_day"):
+        monkeypatch.setattr(gran_bot, name, lambda day: [])
+    (tmp_path / "btc").mkdir()
+    (tmp_path / "btc" / "perdidos.txt").write_text("2026-02-30  # dañada\n", encoding="utf-8")
+    msgs = []
+    out = registro.run_day("2026-11-01", root=tmp_path, log=msgs.append)
+    assert out["btc"] == 0 and out["eth"] == 0 and (tmp_path / "btc" / "2026-11-01.jsonl").exists()
+    assert any(m.startswith("::error::btc:") and "perdidos.txt" in m for m in msgs)

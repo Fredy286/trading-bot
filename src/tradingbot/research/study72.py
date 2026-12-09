@@ -8,6 +8,11 @@ H72a: blitz con el p42 congelado (registro `blitz`), solo velas en horario abier
 OKX 15 min (registro `gran15`). En cada una, la suma de la ganancia de las señales vetadas debe ser < 0. Tres
 miradas, cada una UNA sola vez (enero α 0,01; abril α 0,02; julio α 0,02), con Holm entre las hipótesis pendientes.
 `desarrollo()` reproduce las cifras *post hoc* del pre-registro.
+
+Revisión del 2026-12-08 (nota de procedimiento en docs/01; docs/04, ítem 66): si faltan días del registro o la mirada
+previa aún no existe, lanza `SinEvaluar` (código 3: la cola de GitHub repite la orden en vez de anotarla como
+FALLÓ). Los días declarados perdidos por la regla mecánica (`dias_perdidos`) cuentan como registrados y sin señales:
+su archivo no se lee aunque aparezca y el informe los lista (revisión final del mismo día). Ningún criterio cambia.
 """
 
 from __future__ import annotations
@@ -19,7 +24,9 @@ import numpy as np
 import pandas as pd
 
 from . import study64
+from .dias_perdidos import archivos, aviso_faltantes, perdidos_en
 from .experiment import git_sha, jsonable
+from .sin_evaluar import SinEvaluar
 from .study63 import COSTO, _boot_semanas
 from ..live import horario_iq
 
@@ -75,7 +82,7 @@ def cierres_binance(symbol: str, inicio: pd.Timestamp, fin: pd.Timestamp, cache:
 
 def _leer(registro: Path, campos: tuple[str, ...]) -> pd.DataFrame:
     rows = []
-    for f in sorted(Path(registro).glob("*.jsonl")):
+    for f in archivos(registro):  # sin los días declarados perdidos (revisión final del 2026-12-08)
         for line in f.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 r = json.loads(line)
@@ -159,12 +166,21 @@ def holm(ps: dict[str, float | None], alfa: float, m: int) -> dict[str, bool]:
     return pasa
 
 
+def _aprobadas(reps: list[dict]) -> set[str]:
+    return {h for r in reps for h, x in r.get("hipotesis", {}).items() if x.get("pasa")}
+
+
 def _previas(salida: Path, mirada: str) -> list[dict]:
+    """Informes de las miradas anteriores. Si falta una, es una espera (`SinEvaluar`), salvo que las ya leídas hayan
+    aprobado las dos hipótesis: esa mirada nunca existirá y `run` sale con «no hay más miradas» (código 1), en vez de
+    esperar para siempre (revisión final del 2026-12-08)."""
     out = []
     for m in ORDEN[:ORDEN.index(mirada)]:
         f = Path(salida) / f"{m}.json"
         if not f.exists():
-            raise SystemExit(f"Estudio 72: primero va la mirada de {m}.")
+            if set(HIPOTESIS) <= _aprobadas(out):
+                break
+            raise SinEvaluar(f"Estudio 72: primero va la mirada de {m}.")
         out.append(json.loads(f.read_text(encoding="utf-8")))
     return out
 
@@ -181,14 +197,14 @@ def run(mirada: str, reg_blitz: Path = REG_BLITZ, reg_15: Path = REG_15, salida:
     salida = Path(salida)
     if (salida / f"{mirada}.json").exists():
         raise SystemExit(f"Estudio 72: la mirada de {mirada} ya se evaluó.")
-    ya = {h for r in _previas(salida, mirada) for h, x in r.get("hipotesis", {}).items() if x.get("pasa")}
+    ya = _aprobadas(_previas(salida, mirada))
     pendientes = [h for h in HIPOTESIS if h not in ya]
     if not pendientes:
         raise SystemExit("Estudio 72: las dos hipótesis ya pasaron; no hay más miradas.")
     for reg in (reg_blitz, reg_15):
         falta = study64.dias_faltantes(reg, fin)
         if falta:  # evaluación única: no gastarla con días sin registrar (ítem 54)
-            raise SystemExit(f"Estudio 72: faltan {len(falta)} días en {reg} ({', '.join(falta[:6])}…). No se evaluó.")
+            raise SinEvaluar(aviso_faltantes(f"Estudio 72 ({Path(reg).name})", falta, hoy))
     cierres = cierres or (lambda s: cierres_binance(s, INICIO - pd.Timedelta(days=2), fin))
     horario = horario if horario is not None else horario_iq.cargar()
     res: dict[str, dict] = {}
@@ -215,6 +231,9 @@ def run(mirada: str, reg_blitz: Path = REG_BLITZ, reg_15: Path = REG_15, salida:
     rep = {"estudio": "Estudio 72 — capa de vetos D1 y D2 (pre-registro defc48c)", "mirada": mirada, "alfa": alfa,
            "pendientes": pendientes, "ya_pasaron": sorted(ya), "hipotesis": res, "git_sha": git_sha(),
            "senales_periodo": [str(INICIO.date()), str((fin - pd.Timedelta(days=1)).date())],
+           # días perdidos de SU muestra (las carpetas de las hipótesis pendientes; revisión final del 2026-12-08)
+           "dias_perdidos": {Path(r).name: perdidos_en(r, INICIO, fin)
+                             for h, r in (("H72a", reg_blitz), ("H72b", reg_15)) if h in pendientes},
            "consecuencia": "veto en la práctica del blitz si pasan H72a, H44a y H44a-ab; en OKX 15 min si pasan H72b y H69"}
     salida.mkdir(parents=True, exist_ok=True)
     (salida / f"{mirada}.json").write_text(json.dumps(jsonable(rep), indent=2, ensure_ascii=False) + "\n",

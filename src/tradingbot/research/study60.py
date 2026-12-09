@@ -5,6 +5,11 @@ Lee las señales que el registro diario guarda con los modelos congelados de 15 
 tomador). Dos miradas, cada una UNA sola vez, con α repartido (Bonferroni):
 - enero: ventanas del 2026-10-26 al 2027-01-18, α = 0,01, desde el 2027-01-19;
 - abril: ventanas hasta el 2027-04-26, α = 0,04, desde el 2027-04-27 (solo si enero no pasó).
+
+Revisión del 2026-12-08 (nota de procedimiento en docs/01; docs/04, ítem 66): si faltan días del registro o la mirada
+previa aún no existe, lanza `SinEvaluar` (código 3: la cola de GitHub repite la orden en vez de anotarla como
+FALLÓ). Los días declarados perdidos por la regla mecánica (`dias_perdidos`) cuentan como registrados y sin señales:
+su archivo no se lee aunque aparezca y el informe los lista (revisión final del mismo día). Ningún criterio cambia.
 """
 
 from __future__ import annotations
@@ -15,8 +20,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from .dias_perdidos import archivos, aviso_faltantes, perdidos_en, presentes
 from .experiment import git_sha, jsonable
 from .metrics import binom_pvalue_greater, wilson
+from .sin_evaluar import SinEvaluar
 from .study56 import _boot_medias, _semanas
 
 REGISTRO = Path("results/registro")
@@ -34,7 +41,7 @@ SEMILLA = 60
 def cargar(registro: Path = REGISTRO, fin: pd.Timestamp | None = None) -> pd.DataFrame:
     rows = []
     for carpeta, sym in MONEDAS.items():
-        for f in sorted((Path(registro) / carpeta).glob("*.jsonl")):
+        for f in archivos(Path(registro) / carpeta):  # sin los días declarados perdidos (revisión final del 2026-12-08)
             for line in f.read_text(encoding="utf-8").splitlines():
                 if line.strip():
                     rows.append({**json.loads(line), "moneda": sym})
@@ -52,7 +59,7 @@ def cargar(registro: Path = REGISTRO, fin: pd.Timestamp | None = None) -> pd.Dat
 def dias_faltantes(registro: Path, fin: pd.Timestamp) -> list[str]:
     falta = []
     for carpeta in MONEDAS:
-        have = {f.stem for f in (Path(registro) / carpeta).glob("*.jsonl")}
+        have = presentes(Path(registro) / carpeta)  # con los días declarados perdidos (revisión del 2026-12-08)
         falta += [f"{carpeta}/{d:%Y-%m-%d}" for d in pd.date_range(INICIO, fin, freq="D", inclusive="left")
                   if f"{d:%Y-%m-%d}" not in have]
     return falta
@@ -101,18 +108,20 @@ def run(mirada: str, registro: Path = REGISTRO, salida: Path = SALIDA, hoy: pd.T
     if mirada == "abril":
         previa = salida / "enero.json"
         if not previa.exists():
-            raise SystemExit("Estudio 60: primero va la mirada de enero.")
+            raise SinEvaluar("Estudio 60: primero va la mirada de enero.")
         if json.loads(previa.read_text(encoding="utf-8")).get("pasa"):
             raise SystemExit("Estudio 60: ya pasó en enero; no hay mirada de abril.")
     falta = dias_faltantes(registro, fin)
     if falta:  # evaluación única: no gastarla con días sin registrar (ítem 54)
-        raise SystemExit(f"Estudio 60: faltan {len(falta)} días en el registro ({', '.join(falta[:6])}…). No se evaluó.")
+        raise SinEvaluar(aviso_faltantes("Estudio 60", sorted({x.split("/")[-1] for x in falta}), hoy))
     rep = evaluar(cargar(registro, fin), alfa, n_boot)
     n = rep["principal"]["operaciones"]
     rep["veredicto"] = ("PASA" if rep["pasa"] else "sigue hasta abril" if mirada == "enero" else
                         "SIN CONCLUSIÓN (menos de 300 señales)" if n < MIN_OPS else "NO PASA")
     rep.update({"estudio": "Estudio 60 — contratos de 15 min de OKX (ETH y BTC)", "mirada": mirada,
-                "ventanas": [str(INICIO.date()), str((fin - pd.Timedelta(days=1)).date())], "git_sha": git_sha()})
+                "ventanas": [str(INICIO.date()), str((fin - pd.Timedelta(days=1)).date())], "git_sha": git_sha(),
+                # días perdidos de SU muestra, por carpeta (revisión final del 2026-12-08)
+                "dias_perdidos": {c: perdidos_en(Path(registro) / c, INICIO, fin) for c in MONEDAS}})
     salida.mkdir(parents=True, exist_ok=True)
     (salida / f"{mirada}.json").write_text(json.dumps(jsonable(rep), indent=2, ensure_ascii=False) + "\n",
                                            encoding="utf-8")

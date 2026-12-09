@@ -454,10 +454,22 @@ def run_day(day: str, root: Path = ROOT, log=print) -> dict:
             tareas.append(("gran15", gran_bot.gran15_day))
         if gran_bot.CONFIG_BLITZ.exists():
             tareas.append(("granblitz", gran_bot.granblitz_day))
+    from ..research.dias_perdidos import perdidos
+
     for name, fn in tareas:
         path = Path(root) / name / f"{day}.jsonl"
         if path.exists():
             out[name] = "ya existía"
+            continue
+        try:
+            perdido = day in perdidos(path.parent)
+        except ValueError as exc:  # perdidos.txt con una fecha imposible: a la vista, sin frenar el registro del resto
+            log(f"::error::{name}: {path.parent / 'perdidos.txt'} tiene una línea inválida ({exc}); se registra igual.")
+            perdido = False
+        if perdido:
+            # Declarado perdido (regla mecánica, research/dias_perdidos.py): cuenta como registrado y SIN señales en
+            # las confirmaciones, así que no se registra aunque sus datos aparezcan después (revisión del 2026-12-08).
+            out[name] = "declarado perdido"
             continue
         try:
             rows = fn(day)

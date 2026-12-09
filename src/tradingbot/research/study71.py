@@ -5,6 +5,11 @@ Se compra el contrato de 5 min cuando la ventana empieza de lunes a viernes UTC 
 bot de 15 min de la misma moneda da señal en la ventana de 15 min que empieza a la vez, el de 5 min apunta al mismo
 lado y el de 5 min solo no llegaba al margen (0 ≤ p_dir5 − 0,5312 < 0,02). Va en secuencia fija detrás del
 Estudio 70: en cada mirada solo se evalúa si H70 ya pasó (en esa mirada o en la de enero).
+
+Revisión del 2026-12-08 (nota de procedimiento en docs/01; docs/04, ítem 66): si faltan días del registro o la mirada
+previa aún no existe, lanza `SinEvaluar` (código 3: la cola de GitHub repite la orden en vez de anotarla como
+FALLÓ). Los días declarados perdidos por la regla mecánica (`dias_perdidos`) cuentan como registrados y sin señales:
+su archivo no se lee aunque aparezca y el informe los lista (revisión final del mismo día). Ningún criterio cambia.
 """
 
 from __future__ import annotations
@@ -16,7 +21,9 @@ import numpy as np
 import pandas as pd
 
 from . import study64, study70
+from .dias_perdidos import archivos, aviso_faltantes, perdidos_en
 from .experiment import git_sha, jsonable
+from .sin_evaluar import SinEvaluar
 from .study63 import COSTO, MARGEN, _boot_semanas
 
 REGISTRO5 = study64.REGISTRO
@@ -33,7 +40,7 @@ EPS = 1e-12
 def cargar15(registro: Path = REGISTRO15, fin: pd.Timestamp | None = None) -> pd.DataFrame:
     """Opinión del gran bot de 15 min por ventana y moneda (no hace falta su resultado)."""
     rows = []
-    for f in sorted(Path(registro).glob("*.jsonl")):
+    for f in archivos(registro):  # sin los días declarados perdidos (revisión final del 2026-12-08)
         for line in f.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 r = json.loads(line)
@@ -112,13 +119,13 @@ def _h70_paso(mirada: str, salida70: Path) -> bool:
     previas = ["enero"] if mirada == "enero" else ["enero", "abril"]
     necesaria = Path(salida70) / f"{mirada}.json"
     if mirada == "enero" and not necesaria.exists():
-        raise SystemExit("Estudio 71: primero va la mirada de enero del Estudio 70.")
+        raise SinEvaluar("Estudio 71: primero va la mirada de enero del Estudio 70.")
     if mirada == "abril":
         ene = Path(salida70) / "enero.json"
         if not ene.exists():
-            raise SystemExit("Estudio 71: primero va la mirada de enero del Estudio 70.")
+            raise SinEvaluar("Estudio 71: primero va la mirada de enero del Estudio 70.")
         if not json.loads(ene.read_text(encoding="utf-8")).get("pasa") and not necesaria.exists():
-            raise SystemExit("Estudio 71: primero va la mirada de abril del Estudio 70.")
+            raise SinEvaluar("Estudio 71: primero va la mirada de abril del Estudio 70.")
     return any((Path(salida70) / f"{m}.json").exists()
                and json.loads((Path(salida70) / f"{m}.json").read_text(encoding="utf-8")).get("pasa") for m in previas)
 
@@ -136,7 +143,9 @@ def run(mirada: str, registro5: Path = REGISTRO5, registro15: Path = REGISTRO15,
         raise SystemExit(f"Estudio 71: la mirada de {mirada} ya se evaluó.")
     if mirada == "abril":
         previa = salida / "enero.json"
-        if previa.exists() and json.loads(previa.read_text(encoding="utf-8")).get("pasa"):
+        if not previa.exists():  # antes seguía de largo y evaluaba abril antes que enero (revisión final 2026-12-08)
+            raise SinEvaluar("Estudio 71: primero va la mirada de enero del Estudio 71.")
+        if json.loads(previa.read_text(encoding="utf-8")).get("pasa"):
             raise SystemExit("Estudio 71: ya pasó en enero; no hay mirada de abril.")
     base = {"estudio": "Estudio 71 — apoyo del gran bot de 15 min para el contrato de 5 min (pre-registro ebe2874)",
             "mirada": mirada, "git_sha": git_sha(),
@@ -147,8 +156,10 @@ def run(mirada: str, registro5: Path = REGISTRO5, registro15: Path = REGISTRO15,
         for reg in (registro5, registro15):
             falta = study64.dias_faltantes(reg, fin)
             if falta:
-                raise SystemExit(f"Estudio 71: faltan {len(falta)} días en {reg} ({', '.join(falta[:6])}…). No se evaluó.")
-        rep = {**base, "evaluada": True, **evaluar(study64.cargar(registro5, fin), cargar15(registro15, fin), alfa, n_boot)}
+                raise SinEvaluar(aviso_faltantes(f"Estudio 71 ({Path(reg).name})", falta, hoy))
+        rep = {**base, "evaluada": True, **evaluar(study64.cargar(registro5, fin), cargar15(registro15, fin), alfa, n_boot),
+               # días perdidos de SU muestra, por carpeta (revisión final del 2026-12-08)
+               "dias_perdidos": {Path(r).name: perdidos_en(r, study64.INICIO, fin) for r in (registro5, registro15)}}
         n = rep["operaciones"].get("operaciones", 0)
         rep["veredicto"] = ("PASA" if rep["pasa"] else "sigue hasta abril" if mirada == "enero" else
                             "SIN CONCLUSIÓN (menos de 300 operaciones)" if n < MIN_OPS else "NO PASA")

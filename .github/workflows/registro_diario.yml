@@ -25,6 +25,11 @@ jobs:
       PYTHONIOENCODING: utf-8
     steps:
       - uses: actions/checkout@v4
+        with:
+          # La punta de la rama al empezar. Sin «ref», una corrida que esperó en la fila de «concurrency» usaría el commit
+          # viejo que la disparó: no vería los días que la anterior acaba de declarar perdidos y podría registrar uno
+          # (docs/04, ítem 65, como en cola_estudios.yml; revisión final del 2026-12-08).
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -36,6 +41,25 @@ jobs:
         run: tbot registro resumen
       - name: Auditoría prospectiva de canales (Estudio 32)
         run: tbot canales auditar || echo "Auditoría de canales con fallos (se reintenta mañana)"
+      - name: Días perdidos (regla mecánica; solo nombres de archivo)
+        id: perdidos
+        # Anota en perdidos.txt de cada carpeta los días que siguen sin archivo 14 días después de terminar, sin mirar la
+        # causa ni resultados (docs/10, «días perdidos»; revisión del 2026-12-08). Nadie más escribe esos archivos.
+        # Código 1 = algún día lleva más de 3 días de atraso: aviso. Otro código = la revisión falló (p. ej., un
+        # perdidos.txt con una fecha imposible: esa carpeta no declara nada): error, y el último paso pone la corrida en
+        # rojo. Antes los dos salían con el mismo aviso y en verde (revisión final del 2026-12-08). Aquí no se corta:
+        # el registro de hoy se guarda igual.
+        run: |
+          set +e
+          tbot registro faltantes --declarar
+          c=$?
+          set -e
+          case "$c" in
+            0) ;;
+            1) echo "::warning::Hay días del registro sin archivo con más de 3 días de atraso (ver arriba)." ;;
+            *) echo "::error::La revisión de días perdidos falló (código $c; ver arriba)."
+               echo "fallo=1" >> "$GITHUB_OUTPUT" ;;
+          esac
       - name: Guardar en la rama
         run: |
           git config user.name "github-actions[bot]"
@@ -44,6 +68,19 @@ jobs:
           git add results/auditoria_canales/ 2>/dev/null || true
           git commit -m "Registro diario $(date -u +%Y-%m-%d) [skip ci]" || exit 0
           for i in 1 2 3 4; do
-            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break
+            if git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            git rebase --abort 2>/dev/null || true  # un rebase a medias bloquearía los intentos siguientes
             sleep $((i * 5))
           done
+          # Antes el paso quedaba en verde sin subir nada (como en libro_okx.yml, registro de errores 65 y 66). El
+          # próximo registro diario vuelve a registrar los días que falten («pendientes»).
+          echo "::error::No se pudo subir el registro a ${GITHUB_REF_NAME} tras 4 intentos."
+          exit 1
+      - if: steps.perdidos.outputs.fallo == '1'
+        name: ¿Falló la revisión de días perdidos?
+        # Después de guardar: el registro de hoy ya subió; la corrida queda en rojo para que alguien lo repare.
+        run: |
+          echo "::error::La revisión de días perdidos falló (ver el paso «Días perdidos»): repararlo antes de la próxima corrida."
+          exit 1

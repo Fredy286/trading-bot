@@ -10,6 +10,11 @@ Dos miradas, cada una UNA sola vez, con α repartido (Bonferroni):
 - enero: ventanas del 2026-11-09 al 2027-01-18, α = 0,01, después del 2027-01-19;
 - abril: ventanas del 2026-11-09 al 2027-04-26, α = 0,04, después del 2027-04-27 (solo si enero no pasó).
 Antes de esas fechas `run` se niega a evaluar (salvo en las pruebas, que pasan `hoy`).
+
+Revisión del 2026-12-08 (nota de procedimiento en docs/01; docs/04, ítem 66): si faltan días del registro o la mirada
+previa aún no existe, lanza `SinEvaluar` (código 3: la cola de GitHub repite la orden en vez de anotarla como
+FALLÓ). Los días declarados perdidos por la regla mecánica (`dias_perdidos`) cuentan como registrados y sin señales:
+su archivo no se lee aunque aparezca y el informe los lista (revisión final del mismo día). Ningún criterio cambia.
 """
 
 from __future__ import annotations
@@ -21,7 +26,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from .dias_perdidos import archivos, aviso_faltantes, perdidos_en, presentes
 from .experiment import git_sha, jsonable
+from .sin_evaluar import SinEvaluar
 
 REGISTRO = Path("results/registro")
 LIBRO = Path("results/okx_libro")
@@ -92,7 +99,7 @@ def cargar_senales(registro: Path = REGISTRO, fin: pd.Timestamp | None = None) -
     """Señales registradas de ETH y BTC con ventana en [INICIO, fin)."""
     rows = []
     for carpeta, sym in MONEDAS.items():
-        for f in sorted((Path(registro) / carpeta).glob("*.jsonl")):
+        for f in archivos(Path(registro) / carpeta):  # sin los días declarados perdidos (revisión final del 2026-12-08)
             for line in f.read_text(encoding="utf-8").splitlines():
                 if line.strip():
                     rows.append({**json.loads(line), "moneda": sym})
@@ -110,7 +117,7 @@ def dias_faltantes(registro: Path, fin: pd.Timestamp) -> list[str]:
     """Días de [INICIO, fin) sin archivo del registro, en cualquiera de las dos monedas."""
     falta = []
     for carpeta in MONEDAS:
-        have = {f.stem for f in (Path(registro) / carpeta).glob("*.jsonl")}
+        have = presentes(Path(registro) / carpeta)  # con los días declarados perdidos (revisión del 2026-12-08)
         falta += [f"{carpeta}/{d:%Y-%m-%d}" for d in pd.date_range(INICIO, fin, freq="D", inclusive="left")
                   if f"{d:%Y-%m-%d}" not in have]
     return falta
@@ -230,13 +237,12 @@ def run(mirada: str, registro: Path = REGISTRO, libro_dir: Path = LIBRO, salida:
     if mirada == "abril":
         previa = salida / "enero.json"
         if not previa.exists():
-            raise SystemExit("Estudio 56: primero va la mirada de enero.")
+            raise SinEvaluar("Estudio 56: primero va la mirada de enero.")
         if json.loads(previa.read_text(encoding="utf-8")).get("pasa"):
             raise SystemExit("Estudio 56: ya pasó en enero; no hay mirada de abril.")
     falta = dias_faltantes(registro, fin)
     if falta:  # evaluación única: no gastarla con días sin registrar (ítem 54)
-        raise SystemExit(f"Estudio 56: faltan {len(falta)} días en el registro ({', '.join(falta[:6])}…); "
-                         "esperar a que el registro diario los complete. No se evaluó nada.")
+        raise SinEvaluar(aviso_faltantes("Estudio 56", sorted({x.split("/")[-1] for x in falta}), hoy))
     rep = evaluar(cargar_senales(registro, fin), cargar_libro(libro_dir), alfa, n_boot)
     n = rep.get("principal", {}).get("operaciones", 0)
     if rep.get("pasa"):
@@ -246,7 +252,9 @@ def run(mirada: str, registro: Path = REGISTRO, libro_dir: Path = LIBRO, salida:
     else:
         rep["veredicto"] = "SIN CONCLUSIÓN (menos de 500 operaciones)" if n < MIN_OPS else "NO PASA"
     rep.update({"estudio": "Estudio 56 — señales de OKX al precio real del libro", "mirada": mirada,
-                "ventanas": [str(INICIO.date()), str((fin - pd.Timedelta(days=1)).date())], "git_sha": git_sha()})
+                "ventanas": [str(INICIO.date()), str((fin - pd.Timedelta(days=1)).date())], "git_sha": git_sha(),
+                # días perdidos de SU muestra, por carpeta (revisión final del 2026-12-08)
+                "dias_perdidos": {c: perdidos_en(Path(registro) / c, INICIO, fin) for c in MONEDAS}})
     salida.mkdir(parents=True, exist_ok=True)
     (salida / f"{mirada}.json").write_text(json.dumps(jsonable(rep), indent=2, ensure_ascii=False) + "\n",
                                            encoding="utf-8")
