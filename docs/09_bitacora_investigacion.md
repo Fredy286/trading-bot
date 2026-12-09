@@ -1970,3 +1970,45 @@ del 2026-10-26, con su resultado). No cambia nada; queda anotado en la nota de d
 - Dejé listo el «programa de calificación» de la señal blitz de ETH para enero, antes de ver resultados.
 - Recuerda: en IQ Option el blitz de ETH es OTC (precio propio), así que esa señal es solo una medida científica.
 - Todo lo automático sigue funcionando (42 días registrados). Solo demo; no operes con dinero real.
+
+## 2026-12-09 (autónoma)
+
+**Tema del día (miércoles):** mejorar el modelo de BTC 1 min o el de ETH; además, el siguiente evaluador pendiente
+(docs/10, prioridad 1).
+
+**Preparación:** sin ramas de rutina pendientes; cola vacía y todo lo hecho ya documentado. Registro diario de BTC con
+43 días (solo conteo de archivos). Libro de OKX y vigilancia de canales siguen corriendo (últimos commits de hoy).
+
+**Búsquedas (solo resúmenes):** artículos 2026 sobre predicción de dirección de BTC y ETH a muy corto plazo. Solo
+salieron trabajos ya anotados: arXiv 2602.00776 (https://arxiv.org/abs/2602.00776, microestructura con árboles en
+perpetuos de Binance), el estudio de Hawkes con libro de BTC/USD
+(https://link.springer.com/article/10.1007/s10203-026-00570-z) y el informe de Delphi de febrero
+(https://delphicalpha.substack.com/p/crypto-orderflow-alpha-report-feb). Nada nuevo que probar sin entrada
+automática (≤ 2 s), que el usuario no tiene.
+
+**Hecho hoy: evaluador del Estudio 19** (cuarto de hora, R = 1, pago 87 %), con nota de procedimiento fechada en docs/01
+(commit a5c94a5) antes del código:
+- R = 5 (la mínima real de IQ Option) queda **declarada no evaluada**: no pasó el desarrollo, no tiene modelo congelado y
+  esa binaria se liquida con el promedio de bolsas, no con Binance;
+- **hallazgo de método:** el registro de BTC solo guarda las velas con EV ≥ 0,02 al 85 %, un subconjunto de la política
+  del 87 %. El evaluador (`tbot research study19conf`, `research/study19conf.py`) recalcula cada día con el mismo código
+  del registro (`btc_day` con `pago_filtro=0.87`, por defecto igual que antes) y exige que lo recalculado coincida con lo
+  registrado; si no, no evalúa. Se niega a correr antes del 2027-01-19. 6 pruebas sintéticas;
+- la cola de GitHub acepta ahora también órdenes `tbot research studyNNconf` (antes `study16conf` no habría podido
+  correr allí).
+
+**Estudio nuevo:** ninguno.
+
+**Pendientes con fecha**
+- 2026-12-13: Estudio 62, evaluación única (añadir `tbot research study62` a la cola).
+- Antes del 2027-01-18: evaluadores que faltan (12, 14, 15, 29, 40, 43, 44, 46, 68, 69) y decisión sobre H16a.
+- 2027-01-12: horario del blitz en IQ Option (Fredy). 2027-01-19: confirmaciones (añadir `study19conf` a la cola) y
+  apertura del registro. 2027-01-31: veredicto de canales.
+
+**Para Fredy**
+- Hoy dejé listo el «programa de calificación» de la señal de cuarto de hora de BTC (entrar 1 min antes del vencimiento).
+- En IQ Option la binaria de 15 min cierra la compra 5 min antes, y con 5 min no había ventaja; por eso esa variante no
+  se califica: no sirve para tu plataforma.
+- Encontré y arreglé un detalle: el registro diario guardaba solo parte de las señales que hacían falta para esta
+  prueba; en enero se recalcularán todas y se comprobará que cuadran.
+- Nada nuevo en los artículos de hoy. Todo lo automático sigue funcionando. Solo demo; no operes con dinero real.
