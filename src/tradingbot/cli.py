@@ -722,6 +722,13 @@ def cmd_research_study20(a) -> int:
     return 0
 
 
+def cmd_research_study19conf(a) -> int:
+    from .research import study19conf
+
+    study19conf.run()
+    return 0
+
+
 def cmd_research_study19(a) -> int:
     from .research import study19
 
@@ -1259,6 +1266,9 @@ def build_parser() -> argparse.ArgumentParser:
     x.set_defaults(func=cmd_research_study26)
     x = r.add_parser("study16conf", help="Estudio 16: confirmación de H16b con el registro (solo después del 2027-01-19)")
     x.set_defaults(func=cmd_research_confirmacion_btc, estudio="16")
+    x = r.add_parser("study19conf", help="Estudio 19: confirmación de R = 1 (cuarto de hora, pago 87 %%); recalcula con "
+                                         "Binance; una sola vez, desde el 2027-01-19")
+    x.set_defaults(func=cmd_research_study19conf)
     x = r.add_parser("study21", help="Estudio 21: umbral p ≥ 0,60 con el registro (solo después del 2027-01-19)")
     x.set_defaults(func=cmd_research_confirmacion_btc, estudio="21")
     x = r.add_parser("study35", help="Estudio 35: confirmación de ETH con p ≥ 0,60 (solo después del 2027-01-19)")

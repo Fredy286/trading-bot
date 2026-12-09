@@ -1,4 +1,4 @@
-"""Ejecuta las órdenes pendientes de config/cola_estudios.txt (solo «tbot research studyNN») y las marca como hechas."""
+"""Ejecuta las órdenes pendientes de config/cola_estudios.txt (solo «tbot research studyNN» o «studyNNconf») y las marca como hechas."""
 
 import re
 import subprocess
@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 COLA = Path("config/cola_estudios.txt")
-ORDEN = re.compile(r"^tbot research study\d{1,3}$")
+ORDEN = re.compile(r"^tbot research study\d{1,3}(conf)?$")  # «conf»: evaluadores de confirmaciones (2026-12-09)
 
 
 def main() -> int:

@@ -45,9 +45,11 @@ def _write(path: Path, rows: list[dict]) -> None:
 
 
 # ----------------------------------------------------------------------------------------------------- BTC
-def btc_day(day: str, cache: Path = CACHE, bundle: dict | None = None, symbol: str = "BTCUSDT") -> list[dict]:
+def btc_day(day: str, cache: Path = CACHE, bundle: dict | None = None, symbol: str = "BTCUSDT",
+            pago_filtro: float = 0.85) -> list[dict]:
     """Señales de un modelo congelado con aviso anticipado (BTC H16b por defecto; ETH en `eth_day`) en el día `day`
-    (UTC) y su resultado con las velas de 1 s de Binance."""
+    (UTC) y su resultado con las velas de 1 s de Binance. El registro filtra con EV ≥ margen al pago del 85 %;
+    `pago_filtro=0.87` da la política del Estudio 19 (solo la usa su evaluador de la confirmación)."""
     b = bundle or load_bundle()
     d0 = pd.Timestamp(day, tz="UTC")
     d1 = d0 + pd.Timedelta(days=1)
@@ -74,7 +76,8 @@ def btc_day(day: str, cache: Path = CACHE, bundle: dict | None = None, symbol: s
     ev85 = BinaryContract(0.85, "refund").ev(p_dir, q)
     ev87 = BinaryContract(0.87, "refund").ev(p_dir, q)
     rows = []
-    for i in np.flatnonzero(ev85 >= b["ev_margin"]):
+    ev_filtro = BinaryContract(pago_filtro, "refund").ev(p_dir, q)
+    for i in np.flatnonzero(ev_filtro >= b["ev_margin"]):  # con 0,85 es idéntico a ev85
         t = idx[i]
         r = None if np.isnan(y[i]) else ("empate" if y[i] == 0 else ("gana" if y[i] == side[i] else "pierde"))
         rows.append({"vela": t.isoformat(), "lado": "CALL" if side[i] > 0 else "PUT", "p": round(float(p_dir[i]), 4),
