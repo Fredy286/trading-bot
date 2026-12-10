@@ -747,6 +747,13 @@ def cmd_research_study19conf(a) -> int:
     return 0
 
 
+def cmd_research_study29(a) -> int:
+    from .research import study29
+
+    study29.run()  # «todavía no» (datos de HistData incompletos) sale con SinEvaluar → 3
+    return _cumplida(study29.SALIDA)
+
+
 def cmd_research_study19(a) -> int:
     from .research import study19
 
@@ -1309,6 +1316,9 @@ def build_parser() -> argparse.ArgumentParser:
     x = r.add_parser("study19conf", help="Estudio 19: confirmación de R = 1 (cuarto de hora, pago 87 %%); recalcula con "
                                          "Binance; una sola vez, desde el 2027-01-19")
     x.set_defaults(func=cmd_research_study19conf)
+    x = r.add_parser("study29", help="Estudio 29: confirmación de la reversión nocturna con ticks de HistData "
+                                      "2026-10-26 → 2027-01-18; una sola vez, desde el 2027-01-19")
+    x.set_defaults(func=cmd_research_study29)
     x = r.add_parser("study21", help="Estudio 21: umbral p ≥ 0,60 con el registro (solo después del 2027-01-19)")
     x.set_defaults(func=cmd_research_confirmacion_btc, estudio="21")
     x = r.add_parser("study35", help="Estudio 35: confirmación de ETH con p ≥ 0,60 (solo después del 2027-01-19)")
