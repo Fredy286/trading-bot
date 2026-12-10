@@ -2764,6 +2764,35 @@ Acierto con clic a +10 s, 21–24 UTC, 24 pares, 2025-11 → 2026-09:
 El modo en vivo ofrecerá esta variante como **opción de práctica** (útil también si la plataforma solo deja
 vencimientos de 5 min), sin dejar de usar la regla actual por defecto.
 
+**Nota de procedimiento de la confirmación del Estudio 29 (2026-12-10, rutina autónoma; ANTES de descargar ningún tick
+posterior al 2026-10-25 y sin cambiar ningún criterio).** El pre-registro fija la regla (`study28.pair_rows`, ventana
+H28a), las tres hipótesis, Holm y los criterios. Lo que no fijaba, y cómo lo programa `tbot research study29`
+(`research/study29.py`):
+1. **Muestra:** operaciones cuya vela objetivo t (la de entrada, a t + 10 s) cae del 2026-10-26 00:00 al 2027-01-18
+   23:59 UTC, ambos incluidos. Se descargan los meses 2026-10, 2026-11, 2026-12 y 2027-01 de los 24 pares; los días de
+   octubre anteriores al 26 solo sirven para calentar la banda (20 velas), como el mes previo en el desarrollo. La
+   salida de las últimas operaciones cae el 2027-01-19 (hasta las 00:05:10 UTC en H29c) y se toma del mismo archivo.
+2. **H29a y H29b:** `study28.pair_rows` sin cambios, filas «H28a». H29b son las filas de H29a con t entre 22:00 y 22:59
+   UTC (la regla de «una operación a la vez» se aplica en toda la ventana, como en las tablas por hora de los Estudios
+   27 y 28 de donde sale la hipótesis). **H29c:** la casilla N = 30, K = 2,5, 5 min del Estudio 31, con su mismo código
+   (banda con desviación poblacional, una operación a la vez con 5 min, entrada a +10 s y salida a +310 s).
+3. **Conteo y medidas:** las de `study27.stats`, como en el desarrollo. «Operaciones» incluye los empates (que no
+   cuentan en el acierto, el p ni Wilson); una operación sin precio de entrada o de salida con ≤ 60 s de antigüedad no
+   cuenta. p binomial unilateral frente a 54,05 % (pago 85 %); p de Holm con `metrics.holm` sobre las tres (criterio:
+   p ajustada < 0,05); Wilson 95 % (z = 1,96); CALL y PUT: |diferencia| < 0,05.
+4. **Datos completos:** se evalúa solo si los ticks de los 24 pares llegan por lo menos al 2027-01-19 01:00 UTC. Si
+   falta el archivo de enero de algún par (HistData publica cada mes cuando termina) o no llega a esa hora, sale con
+   código 3 («todavía no»), borra la copia local incompleta de enero de ese par y la cola de GitHub repite la orden. Si
+   falla la descarga de un mes ya cerrado antes (octubre a diciembre), es un error (código 1). Desde el 2027-03-01 la
+   falta de enero también es error (código 1), para que no quede esperando para siempre: un par que HistData no
+   publique se decide en una nota nueva, a la vista, antes de evaluar.
+5. **Una sola vez:** con `results/estudio29/confirmacion.json` presente sale sin descargar ni mostrar nada (código 0).
+   Antes del 2027-01-19 se niega (código 1), como los demás evaluadores.
+6. **Informativo, sin decidir nada:** acierto por hora y por par, el acierto con empate = pérdida, EV con pago 85 %,
+   mes a mes, y los días hábiles (lunes a viernes) sin ningún tick entre las 21 y las 24 UTC de cada par. La comparación
+   con el diario en vivo de Deriv (informativo del pre-registro) NO la hace este evaluador: se hará aparte, después,
+   porque el registro `nocturna` está sellado hasta el 2027-01-19.
+
 ## Estudio 32 — auditoría PROSPECTIVA de canales de señales (pre-registro, 2026-10-29, ANTES de capturar ninguna señal nueva)
 
 **Origen:** el usuario no cree que quienes «aciertan 60 % o más todos los días» tiren al azar. El Estudio 23
