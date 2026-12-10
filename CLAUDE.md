@@ -372,7 +372,8 @@ Fase 2 y bajo condiciones estrictas, ejecutar automáticamente.
      estudios sobre traders de redes y lista de señales de estafa. El usuario NO quiere comprar nada: busca
      piezas para pulir el modelo propio. Añadir ahí cada idea nueva.
    - **Evaluadores de las confirmaciones (2026-12-09):** con comando listo 16 (H16b, `study16conf`), 19 (`study19conf`,
-     R = 1), 21, 35, 49, 52, 55, 56, 58, 60, 62, 64, 70, 71, 72; faltan 12, 14, 15, 29, 40, 43, 44, 46, 68, 69
+     R = 1), 21, 29 (`study29`, ticks de HistData; espera a que HistData publique enero), 35, 49, 52, 55, 56, 58, 60, 62,
+     64, 70, 71, 72; faltan 12, 14, 15, 40, 43, 44, 46, 68, 69
      (escribirlos antes del 2027-01-18; inventario y REGLAS en docs/10). H16a no tiene modelo congelado: decidir antes
      del 2027-01-18.
    - **Revisiones adversarias del 2026-12-05 → 12-08 (docs/04, ítems 62–66; notas comunes al final de docs/01):**

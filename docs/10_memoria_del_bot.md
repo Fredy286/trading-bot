@@ -304,7 +304,15 @@ Estado hoy:
 - **Con comando listo, que se niega a correr antes de su fecha:** Estudios 16 (H16b, `study16conf`) y 21 (`study21`)
   (escritos el 2026-12-06), 19 (`study19conf`, R = 1, 2026-12-09; recalcula con Binance por la cola, porque el registro
   solo guarda EV al 85 %; R = 5 declarada no evaluada), 35 (`study35`, 2026-12-07), 49, 52 (`study52`, 2026-12-08), 55
-  (2026-12-05), 56, 58, 60, 62, 64, 70, 71 y 72. La cola acepta ahora también órdenes `tbot research studyNNconf`.
+  (2026-12-05), 56, 58, 60, 62, 64, 70, 71 y 72; 29 (`study29`, 2026-12-10: descarga los ticks de HistData de
+  2026-10 → 2027-01 por la cola; con enero aún sin publicar o incompleto sale con 3 hasta el 2027-03-01 y después con
+  error; nota de procedimiento en docs/01, antes del Estudio 32).
+  **Cuándo ponerlo en la cola:** solo cuando HistData publique enero de 2027 (primeros días de febrero; comprobar que la
+  página de ticks de enero de un par, p. ej. EURGBP, ofrece el archivo). Antes, cada corrida descargaría en vano 72
+  archivos de ticks y un fallo pasajero de red en un mes cerrado sale como FALLÓ (código 1). En un PC local, borrar
+  antes `data/raw/histdata_ticks_seg/*/2026-1[0-2]_*.parquet` si hubo descargas parciales (la cobertura solo se comprueba
+  en enero). Revisión independiente (2026-12-10): sin diferencias con el pre-registro; detectó que las pruebas no
+  protegían 8 parámetros: se añadieron pruebas y las 9 mutaciones sembradas mueren. La cola acepta ahora también órdenes `tbot research studyNNconf`.
 - **Decisión pendiente (antes del 2027-01-18): H16a** no tiene modelo congelado (solo se congeló H16b). Congelar uno
   con datos ≤ 2026-10-25 y evaluarlo con velas nuevas por la cola, o declararla no evaluada (nota en docs/01).
 - **Revisiones adversarias del 2026-12-05/06 (sesión local; docs/04, ítems 62–65):**
@@ -374,7 +382,7 @@ Estado hoy:
      una diferencia. Anotar aquí el resultado; si no se pudo revisar, dejarlo como «pendiente de revisión».
 - **SIN comando de evaluación todavía (escribir uno por día hábil de rutina, siguiendo su pre-registro al pie de la
   letra, con pruebas sintéticas y sin abrir el registro):** 12, 14 y 15 (velas de Binance posteriores al 2026-10-25,
-  por la cola de GitHub); 29 (ticks de HistData); 40 (Deriv);
+  por la cola de GitHub); 40 (Deriv);
   43, 44 y 46 (registro del blitz y precio compuesto); 68 y 69 (registros `granblitz` y
   `gran15`). Plazo: antes del 2027-01-18. Prioridad: los de registro sellado (ya tienen sus datos guardados), luego
   los que dependen de descargas.

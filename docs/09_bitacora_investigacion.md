@@ -2130,3 +2130,44 @@ automática (≤ 2 s), que el usuario no tiene.
 - Encontré y arreglé un detalle: el registro diario guardaba solo parte de las señales que hacían falta para esta
   prueba; en enero se recalcularán todas y se comprobará que cuadran.
 - Nada nuevo en los artículos de hoy. Todo lo automático sigue funcionando. Solo demo; no operes con dinero real.
+
+## 2026-12-10 (autónoma)
+
+**Tema del día (jueves):** reversión nocturna en divisas. Se dedicó al evaluador pendiente que le corresponde: la
+confirmación del **Estudio 29** (docs/10, prioridad 1: escribir los evaluadores antes del 2027-01-18).
+
+**Preparación:** sin ramas de rutina pendientes; cola vacía y lo hecho ya documentado. `tbot okx cobertura`: código 0;
+solo el hueco ya conocido del 2026-12-07 (204 ventanas). `tbot registro faltantes`: código 0, 44 días en cada carpeta
+(solo conteo de archivos).
+
+**Búsqueda:** liquidez y diferencial a las 17:00 de Nueva York. Solo salió lo ya anotado: BidFX (< 0,6 % del volumen
+entre 16:00 y 18:00 de NY, https://www.globaltrading.net/?p=27059) y CME (2022). Nada nuevo sobre si el diferencial
+«vuelve»; ninguna idea nueva que probar.
+
+**Hecho hoy: evaluador del Estudio 29** (`tbot research study29`, `research/study29.py`):
+- nota de procedimiento fechada en docs/01 ANTES del código (commit 4cf7000, justo antes del Estudio 32): muestra con
+  t del 2026-10-26 al 2027-01-18 UTC; H29b = filas de H29a a las 22 UTC; H29c con el código del Estudio 31; Holm sobre
+  las tres; datos completos = ticks de los 24 pares hasta el 2027-01-19 01:00 UTC;
+- descarga los ticks de HistData de 2026-10 → 2027-01 por la cola de GitHub; si enero no está publicado o llega
+  incompleto, sale con 3 («todavía no») y borra la copia parcial; desde el 2027-03-01, con error; un mes cerrado que no
+  baja es error;
+- revisión independiente (subagente): ninguna diferencia con el pre-registro, pero las pruebas no protegían 8
+  parámetros (N/K, vencimiento, clic, Wilson, simetría, α, hora de H29b). Se añadieron 5 pruebas; 9 mutaciones sembradas
+  mueren todas. La comparación con el diario de Deriv queda para después de abrir el registro.
+
+**Estudio nuevo:** ninguno (cuarta semana sin ideas que no estén ya probadas).
+
+**Pendientes con fecha**
+- 2026-12-13: añadir `tbot research study62` a la cola.
+- Primeros días de febrero de 2027 (cuando HistData publique enero): añadir `tbot research study29` a la cola.
+- Antes del 2027-01-18: evaluadores 12, 14, 15, 40, 43, 44, 46, 68, 69 y decisión sobre H16a.
+- 2027-01-12: horario del blitz en IQ Option (Fredy). 2027-01-19: confirmaciones y apertura del registro.
+  2027-01-31: veredicto de canales.
+
+**Para Fredy**
+- Hoy dejé listo el programa que calificará la «reversión nocturna» de divisas (la de 16:00–18:59 en Bogotá).
+- Usará los datos de noviembre a mediados de enero, que nadie ha mirado. Como la fuente publica cada mes completo,
+  la calificación será a comienzos de febrero.
+- Una revisión independiente no halló diferencias con las reglas fijadas en octubre. Sí vio que faltaban pruebas, y
+  las añadí.
+- Nada cambió en las señales ni en los modelos. Solo demo; no operes con dinero real.
