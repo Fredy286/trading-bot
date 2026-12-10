@@ -182,3 +182,73 @@ def test_cli_exit_codes(tmp_path, monkeypatch):
     assert cli.main(["research", "study29"]) == cli.NADA_EVALUADO == 3
     (tmp_path / "c.json").write_text(json.dumps({}))
     assert cli.main(["research", "study29"]) == 0
+
+
+def test_h29c_matches_the_study31_recipe_by_hand(monkeypatch):
+    """N = 30, K = 2,5 (desviación poblacional), una a la vez con 5 min, entrada a +10 s y salida a +310 s."""
+    from tradingbot.research.study27 import price_at
+    from tradingbot.research.study22 import _sma
+    precios = {"EURGBP": _serie(2, True)}
+    monkeypatch.setattr(study28, "seconds", _fake_seconds(precios))
+    c = s29.filas_par("EURGBP", log=lambda *_: None)
+    c = c[c["h"] == "H29c"]
+    sec, bars = s29._cargar("EURGBP")
+    bars = bars.reindex(pd.date_range(bars.index[0], bars.index[-1], freq="min", tz="UTC")).dropna()
+    x = bars["c"].to_numpy()
+    mid, sd = _sma(x, 30), pd.Series(x).rolling(30).std(ddof=0).to_numpy()
+    d = np.where(x > mid + 2.5 * sd, -1.0, np.where(x < mid - 2.5 * sd, 1.0, np.nan))
+    s = pd.Series(d, index=bars.index + pd.Timedelta(minutes=1)).dropna()
+    s = s[(s.index.hour >= 21)]
+    keep, busy = [], None
+    for t in s.index:
+        if busy is None or t >= busy:
+            keep.append(t)
+            busy = t + pd.Timedelta(minutes=5)
+    s = s[keep]
+    s = s[(s.index >= s29.INICIO) & (s.index < s29.FIN)]
+    dif = price_at(sec, s.index + pd.Timedelta(seconds=310)) - price_at(sec, s.index + pd.Timedelta(seconds=10))
+    res = np.where(np.isnan(dif), np.nan, np.sign(np.where(np.abs(dif) < 1e-9, 0.0, dif)))
+    assert len(s) > 50 and c.index.equals(s.index)
+    assert np.array_equal(c["dir"].to_numpy(), s.to_numpy()) and np.allclose(c["res"], res, equal_nan=True)
+
+
+def _filas_lados(call_n, call_w, put_n, put_w, hora=21, h="H29a"):
+    dias = pd.date_range("2026-10-26", "2027-01-18", freq="D", tz="UTC")
+    out = []
+    for lado, n, w in ((1.0, call_n, call_w), (-1.0, put_n, put_w)):
+        for i in range(n):
+            t = dias[i % len(dias)] + pd.Timedelta(hours=hora, minutes=(i // len(dias)) * 3 % 60 + (1 if lado < 0 else 0))
+            out.append({"t": t, "h": h, "dir": lado, "res": lado if i < w else -lado, "par": "EURGBP"})
+    return pd.DataFrame(out).set_index("t")
+
+
+def test_symmetry_border():
+    a = s29.evaluar(_filas_lados(1000, 600, 1000, 551))["hipotesis"]["H29a"]  # 60,0 % frente a 55,1 %: 4,9 pts
+    assert a["criterios"]["simetria_call_put"]
+    a = s29.evaluar(_filas_lados(1000, 600, 1000, 549))["hipotesis"]["H29a"]  # 5,1 pts
+    assert not a["criterios"]["simetria_call_put"]
+
+
+def test_wilson_border_not_just_hit_rate():
+    from tradingbot.research.metrics import wilson
+    n = 2000
+    k_lo = next(k for k in range(1081, 1400) if wilson(k, n)[0] > BE)  # primera k con límite inferior > 54,05 %
+    a = s29.evaluar(_filas_lados(n // 2, (k_lo - 1) // 2, n // 2, k_lo - 1 - (k_lo - 1) // 2))["hipotesis"]["H29a"]
+    assert a["acierto"] > BE and not a["criterios"]["wilson95_mayor_equilibrio"]
+    a = s29.evaluar(_filas_lados(n // 2, k_lo // 2, n // 2, k_lo - k_lo // 2))["hipotesis"]["H29a"]
+    assert a["criterios"]["wilson95_mayor_equilibrio"]
+
+
+def test_alpha_is_005_after_holm():
+    from tradingbot.research.metrics import binom_pvalue_greater
+    k = next(k for k in range(1000, 1300) if 0.012 < 3 * binom_pvalue_greater(k, 2000, BE) < 0.045)
+    filas = pd.concat([_filas_lados(1000, k // 2, 1000, k - k // 2),
+                       _filas_lados(150, 75, 150, 75, hora=23, h="H29c")])
+    a = s29.evaluar(filas)["hipotesis"]["H29a"]
+    assert 0.01 < a["p_holm"] < 0.05 and a["criterios"]["holm"]
+
+
+def test_h29b_excludes_23_utc():
+    filas = pd.concat([_filas_lados(150, 100, 150, 100, hora=22), _filas_lados(150, 0, 150, 0, hora=23)])
+    b = s29.evaluar(filas)["hipotesis"]["H29b"]
+    assert b["operaciones"] == 300 and b["acierto"] == pytest.approx(200 / 300)

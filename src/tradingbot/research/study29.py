@@ -20,9 +20,10 @@ import pandas as pd
 from . import study28
 from .experiment import git_sha, jsonable
 from .metrics import holm
-from .study22 import BE, _sma
+from .study22 import BE
 from .study25 import PAIRS
 from .study27 import WORK, price_at, stats
+from . import study31
 from .study31 import one_at_a_time
 from .sin_evaluar import SinEvaluar
 
@@ -38,13 +39,8 @@ SALIDA = Path("results/estudio29/confirmacion.json")
 
 
 def senal_h29c(bars: pd.DataFrame, n: int = 30, k: float = 2.5) -> pd.Series:
-    """La señal de `study31.signal` (N = 30, K = 2,5) en la ventana 21–24 UTC, sin el filtro de meses del Estudio 31."""
-    real = bars.dropna()
-    c = real["c"].to_numpy()
-    mid, sd = _sma(c, n), pd.Series(c).rolling(n).std(ddof=0).to_numpy()
-    bb = np.where(c > mid + k * sd, -1.0, np.where(c < mid - k * sd, 1.0, np.nan))
-    s = pd.Series(bb, index=real.index + pd.Timedelta(minutes=1)).dropna()
-    return s[s.index.hour >= 21]
+    """La señal de `study31.signal` (N = 30, K = 2,5; ventana 21–24 UTC). Su filtro desde 2025-11 no recorta nada aquí."""
+    return study31.signal(bars, n, k)
 
 
 def _resultado(sec: pd.Series, t: pd.DatetimeIndex, minutos: int) -> np.ndarray:
@@ -162,7 +158,7 @@ def run(salida: Path | None = None, hoy: pd.Timestamp | None = None, log=print) 
         "periodo_t": [str(INICIO.date()), str((FIN - pd.Timedelta(days=1)).date())], "meses_descargados": MESES,
         "pares": list(PAIRS), "equilibrio": BE, "alfa_familia": ALFA, "clic_s": L,
         "dias_habiles_sin_ticks_nocturnos": {p: d for p, d in huecos.items() if d},
-        "senales_por_dia_habil_H29a": float(np.isfinite(a["res"].to_numpy(dtype=float)).sum()
+        "senales_por_dia_con_senal_H29a": float(np.isfinite(a["res"].to_numpy(dtype=float)).sum()
                                             / max(len(set(a.index.strftime("%Y-%m-%d"))), 1)),
         "comparacion_deriv": "no calculada aquí (registro `nocturna` sellado hasta el 2027-01-19; se hará aparte)",
         "git_sha": git_sha(), "evaluado": str(hoy)})
