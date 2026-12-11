@@ -2171,3 +2171,46 @@ entre 16:00 y 18:00 de NY, https://www.globaltrading.net/?p=27059) y CME (2022).
 - Una revisión independiente no halló diferencias con las reglas fijadas en octubre. Sí vio que faltaban pruebas, y
   las añadí.
 - Nada cambió en las señales ni en los modelos. Solo demo; no operes con dinero real.
+
+## 2026-12-11 (autónoma)
+
+**Tema del día (viernes):** canales de señales.
+
+**Preparación:** sin ramas de rutina pendientes; cola de estudios vacía y todo lo hecho ya documentado.
+`tbot registro faltantes`: código 0, 45 días en cada carpeta (solo conteo de archivos). `tbot okx cobertura`: solo el
+hueco ya conocido del 2026-12-07 (204 ventanas). Vigilancia de canales con archivos del 2026-12-10.
+
+**Búsqueda de canales nuevos:** sin resultado. t.me sigue bloqueado desde la nube (proxy 403). Las búsquedas web
+devolvieron otra vez vfxAlert_binarysignals (OTC y publicidad de bróker; descartado; https://t.me/s/vfxAlert_binarysignals/1003),
+las mismas reseñas promocionales de EarnForex
+(https://www.earnforex.com/forum/threads/olymp-trade-telegram-signals-channel-everything-before-you-join.54786/latest)
+y tonisignals (https://t.me/s/tonisignals), que da operaciones de contado con stop y objetivo, no binarias con hora de
+entrada: no encaja en el lector ni en la auditoría. No se añadió ningún canal.
+
+**Tabla descriptiva (`tbot canales tabla`, lectura enmendada del Estudio 32, SIN veredicto hasta el 2027-01-31):**
+
+| Canal | Verificadas | Acierto 1.ª entrada | Lím. inf. 95 % |
+|---|---|---|---|
+| QuotexSignalfreee | 909 | 51,3 % | 48,0 % |
+| PocketSignalsM1 | 755 | 47,0 % | 43,5 % |
+| PocketOptionSignalsM5 | 151 | 53,6 % | 45,7 % |
+| quotexsignals2814 | 110 | 42,7 % | 33,9 % |
+| gotraderssinaisfree | 58 | 48,3 % | 35,9 % |
+| Unidos | 5 | 20,0 % | 3,6 % |
+
+Lo que se ve (descriptivo): casi igual que hace una semana; QuotexSignalfreee bajó de 52,1 % a 51,3 % con más señales.
+Ningún canal tiene límite inferior sobre el 50 %, y ninguno se acerca al 54,05 % de equilibrio.
+
+**Estudio nuevo:** ninguno (el tema no da para uno; no se fuerza).
+
+**Pendientes con fecha**
+- 2026-12-13: añadir `tbot research study62` a la cola (evaluación única).
+- Antes del 2027-01-18: evaluadores 12, 14, 15, 40, 43, 44, 46, 68, 69 y decisión sobre H16a.
+- 2027-01-12: horario del blitz en IQ Option (Fredy). 2027-01-19: confirmaciones y apertura del registro.
+  2027-01-31: veredicto de canales. Febrero de 2027: `study29` cuando HistData publique enero.
+
+**Para Fredy**
+- Revisé otra vez los canales de Telegram que vigilamos (unas 2 000 señales comprobadas).
+- Ninguno acierta claramente más que tirar una moneda; el mejor grande está en 51 %, y para ganar hace falta 54 %.
+- No encontré canales nuevos que valga la pena vigilar. El veredicto oficial es el 31 de enero.
+- Todo lo automático sigue funcionando. Nada cambió en el bot. Solo demo; no operes con dinero real.
