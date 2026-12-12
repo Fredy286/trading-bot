@@ -319,7 +319,9 @@ Estado hoy:
   registro `gran15`, semilla 69; nota de procedimiento en docs/01, al final de «Estudios 68 y 69»; revisión independiente
   del mismo día: ninguna diferencia que cambie un veredicto; las ~10 mutaciones que sobrevivían ahora mueren con 5 pruebas
   nuevas. Anotado, sin cambio: la ventana de las 00:00 del 2026-10-26 la escribe el archivo del 2026-10-25, que no
-  existe; el 64 tiene lo mismo, afecta a 2 ventanas y por igual al gran bot y a la base), 70, 71 y 72; 29 (`study29`, 2026-12-10: descarga los ticks de HistData de
+  existe; el 64 tiene lo mismo, afecta a 2 ventanas y por igual al gran bot y a la base; segunda verificación, sesión
+  local del 2026-12-12: 3 pruebas más (la puerta y «ya pasó» son error y no espera, días perdidos fuera de la muestra,
+  carpeta de salida)), 70, 71 y 72; 29 (`study29`, 2026-12-10: descarga los ticks de HistData de
   2026-10 → 2027-01 por la cola; con enero aún sin publicar o incompleto sale con 3 hasta el 2027-03-01 y después con
   error; nota de procedimiento en docs/01, antes del Estudio 32).
   **Cuándo ponerlo en la cola:** solo cuando HistData publique enero de 2027 (primeros días de febrero; comprobar que la
@@ -327,7 +329,10 @@ Estado hoy:
   archivos de ticks y un fallo pasajero de red en un mes cerrado sale como FALLÓ (código 1). En un PC local, borrar
   antes `data/raw/histdata_ticks_seg/*/2026-1[0-2]_*.parquet` si hubo descargas parciales (la cobertura solo se comprueba
   en enero). Revisión independiente (2026-12-10): sin diferencias con el pre-registro; detectó que las pruebas no
-  protegían 8 parámetros: se añadieron pruebas y las 9 mutaciones sembradas mueren. La cola acepta ahora también órdenes `tbot research studyNNconf`.
+  protegían 8 parámetros: se añadieron pruebas y las 9 mutaciones sembradas mueren. Segunda verificación (sesión local
+  del 2026-12-12; docs/04, ítem 68): sin errores; 5 pruebas más (puerta antes de descargar, constantes, cobertura con
+  varios meses, error tras el plazo y una corrida completa por la CLI); de 20 errores sembrados en 29 y 69, ninguno
+  sigue en verde. La cola acepta ahora también órdenes `tbot research studyNNconf`.
 - **Decisión pendiente (antes del 2027-01-18): H16a** no tiene modelo congelado (solo se congeló H16b). Congelar uno
   con datos ≤ 2026-10-25 y evaluarlo con velas nuevas por la cola, o declararla no evaluada (nota en docs/01).
 - **Revisiones adversarias del 2026-12-05/06 (sesión local; docs/04, ítems 62–65):**

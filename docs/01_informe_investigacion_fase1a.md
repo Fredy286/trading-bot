@@ -5877,3 +5877,6 @@ el 2026-12-12; registro de errores 68; ningún criterio cambia; sin abrir el reg
   las 00:00 del día final (se decide el día anterior a las 23:59 y va en su archivo) queda fuera, y la de las 00:00 del
   2026-10-26 iría en el archivo del 2026-10-25, que no es del registro. Afecta como mucho a una ventana por moneda y
   mirada, por igual al gran bot y a la base, y no depende de ningún resultado.
+- **Estudio 29 fuera de GitHub (aclaración):** la cobertura solo se comprueba en enero; si alguna vez se corre en un
+  PC local, borrar antes `data/raw/histdata_ticks_seg/*/2026-1[0-2]_*.parquet` si hubo descargas parciales. La vía
+  oficial es la cola de GitHub, que no guarda datos entre corridas.

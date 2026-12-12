@@ -252,3 +252,81 @@ def test_h29b_excludes_23_utc():
     filas = pd.concat([_filas_lados(150, 100, 150, 100, hora=22), _filas_lados(150, 0, 150, 0, hora=23)])
     b = s29.evaluar(filas)["hipotesis"]["H29b"]
     assert b["operaciones"] == 300 and b["acierto"] == pytest.approx(200 / 300)
+
+
+# --- verificación independiente del 2026-12-12 (sesión local; registro de errores 68): huecos de estas pruebas -------
+# Sin errores en el código: una corrida sintética completa da CONFIRMA y los códigos 0 y 0. Pero estas pruebas no
+# fallaban si se quitaba la puerta (el «except» amplio de comprobar_datos se tragaba el AssertionError de _no_cargar),
+# si cambiaban las constantes de la muestra, la cobertura o la salida, si la cobertura miraba el mínimo y no el máximo,
+# si desaparecía el error tras el plazo con enero corto, o si fallaba el camino completo (veredicto, archivo, pares).
+
+def test_constantes_del_pre_registro_y_de_la_nota():
+    """Valores de la nota del 2026-12-10, escritos a mano (no tomados del módulo)."""
+    assert s29.INICIO == pd.Timestamp("2026-10-26", tz="UTC") and s29.FIN == pd.Timestamp("2027-01-19", tz="UTC")
+    assert s29.MESES == ("2026-10", "2026-11", "2026-12", "2027-01")
+    assert s29.COBERTURA == pd.Timestamp("2027-01-19 01:00", tz="UTC")
+    assert s29.PLAZO_ENERO == pd.Timestamp("2027-03-01", tz="UTC")
+    assert s29.L == 10 and s29.ALFA == 0.05 and s29.MIN_OPS == {"H29a": 500, "H29b": 200, "H29c": 200}
+    assert s29.SALIDA.as_posix() == "results/estudio29/confirmacion.json" and len(s29.PAIRS) == 24
+
+
+def test_la_puerta_va_antes_de_descargar_o_comprobar_nada(tmp_path, monkeypatch):
+    """Antes del 2027-01-19 sale con ERROR (no «todavía no») sin llamar a la descarga ni a comprobar_datos."""
+    llamadas = []
+    monkeypatch.setattr(study28, "seconds", lambda *a, **k: llamadas.append(("seconds", a)))
+    monkeypatch.setattr(s29, "comprobar_datos", lambda *a, **k: llamadas.append(("comprobar", a)))
+    with pytest.raises(SystemExit) as e:
+        s29.run(salida=tmp_path / "c.json", hoy=pd.Timestamp("2027-01-18 23:59:59", tz="UTC"))
+    assert not isinstance(e.value, SinEvaluar) and "se evalúa desde el 2027-01-19" in str(e.value.code)
+    assert llamadas == [] and not (tmp_path / "c.json").exists()
+
+
+def test_la_cobertura_mira_el_ultimo_tick_de_una_serie_de_varios_meses(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(s29, "PAIRS", ("EURGBP",))
+    monkeypatch.setattr(study28, "seconds", lambda p, ym: None)
+    t = pd.date_range(pd.Timestamp("2026-10-01 05:00", tz="UTC"), s29.COBERTURA, freq="h")
+    monkeypatch.setattr(s29, "_cargar", lambda p: (pd.Series(1.0, index=t), None))
+    assert s29.comprobar_datos(pd.Timestamp("2027-02-02", tz="UTC"), work=tmp_path, log=lambda *_: None) is not None
+    corto = t[t <= pd.Timestamp("2027-01-19 00:50", tz="UTC")]
+    monkeypatch.setattr(s29, "_cargar", lambda p: (pd.Series(1.0, index=corto), None))
+    with pytest.raises(SinEvaluar):
+        s29.comprobar_datos(pd.Timestamp("2027-02-02", tz="UTC"), work=tmp_path, log=lambda *_: None)
+
+
+def test_enero_corto_despues_del_plazo_es_error_no_espera(tmp_path, monkeypatch):
+    """Punto 4 de la nota: desde el 2027-03-01, enero sin llegar a la cobertura es error, para no esperar siempre."""
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(s29, "PAIRS", ("EURGBP",))
+    monkeypatch.setattr(study28, "seconds", lambda p, ym: None)
+    monkeypatch.setattr(s29, "_cargar",
+                        lambda p: (pd.Series([1.0], index=[pd.Timestamp("2027-01-19 00:50", tz="UTC")]), None))
+    with pytest.raises(SystemExit) as e:
+        s29.comprobar_datos(pd.Timestamp("2027-03-01", tz="UTC"), work=tmp_path, log=lambda *_: None)
+    assert not isinstance(e.value, SinEvaluar) and e.value.code not in (0, 3)
+
+
+def test_corrida_completa_por_la_cli_y_segunda_sin_cargar(tmp_path, monkeypatch):
+    """Camino completo como en la cola: `tbot research study29` sin argumentos el 2027-02-05 → evalúa, escribe SALIDA
+    y sale con 0; la segunda vez sale con 0 sin cargar nada. Muestra: t del 2026-10-26 al 2027-01-18 (H29c usa también
+    enero); veredicto según «pasa»; los pares evaluados son los de PAIRS."""
+    monkeypatch.chdir(tmp_path)  # si la cobertura fallara, comprobar_datos borraría copias de enero: nunca las reales
+    precios = {"EURGBP": _serie(1, True), "AUDCAD": _serie(2, False)}
+    monkeypatch.setattr(study28, "seconds", _fake_seconds(precios))
+    monkeypatch.setattr(s29, "PAIRS", ("EURGBP", "AUDCAD"))
+    monkeypatch.setattr(s29, "SALIDA", tmp_path / "res" / "c.json")
+    monkeypatch.setattr(s29.pd.Timestamp, "now", classmethod(lambda cls, tz=None: pd.Timestamp("2027-02-05", tz="UTC")))
+    assert cli.main(["research", "study29"]) == 0
+    rep = json.loads((tmp_path / "res" / "c.json").read_text(encoding="utf-8"))
+    assert rep["pares"] == ["EURGBP", "AUDCAD"] and rep["periodo_t"] == ["2026-10-26", "2027-01-18"]
+    assert set(rep["informativo"]["por_par_H29a"]) == {"EURGBP", "AUDCAD"}
+    for h, x in rep["hipotesis"].items():
+        assert rep["veredicto"][h] == ("CONFIRMA" if x["pasa"] else "NO CONFIRMA")
+    filas = pd.concat([s29.filas_par(p, lambda *_: None) for p in ("EURGBP", "AUDCAD")])
+    assert filas.index.min().strftime("%Y-%m-%d") == "2026-10-26"
+    assert filas.index.max().strftime("%Y-%m-%d") == "2027-01-18"
+    c = filas[filas["h"] == "H29c"]
+    assert (c.index >= pd.Timestamp("2027-01-01", tz="UTC")).sum() > 0
+    assert rep["hipotesis"]["H29a"]["operaciones"] == int((filas["h"] == "H29a").sum()) > 1000
+    monkeypatch.setattr(study28, "seconds", _no_cargar)
+    assert cli.main(["research", "study29"]) == 0

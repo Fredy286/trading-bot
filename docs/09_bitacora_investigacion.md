@@ -2279,3 +2279,50 @@ sin artefactos «libro-sin-subir» ni «cola-resultados» (https://api.github.co
 - Dejé listo el programa que calificará en enero el «gran bot» de los contratos de 15 minutos de OKX.
 - Una revisión independiente no halló errores de criterio, pero sí pruebas flojas; las reforcé.
 - Nada cambió en las señales ni en los modelos. Solo demo; no operes con dinero real.
+
+## 2026-12-12 — sesión local (con Fredy: «como vamos»): cierre de la revisión independiente
+
+**Desde el miércoles:** GitHub en verde (cola, registro diario, libro de OKX, vigilancia de canales e integración de las
+rutinas del 10, 11 y 12). Los tres commits del 2026-12-09 ya estaban en la rama; faltaba lo que quedó a medias al apagar
+(integración del evaluador del Estudio 19 y las correcciones de la revisión independiente; registro de errores 68).
+
+**Segunda verificación (4 agentes sobre copias, sin red y sin abrir el registro):**
+- **Estudio 19:** de 77 errores sembrados, 15 que cambiaban un resultado seguían en verde: el lado «justo por encima» de
+  los criterios 3, 4 y 5 (p. ej., Wilson 419 de 734 queda 3,8e-7 sobre el equilibrio), «pasa» con un solo criterio en
+  contra, el texto del veredicto, las 10 000 réplicas y los valores por defecto con que la cola llama a `run`, que la
+  CLI mire el archivo y no la carpeta (`results/estudio19/` ya existe), el orden puerta → «ya se evaluó», el reloj en
+  UTC y el id exacto del modelo congelado. 11 pruebas más (14 casos) los detectan; quedan 7 equivalentes.
+- **Estudio 72:** el revisor del 2026-12-09 había dejado 6 huecos (atraso 0 el primer día, orden de las comprobaciones,
+  julio con lo aprobado antes, Holm con las pendientes, texto del aviso, orden de las carpetas): 7 pruebas (34 casos).
+  Una segunda verificación sembró 74 errores y halló 29 más (ventanas de la muestra, cierres por defecto, lectura del
+  registro, horario de IQ, D2 + 1 min, moneda de los cierres, semilla, remuestreos y bloque, «≥», reloj por defecto): 13
+  pruebas más. Quedan vivos 7 equivalentes. Anotado sin cambio: si una carpeta no tuviera ni una fila, el 72 saldría con
+  error.
+- **Días perdidos:** de 90 errores sembrados, 32 seguían en verde, porque en las pruebas nunca estaba perdido el primer
+  día de la muestra (2026-10-26) ni el último de cada tipo de muestra, y `perdidos.txt` venía siempre ordenado. 7
+  pruebas más (12 casos); queda 1 equivalente. El riesgo de espera infinita si una carpeta no tuviera su primer día no
+  aplica: las 12 carpetas empiezan el 2026-10-26 (solo nombres de archivo).
+- **Evaluadores de la rutina, 29 y 69:** sin errores de criterio (una corrida sintética completa del 29 da CONFIRMA y
+  los códigos 0 y 0). Sus pruebas no protegían la puerta del 29 (un `except` amplio se tragaba el fallo), sus
+  constantes, la cobertura con series de varios meses, el error tras el plazo de enero ni la corrida completa; en el 69,
+  la puerta y «ya pasó» como error (no espera), los días perdidos fuera de la muestra y la carpeta de salida. 8 pruebas
+  nuevas.
+- **Convención de OKX** (nota común 8 de docs/01, sin cambio de código): 55, 56, 60, 64, 69, 71 y 72 cortan la muestra
+  por el INICIO de la ventana.
+- Además: SIGTERM en la cola igual que SIGINT; cuatro pruebas del 70 leían el `results/estudio64/<mirada>.json` real
+  (ahora corren en su carpeta temporal); la prueba de la puerta del 19 ya no pasa por la carpeta real del registro.
+
+**Pruebas:** 869 pasan y 1 se omite, después de juntar con la rama (los 2 avisos son los viejos del
+Estudio 59). Python 3.11 revisado en los archivos cambiados. Comprobación propia, en copias: 6 de
+los errores que hallaron los verificadores del 19, el 72 y los días perdidos, y los 20 del 29 y el 69; las pruebas
+integradas los detectan todos.
+
+**Lección (docs/04, lección 21; docs/10, regla 4):** lo que más se escapa al probar un evaluador es «pasa» con un solo
+criterio en contra, los valores por defecto y el reloj con que lo llama la cola, y el primer y el último día de cada
+muestra.
+
+**Para Fredy**
+- Terminé lo que quedó a medias el miércoles. Una segunda revisión independiente buscó huecos en las pruebas de los
+  programas que calificarán los estudios en enero y los tapé todos. No había errores en los criterios.
+- Los dos programas nuevos de la rutina (Estudios 29 y 69) también están bien; solo les faltaban pruebas.
+- Nada cambió en las señales ni en los modelos. No abrí ningún resultado sellado. Solo demo; no operes con dinero real.

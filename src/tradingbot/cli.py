@@ -482,8 +482,9 @@ def cmd_research_study26(a) -> int:
 # - 0: existen todos sus resultados (evaluados en esta corrida o antes).
 # - 3 (NADA_EVALUADO): todavía no se puede evaluar; la cola de GitHub deja la orden en [pendientes] y la repite en cada
 #   corrida. En los de registro (16, 19, 21, 35, 49, 52, 55, 58), si falta algún resultado (muestra incompleta o días
-#   sin registrar); en los de miradas (56, 60, 64, 70, 71, 72), si faltan días del registro o la mirada previa (excepción
-#   `SinEvaluar`, que `main` convierte en 3).
+#   sin registrar); en los de miradas (56, 60, 64, 69, 70, 71, 72), si faltan días del registro o la mirada previa; en
+#   el 29, si HistData aún no publica enero hasta la cobertura (antes del 2027-03-01) (excepción `SinEvaluar`, que
+#   `main` convierte en 3).
 # - 1: puerta de fecha o error: la orden pasa a [hechas] como FALLÓ, con el motivo, y la corrida queda en rojo. En las
 #   miradas y en el 62, también «ya se evaluó» y «ya pasó; no hay más miradas».
 # Revisiones del 2026-12-06 y 2026-12-08 (docs/04, ítems 64–66).

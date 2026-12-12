@@ -259,3 +259,35 @@ def test_abril_con_300_operaciones_exactas_es_no_pasa_no_sin_conclusion(tmp_path
     (o / "enero.json").write_text(json.dumps({"pasa": False}))
     rep = s69.run("abril", _fijo(tmp_path, 300, gana=False, hasta="2027-04-27"), o, hoy=ABRIL, n_boot=50, log=Q)
     assert rep["gran_bot"]["operaciones"] == 300 and rep["veredicto"] == "NO PASA"
+
+
+# --- verificación independiente del 2026-12-12 (sesión local; registro de errores 68): huecos de estas pruebas -------
+
+def test_la_puerta_y_ya_paso_en_enero_son_error_no_espera(tmp_path):
+    """`pytest.raises(SystemExit)` también acepta SinEvaluar (código 3, la orden se repetiría): aquí se exige error."""
+    with pytest.raises(SystemExit) as e:
+        s69.run("enero", tmp_path / "r", tmp_path / "o", hoy=pd.Timestamp("2027-01-18 23:59", tz="UTC"))
+    assert not isinstance(e.value, SinEvaluar)
+    o = tmp_path / "o1"
+    o.mkdir()
+    (o / "enero.json").write_text(json.dumps({"pasa": True}))
+    with pytest.raises(SystemExit) as e:
+        s69.run("abril", tmp_path / "r", o, hoy=ABRIL)
+    assert not isinstance(e.value, SinEvaluar) and "ya pasó en enero" in str(e.value.code)
+
+
+def test_la_salida_por_defecto_es_la_del_69():
+    """Con la carpeta del 64, el 69 tomaría su enero.json por «ya se evaluó» o le quitaría su evaluación única."""
+    assert s69.SALIDA.as_posix() == "results/estudio69"
+    assert s69.run.__defaults__[:2] == (s69.REGISTRO, s69.SALIDA)
+
+
+def test_solo_lista_los_dias_perdidos_de_su_muestra(tmp_path):
+    """Nota común 6: en enero solo el perdido de su muestra; en abril (enero no pasó), también el de febrero; nunca el
+    anterior al 2026-10-26 ni el posterior al fin de la mirada."""
+    reg = _gran15(tmp_path, dias=200, gana_gran=0.5, seed=3, saltar=("2026-12-01", "2027-02-01"))
+    (reg / dp.ARCHIVO).write_text("2026-10-20\n2026-12-01\n2027-02-01\n2027-05-03\n", encoding="utf-8")
+    rep = s69.run("enero", reg, tmp_path / "o", hoy=ENERO, n_boot=50, log=Q)
+    assert rep["dias_perdidos"] == ["2026-12-01"] and not rep["pasa"]
+    rep = s69.run("abril", reg, tmp_path / "o", hoy=ABRIL, n_boot=50, log=Q)
+    assert rep["dias_perdidos"] == ["2026-12-01", "2027-02-01"]

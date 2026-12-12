@@ -377,7 +377,9 @@ Fase 2 y bajo condiciones estrictas, ejecutar automáticamente.
      64, 69 (2026-12-12), 70, 71, 72; faltan 12, 14, 15, 40, 43, 44, 46, 68
      (escribirlos antes del 2027-01-18; inventario y REGLAS en docs/10). H16a no tiene modelo congelado: decidir antes
      del 2027-01-18. El 19 recalcula con Binance y compara con el registro llamando al MISMO `btc_day` con su filtro,
-     nunca con los valores redondeados que el registro guarda (docs/04, ítem 67; precisión en docs/01).
+     nunca con los valores redondeados que el registro guarda (docs/04, ítem 67; precisión en docs/01). Revisión
+     independiente (2026-12-09 → 12-12; docs/04, ítem 68): sin errores de criterio; pruebas reforzadas en 19, 29, 69, 72
+     y en los días perdidos de todos (bordes a mano, «pasa» con un solo criterio en contra, `run()` como la cola).
    - **Revisiones adversarias del 2026-12-05 → 12-08 (docs/04, ítems 62–66; notas comunes al final de docs/01):**
      - el evaluador del 55 se corrigió antes de abrir el registro: intervalo BILATERAL de 97,5 %, como el 54;
      - 49 y 58 ya no evalúan dos veces; con la muestra incompleta solo dan el conteo, y amplían de 7 en 7 días;
