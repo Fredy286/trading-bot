@@ -2317,6 +2317,11 @@ Estudio 59). Python 3.11 revisado en los archivos cambiados. Comprobación propi
 los errores que hallaron los verificadores del 19, el 72 y los días perdidos, y los 20 del 29 y el 69; las pruebas
 integradas los detectan todos.
 
+**En GitHub:** las pruebas de lo subido, en verde (corrida 49019004856). La prueba temporal confirmó que, al cortar un
+paso lanzado con `exec`, la orden en curso de la cola se detiene sin anotarse (sin `exec` sigue viva; corrida
+49019032343), y que `guardar_cola.py` conserva el commit de otro proceso y niega una segunda evaluación (corrida
+49019332020). Hecho eso, se borró el flujo temporal `pruebas_temporales.yml`.
+
 **Lección (docs/04, lección 21; docs/10, regla 4):** lo que más se escapa al probar un evaluador es «pasa» con un solo
 criterio en contra, los valores por defecto y el reloj con que lo llama la cola, y el primer y el último día de cada
 muestra.
