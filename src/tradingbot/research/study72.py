@@ -13,6 +13,12 @@ Revisión del 2026-12-08 (nota de procedimiento en docs/01; docs/04, ítem 66): 
 previa aún no existe, lanza `SinEvaluar` (código 3: la cola de GitHub repite la orden en vez de anotarla como
 FALLÓ). Los días declarados perdidos por la regla mecánica (`dias_perdidos`) cuentan como registrados y sin señales:
 su archivo no se lee aunque aparezca y el informe los lista (revisión final del mismo día). Ningún criterio cambia.
+
+Corrección (2026-12-10, antes de abrir el registro; ningún criterio cambia): los días que faltan se buscan (y se lee
+`perdidos.txt`) solo en las carpetas de las hipótesis pendientes, «los registros usados» del pre-registro, las mismas
+cuyos días perdidos ya listaba el informe. Antes se miraban siempre `blitz` y `gran15`: si H72a pasaba en enero, un día
+sin registrar en el blitz hacía esperar (código 3) a la mirada de abril de H72b, y una fecha imposible en el
+`perdidos.txt` del blitz la hacía fallar.
 """
 
 from __future__ import annotations
@@ -201,10 +207,12 @@ def run(mirada: str, reg_blitz: Path = REG_BLITZ, reg_15: Path = REG_15, salida:
     pendientes = [h for h in HIPOTESIS if h not in ya]
     if not pendientes:
         raise SystemExit("Estudio 72: las dos hipótesis ya pasaron; no hay más miradas.")
-    for reg in (reg_blitz, reg_15):
+    # «los registros usados» (pre-registro): solo las carpetas de las hipótesis pendientes (corrección del 2026-12-10)
+    usados = {h: Path(r) for h, r in (("H72a", reg_blitz), ("H72b", reg_15)) if h in pendientes}
+    for reg in usados.values():
         falta = study64.dias_faltantes(reg, fin)
         if falta:  # evaluación única: no gastarla con días sin registrar (ítem 54)
-            raise SinEvaluar(aviso_faltantes(f"Estudio 72 ({Path(reg).name})", falta, hoy))
+            raise SinEvaluar(aviso_faltantes(f"Estudio 72 ({reg.name})", falta, hoy))
     cierres = cierres or (lambda s: cierres_binance(s, INICIO - pd.Timedelta(days=2), fin))
     horario = horario if horario is not None else horario_iq.cargar()
     res: dict[str, dict] = {}
@@ -232,8 +240,7 @@ def run(mirada: str, reg_blitz: Path = REG_BLITZ, reg_15: Path = REG_15, salida:
            "pendientes": pendientes, "ya_pasaron": sorted(ya), "hipotesis": res, "git_sha": git_sha(),
            "senales_periodo": [str(INICIO.date()), str((fin - pd.Timedelta(days=1)).date())],
            # días perdidos de SU muestra (las carpetas de las hipótesis pendientes; revisión final del 2026-12-08)
-           "dias_perdidos": {Path(r).name: perdidos_en(r, INICIO, fin)
-                             for h, r in (("H72a", reg_blitz), ("H72b", reg_15)) if h in pendientes},
+           "dias_perdidos": {r.name: perdidos_en(r, INICIO, fin) for r in usados.values()},
            "consecuencia": "veto en la práctica del blitz si pasan H72a, H44a y H44a-ab; en OKX 15 min si pasan H72b y H69"}
     salida.mkdir(parents=True, exist_ok=True)
     (salida / f"{mirada}.json").write_text(json.dumps(jsonable(rep), indent=2, ensure_ascii=False) + "\n",

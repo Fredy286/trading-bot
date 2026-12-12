@@ -595,3 +595,54 @@ def test_informativo_p060_usa_la_marca_exacta():
     assert "p060" not in study58.evaluate(df, n_boot=20)["informativo"]
     df["umbral_060"] = None
     assert study58.evaluate(df, n_boot=20)["informativo"]["p060"]["todas"]["operaciones"] == 6
+
+
+# --- revisión independiente del 2026-12-09: días perdidos de FUERA de la muestra ------------------------------------
+# Ninguna prueba ponía en perdidos.txt un día posterior al final de la muestra: llevar el final de la ventana de
+# `perdidos_en` a END_MAX, al fin de abril o a 2099 pasaba toda la batería (nota común 6 de docs/01 y regla 2 de
+# docs/10: el informe lista solo los días perdidos «de su muestra», que acaba donde acabe la ampliación).
+
+@pytest.mark.parametrize("caso,hoy,m5_por_dia,dentro,fuera,ventana,m5", [
+    # base: 7 M5 por día ya llegan a 500 en la base, que cierra el 2027-01-18 (perdido: entra); fuera, el día
+    # siguiente, uno de febrero y uno posterior al último día del tope (2027-04-25)
+    ("base", "2027-05-20 10:00", 7, ["2026-12-25", "2027-01-18"], ["2026-10-25", "2027-01-19", "2027-02-01",
+                                                                    "2027-05-03"], "2027-01-18", 7 * 83),
+    # ampliada: 5 M5 por día y el 2027-01-30 perdido (entra): 490 hasta el corte 2027-02-01 y 525 hasta el
+    # 2027-02-08; fuera, el día siguiente a ese corte y uno de febrero
+    ("ampliada", "2027-03-10 10:00", 5, ["2027-01-30"], ["2026-10-25", "2027-02-09", "2027-02-20"], "2027-02-08", 525),
+])
+def test_el_informe_solo_lista_los_dias_perdidos_de_su_muestra(tmp_path, caso, hoy, m5_por_dia, dentro, fuera,
+                                                                 ventana, m5):
+    """La evaluación se retrasa y mientras tanto el registro diario (hasta ayer, sin archivo los días perdidos) declara
+    perdidos días POSTERIORES al final de la muestra, el primero justo al día siguiente; también hay uno ANTERIOR al
+    inicio (2026-10-25). El informe y resultado.json nombran exactamente los de dentro."""
+    hoy = pd.Timestamp(hoy, tz="UTC")
+    d = _diario(tmp_path, f"{hoy - pd.Timedelta(days=1):%Y-%m-%d}", m5_por_dia=m5_por_dia, saltar=tuple(dentro + fuera))
+    _declarar_perdidos(d, *fuera, *dentro)
+    rep = study58.run(d, tmp_path / "o", hoy=hoy, n_boot=50, log=lambda *_: None)
+    assert rep["ventana"] == ["2026-10-26", ventana] and rep["H58"]["m5_sin_empate"] == m5, caso
+    assert rep["dias_perdidos"] == dentro, caso
+    assert json.loads((tmp_path / "o" / "resultado.json").read_text(encoding="utf-8"))["dias_perdidos"] == dentro
+
+
+# --- verificación independiente del 2026-12-12 (verif-dp): los extremos de cada tipo de muestra y el orden ------------
+
+@pytest.mark.parametrize("caso,hoy,m5_por_dia,dentro,fuera,ventana,m5", [
+    # base: 7 M5 por día; perdidos el PRIMER día (2026-10-26) y el último (2027-01-18)
+    ("base", "2027-05-20 10:00", 7, ["2026-10-26", "2027-01-18"], ["2026-10-25", "2027-01-19"], "2027-01-18", 7 * 83),
+    # ampliada: 5 M5 por día (495 hasta el corte 2027-02-01); el corte 2027-02-08 llega a 525 con su ÚLTIMO día perdido
+    ("ampliada", "2027-03-10 10:00", 5, ["2027-02-08"], ["2027-02-09"], "2027-02-08", 525),
+    # tope: 2 M5 por día nunca llegan a 500; perdido el último día del tope (2027-04-25) y también el siguiente
+    ("tope", "2027-05-20 10:00", 2, ["2027-04-25"], ["2027-04-26"], "2027-04-25", 2 * 181),
+])
+def test_el_informe_incluye_los_extremos_de_su_muestra_en_orden(tmp_path, caso, hoy, m5_por_dia, dentro, fuera,
+                                                                  ventana, m5):
+    """El primer día de la muestra y el ÚLTIMO de cada tipo de muestra (base, ampliada en la rejilla y tope) cuentan si
+    están perdidos; el día siguiente al final, no. perdidos.txt en orden inverso: el informe los da ordenados."""
+    hoy = pd.Timestamp(hoy, tz="UTC")
+    d = _diario(tmp_path, f"{hoy - pd.Timedelta(days=1):%Y-%m-%d}", m5_por_dia=m5_por_dia, saltar=tuple(dentro + fuera))
+    _declarar_perdidos(d, *sorted(dentro + fuera, reverse=True))
+    rep = study58.run(d, tmp_path / "o", hoy=hoy, n_boot=50, log=lambda *_: None)
+    assert rep["ventana"] == ["2026-10-26", ventana] and rep["H58"]["m5_sin_empate"] == m5, caso
+    assert rep["dias_perdidos"] == dentro, caso
+    assert json.loads((tmp_path / "o" / "resultado.json").read_text(encoding="utf-8"))["dias_perdidos"] == dentro

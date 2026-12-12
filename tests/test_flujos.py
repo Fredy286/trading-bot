@@ -103,11 +103,13 @@ def test_ejecutar_y_guardar_se_lanzan_con_exec_y_el_artefacto_cubre_la_cancelaci
 
 
 @pytest.mark.skipif(not shutil.which("bash") or not hasattr(os, "killpg"), reason="hace falta bash y grupos de procesos")
-def test_cortar_el_paso_como_github_detiene_la_orden_en_curso(tmp_path):
-    """GitHub corta un paso mandando SIGINT SOLO al proceso del paso. Sin `exec` ese proceso era bash, que lo
-    ignoraba mientras esperaba a cola_estudios.py: la orden seguía sola mientras «Guardar» subía. Con `exec`, el
-    proceso del paso es cola_estudios.py: detiene la orden y todo lo que lanzó, y no anota nada (la orden cortada sigue
-    en [pendientes] y se repite)."""
+@pytest.mark.parametrize("senal", [signal.SIGINT, signal.SIGTERM], ids=["SIGINT", "SIGTERM"])
+def test_cortar_el_paso_como_github_detiene_la_orden_en_curso(tmp_path, senal):
+    """GitHub corta un paso mandando SIGINT SOLO al proceso del paso (y SIGTERM 7,5 s después). Sin `exec` ese proceso
+    era bash, que lo ignoraba mientras esperaba a cola_estudios.py: la orden seguía sola mientras «Guardar» subía. Con
+    `exec`, el proceso del paso es cola_estudios.py: detiene la orden y todo lo que lanzó, y no anota nada (la orden
+    cortada sigue en [pendientes] y se repite). Con SIGTERM solo (por si el SIGINT no llegara) hace lo mismo; antes,
+    SIGTERM mataba a Python sin limpiar (revisión del 2026-12-09)."""
     copia = _copia_de_la_cola(tmp_path, "tbot research study10\ntbot research study11\n")
     b = _bin(tmp_path)
     pid_orden, pid_nieto = tmp_path / "orden.pid", tmp_path / "nieto.pid"
@@ -132,7 +134,7 @@ def test_cortar_el_paso_como_github_detiene_la_orden_en_curso(tmp_path):
                 break
             time.sleep(0.05)
         vivos = [int(pid_orden.read_text()), int(pid_nieto.read_text())]
-        os.kill(paso.pid, signal.SIGINT)
+        os.kill(paso.pid, senal)
         salida, _ = paso.communicate(timeout=20)  # con exec, el paso termina en segundos (sin exec, no termina)
         for _ in range(100):
             if all(_muerto(p) for p in vivos):
@@ -140,6 +142,7 @@ def test_cortar_el_paso_como_github_detiene_la_orden_en_curso(tmp_path):
             time.sleep(0.1)
         assert all(_muerto(p) for p in vivos), salida  # la orden y lo que lanzó no siguen solas
         assert "KeyboardInterrupt" in salida and "study11" not in salida  # no sigue con la siguiente orden
+        assert senal != signal.SIGTERM or "señal SIGTERM" in salida
         assert not (tmp_path / "cola_hechas.txt").exists()  # nada anotado: se repite en la próxima corrida
     finally:
         try:  # primero el paso y lo que lanzó en su grupo (así no empieza otra orden), luego la orden y su hijo

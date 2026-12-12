@@ -2053,6 +2053,48 @@ mínima disponible», pero no fija sus criterios. Se precisa así, sin haber vis
 desarrollo (55,4 %), la potencia es de solo ~10 %. Lo más probable es «NO CONFIRMA» aunque la ventaja exista. La
 confirmación que decide sobre el modelo de BTC sigue siendo la de H16b (Estudio 16).
 
+**Precisión a la nota del Estudio 19 (2026-12-09, sesión local por la noche; ANTES de abrir el registro sellado y sin
+calcular ningún acierto de la ventana; ningún criterio cambia).** Revisión del evaluador que escribió la rutina ese
+mismo día, al juntarlo con las notas comunes del 2026-12-08 (al final de este documento), que la rutina aún no podía ver
+porque no se habían subido (registro de errores 67):
+1. **Comando:** es `tbot research study19conf`. El punto 5 dice `tbot research study19`, que es el estudio de desarrollo.
+2. **Paridad sin redondeos.** El registro elige sus velas con el EV sin redondear y lo guarda redondeado a 4 decimales.
+   Comparar con el EV guardado da por distintas las velas con EV al 85 % entre 0,01995 y 0,02: con el modelo congelado,
+   en 24 días de desarrollo (2026-10-01 → 10-24) pasó 2 veces (2026-10-01 y 2026-10-10), así que en los 85 días de la
+   ventana la confirmación casi seguro no se habría evaluado. El evaluador recalcula cada día DOS veces con el mismo
+   `btc_day` y el mismo modelo congelado: con el filtro del registro (85 %), que debe dar exactamente las velas
+   registradas ese día, y con el del 87 %, que da la muestra. Además, todas las velas del registro deben estar en la
+   política del 87 % (con más pago, más EV).
+3. **«Falta algún día»** se precisa con las notas comunes 1 y 2:
+   - un día sin archivo en el registro y todavía sin declarar perdido: no se evalúa y la orden espera (código 3; la cola
+     la repite) en vez de fallar. El 2027-01-19 la cola puede correr antes que el registro diario (registro de errores
+     66 (c));
+   - un día declarado perdido cuenta como registrado y sin señales: no se recalcula ni se compara, y el informe lo lista
+     (`dias_perdidos`; `por_dia` se calcula sobre los días evaluados);
+   - Binance sin un día que el registro sí tiene, una paridad que falla o un modelo cargado distinto del congelado son
+     un error (código 1): no se evalúa y se anota en docs/04.
+4. **Informativos:** p ≥ 0,60 con la marca exacta `umbral_060` (nota común 4); el subconjunto «EV ≥ 0,02 al 85 %» con
+   la elección del registro, no con el EV redondeado. Con todo en empate, `min_300` según las operaciones (como el 52).
+5. **Ninguna vela de la muestra depende del día siguiente a la ventana.** La etiqueta compara el último precio antes de
+   t + 60 s con el último antes de t + 120 s (`study16.label`, k = 50 y latencia 10 s). La última vela de cuarto de hora
+   con R = 1 es la de las 23:58 (entra a las 23:59:00 y vence a las 00:00:00) y se calcula con los segundos del propio
+   día; solo la de las 23:59, que no es de cuarto de hora, necesita el día siguiente (la de la nota común 3). Comprobado
+   con el modelo congelado en 23 días de desarrollo (2026-10-01 → 10-23) quitando el día siguiente: solo pierde su
+   resultado una vela de las 23:59 (2026-10-19), y las 2 señales de cuarto de hora de las 23:58 lo conservan. Así, el
+   resultado no depende de la hora a la que corra la evaluación.
+6. **Semilla del remuestreo: 19**, el número del estudio, como en los demás evaluadores (16, 21, 55, 56, 60, 62, 64, 70,
+   71, 72…). La nota de la rutina no la nombra y el desarrollo (`study18._evaluate`) usó la de por defecto, 12345; se
+   fija aquí, antes de abrir el registro (regla 1 de docs/10). Lo demás del intervalo, como en la nota: 10 000
+   remuestreos de semanas ISO completas y nivel 1 − α = 98,75 %, bilateral. «Wilson 95 %» usa z = 1,96, el de
+   `metrics.wilson`, como el desarrollo (`study18._evaluate`); el z exacto 1,959964 (precisión del Estudio 55) solo
+   cambiaría algún caso en la frontera (p. ej., 630 aciertos de 1 117).
+7. **Pruebas de los criterios (regla 4 de docs/10).** Una revisión independiente de la misma noche halló que las
+   pruebas del evaluador no fallaban si se cambiaba un criterio (α, el nivel, los umbrales, la semilla, el bloque, las
+   filas sin resultado…), porque solo usaban datos lejos de los umbrales. Se añadieron pruebas con valores al borde
+   calculados a mano y una réplica independiente (registro de errores 68). Una segunda verificación (2026-12-12) añadió
+   el lado «justo por encima» de los criterios 3, 4 y 5, «pasa» con un solo criterio en contra y los valores por
+   defecto con que la cola llama al evaluador. El código y los criterios no cambian.
+
 ## Estudio 20 — repetición mes a mes «como si no hubiera pasado» (2025-09 → 2026-10) (pre-registro, 2026-10-27, ANTES de calcular nada)
 
 **Origen (pedido del usuario, 2026-10-27):** probar mes a mes lo corrido del mercado, decidiendo cada mes
@@ -5817,3 +5859,21 @@ sección.
 - `tbot registro faltantes`: si un `perdidos.txt` tiene una fecha imposible, esa carpeta no declara nada, las demás
   siguen y el código es 2 (error), distinto del 1 (atraso). El registro diario lo muestra como error y termina en rojo
   después de guardar. Antes salía como un simple aviso de atraso, en verde, y frenaba a las carpetas siguientes.
+
+**8. Revisión independiente de lo integrado el 2026-12-09 (sesión local de esa noche, ya 2026-12-10 en UTC, terminada
+el 2026-12-12; registro de errores 68; ningún criterio cambia; sin abrir el registro).**
+- Estudio 72: «antes de calcular se comprueba que no falte ningún día en los registros usados» se aplica solo a las
+  carpetas de las hipótesis que evalúa esa mirada (`blitz` para H72a, `gran15` para H72b). Antes revisaba siempre las
+  dos: si en enero pasaba una hipótesis y en abril faltaba un día en la carpeta de esa hipótesis, la mirada de la
+  otra esperaba (código 3) hasta que ese día se declarara perdido (unos 14 días), y una fecha imposible en el
+  `perdidos.txt` de la carpeta que ya no se usa la paraba con un error. Ningún resultado cambia; solo cuándo se puede
+  evaluar. Anotado, sin cambio: si una carpeta usada no tuviera ni una fila en toda la muestra, el 72 saldría con error
+  (código 1) en vez de «sin conclusión»; con decenas de señales al día no puede pasar, y si pasara se vería.
+- Solo pruebas nuevas, sin cambiar el código: los informes de 35, 49, 52, 55, 58, 60, 64, 70 y 71 listan los días
+  perdidos de su muestra, también los de sus dos extremos (el 2026-10-26 y el último día de cada tipo de muestra), en
+  orden de fecha, y ninguno de fuera (nota 6); las del Estudio 19 (punto 7 de su precisión) y las del 72.
+- **Muestras de OKX (aclaración, sin cambio de código):** los evaluadores 55, 56, 60, 64, 69, 71 y 72 cortan su
+  muestra por el INICIO de la ventana: entran las ventanas que empiezan en [2026-10-26 00:00, fin) UTC. La ventana de
+  las 00:00 del día final (se decide el día anterior a las 23:59 y va en su archivo) queda fuera, y la de las 00:00 del
+  2026-10-26 iría en el archivo del 2026-10-25, que no es del registro. Afecta como mucho a una ventana por moneda y
+  mirada, por igual al gran bot y a la base, y no depende de ningún resultado.

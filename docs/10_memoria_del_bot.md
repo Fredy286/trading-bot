@@ -295,6 +295,10 @@ Lo detallado está en docs/01 (pre-registros y resultados), docs/06 (ideas de te
   con EV ≥ 0,02 al pago del 85 %. Una confirmación con otra política (por ejemplo, pago del 87 % del Estudio 19) no
   puede leerse del registro: hay que recalcular con el mismo código (`btc_day(..., pago_filtro=…)`) y comprobar que lo
   recalculado coincide con lo registrado. Revisar esto en cada evaluador que falta (43, 44, 46, 68, 69).
+  **Precisión de la sesión local (mismo día; docs/04, ítem 67):** la paridad se comprueba llamando a la MISMA función
+  con el mismo modelo y el MISMO filtro del registro, nunca con los valores redondeados que el registro guarda (EV y p
+  con 4 decimales): en 24 días de desarrollo hubo 2 velas en la frontera, y la confirmación del 19 no se habría
+  evaluado. Los días declarados perdidos no se recalculan; los que faltan dan código 3 antes de descargar nada.
 
 - **El costo de OKX es 0,531232, no 0,5312 (2026-12-12):** el texto de los pre-registros redondea; el código usa
   0,52 + 0,045·0,52·0,48. Con p_dir = 0,5512 NO se opera (margen 0,019968 < 0,02). En las pruebas de borde, construir
@@ -307,7 +311,10 @@ evaluación ANTES de que se abran los datos es parte de la honestidad del métod
 Estado hoy:
 - **Con comando listo, que se niega a correr antes de su fecha:** Estudios 16 (H16b, `study16conf`) y 21 (`study21`)
   (escritos el 2026-12-06), 19 (`study19conf`, R = 1, 2026-12-09; recalcula con Binance por la cola, porque el registro
-  solo guarda EV al 85 %; R = 5 declarada no evaluada), 35 (`study35`, 2026-12-07), 49, 52 (`study52`, 2026-12-08), 55
+  solo guarda EV al 85 %; R = 5 declarada no evaluada; esa noche, en la sesión local, se le aplicaron las reglas de
+  abajo: paridad sin redondeos, días perdidos y código 3; la revisión independiente (regla 5; docs/04, ítem 68) pidió
+  pruebas de sus criterios con bordes calculados a mano (regla 4) y anotar su semilla, 19 (regla 1): hecho; una
+  segunda verificación, el 2026-12-12, halló 15 huecos más y quedaron cubiertos), 35 (`study35`, 2026-12-07), 49, 52 (`study52`, 2026-12-08), 55
   (2026-12-05), 56, 58, 60, 62, 64, 69 (`study69 --mirada enero|abril`, 2026-12-12: mismo código que el 64 con el
   registro `gran15`, semilla 69; nota de procedimiento en docs/01, al final de «Estudios 68 y 69»; revisión independiente
   del mismo día: ninguna diferencia que cambie un veredicto; las ~10 mutaciones que sobrevivían ahora mueren con 5 pruebas
@@ -384,7 +391,13 @@ Estado hoy:
   4. Las pruebas sintéticas deben fallar si se rompe cualquiera de estas cosas: el cuantil, α, los umbrales (con datos al
      borde y valores calculados a mano); el número de remuestreos, la semilla y el bloque (semana ISO o día UTC); filas
      sin resultado; el tope; puerta antes de cargar (cargadoras parcheadas para fallar); final de la muestra igual con
-     todo «gana», todo «pierde» o mezclado; segunda corrida sin cargar ni mostrar.
+     todo «gana», todo «pierde» o mezclado; segunda corrida sin cargar ni mostrar; los días perdidos del informe (con
+     uno anterior y otro posterior a la muestra en `perdidos.txt`, que no deben salir). Datos lejos de los umbrales
+     (p. ej., 62 % contra 50 %) no protegen nada: cada criterio necesita su caso justo por encima y justo por debajo.
+     Comprobarlo sembrando cada cambio en una copia, y al anotarlo decir QUÉ se sembró, no solo cuántos (docs/04,
+     ítem 68). Lo que más se escapa: «pasa» con UN solo criterio en contra; `run()` sin argumentos y con el reloj
+     real en UTC, como la llama la cola; y días perdidos en el PRIMER y el ÚLTIMO día de la muestra, con
+     `perdidos.txt` fuera de orden.
   5. Antes de darlo por terminado, pedir a un subagente independiente que compare el código con el pre-registro y con
      el estudio de desarrollo del que sale. Se le da el código, no la conclusión, y se le pide que intente encontrar
      una diferencia. Anotar aquí el resultado; si no se pudo revisar, dejarlo como «pendiente de revisión».

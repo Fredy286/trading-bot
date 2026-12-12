@@ -43,7 +43,8 @@ def test_weekend_and_band_definitions():
     assert mk["actual"].tolist() == [False, True, False, False]
 
 
-def test_confirmation_guards_and_verdicts(tmp_path):
+def test_confirmation_guards_and_verdicts(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)  # el 70 lee results/estudio64/<mirada>.json relativo: nunca el real (2026-12-12)
     reg = _registro(tmp_path / "a")
     out = tmp_path / "out"
     with pytest.raises(SystemExit, match="no antes"):

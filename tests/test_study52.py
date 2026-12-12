@@ -797,3 +797,72 @@ def test_solo_empates_deja_los_criterios_coherentes():
     assert rep["criterios"] == {"min_300": True, "binomial_p_menor_0025": False, "wilson_3_bolsas": False,
                                 "wilson_4_bolsas": False, "ev_ic_mayor_0": False}
     assert s52.evaluar(_df52(0, 0, 299), n_boot=200)["criterios"]["min_300"] is False
+
+
+# --- revisión independiente del 2026-12-09: días perdidos de FUERA de la muestra ------------------------------------
+# Ninguna prueba ponía en perdidos.txt un día posterior al final de la muestra: llevar el final de la ventana de
+# `perdidos_en` a FIN_MAX (el fin de abril) o a 2099 pasaba toda la batería (nota común 6 de docs/01 y regla 2 de
+# docs/10: el informe lista solo los días perdidos «de su muestra», que termina donde la deja la ampliación).
+
+def _sin_archivo(reg, *dias):
+    """Un día perdido no tiene archivo (así lo declara el registro diario): se borra el del registro sintético."""
+    for d in dias:
+        (reg / f"{d}.jsonl").unlink(missing_ok=True)
+
+
+def test_each_report_lists_only_the_lost_days_of_its_own_sample(tmp_path):
+    """Registro de 183 días (hasta el 2027-04-26) con 9 operaciones por día, 1 de ellas con `p057`: H52a cierra en la
+    base (2027-01-18) y H52b llega al tope (2027-04-26). La evaluación se retrasa hasta el 2027-05-20 y el registro
+    diario declaró perdidos el 2026-12-01 (dentro de las dos), el 2027-01-19 (el primer día después de la base: solo
+    dentro de H52b), el 2027-04-27 (el primero después del tope) y el 2027-05-03; también hay uno ANTERIOR al inicio
+    (2026-10-25). Cada informe, y su archivo, nombra exactamente los de su muestra."""
+    reg = _registro(tmp_path / "r", por_dia=9, dias=183)
+    perdidos = ("2026-10-25", "2026-12-01", "2027-01-19", "2027-04-27", "2027-05-03")
+    _sin_archivo(reg, *perdidos)
+    _perdidos(reg, *perdidos)
+    res = s52.run("ambas", reg, tmp_path / "out", hoy=pd.Timestamp("2027-05-20", tz="UTC"), n_boot=200,
+                  log=lambda *_: None)
+    a, b = res["H52a"], res["H52b"]
+    assert a["muestra"] == "base" and a["velas_periodo"] == ["2026-10-26", "2027-01-18"]
+    assert b["muestra"] == "tope" and b["velas_periodo"] == ["2026-10-26", "2027-04-26"]
+    assert b["operaciones"] == 183 - 2  # los dos perdidos de su muestra, sin señales
+    esperado = {"H52a": ["2026-12-01"], "H52b": ["2026-12-01", "2027-01-19"]}
+    for h, dias in esperado.items():
+        assert res[h]["dias_perdidos"] == dias, h
+        assert json.loads((tmp_path / "out" / f"{h}.json").read_text(encoding="utf-8"))["dias_perdidos"] == dias, h
+
+
+def test_extended_report_leaves_out_the_lost_days_after_its_end(tmp_path):
+    """Ampliación con 3 operaciones por día y el 2027-01-25 perdido: la 300.ª operación cae el 2027-02-03 (como en
+    test_lost_day_in_the_extension_counts_as_a_day_without_signals). Con la evaluación retrasada al 2027-02-25, el
+    registro diario declaró perdidos también el 2027-02-04 (el día siguiente al final) y el 2027-02-10, y hay uno
+    ANTERIOR al inicio: el informe solo nombra el 2027-01-25."""
+    reg = _registro(tmp_path / "r", por_dia=3, dias=120)
+    perdidos = ("2026-10-25", "2027-01-25", "2027-02-04", "2027-02-10")
+    _sin_archivo(reg, *perdidos)
+    _perdidos(reg, *perdidos)
+    a = s52.run("H52a", reg, tmp_path / "out", hoy=pd.Timestamp("2027-02-25", tz="UTC"), n_boot=200,
+                log=lambda *_: None)["H52a"]
+    assert a["muestra"] == "ampliada" and a["operaciones"] == 300
+    assert a["velas_periodo"] == ["2026-10-26", "2027-02-03"] and a["dias_perdidos"] == ["2027-01-25"]
+    assert json.loads((tmp_path / "out" / "H52a.json").read_text(encoding="utf-8"))["dias_perdidos"] == ["2027-01-25"]
+
+
+# --- verificación independiente del 2026-12-12 (verif-dp): los extremos de cada muestra y el orden --------------------
+
+def test_reports_include_both_edges_of_their_own_sample_in_date_order(tmp_path):
+    """Días perdidos en los extremos de cada muestra: el primer día (2026-10-26), el último de la base (2027-01-18) y el
+    último del tope (2027-04-26); el 2027-01-19 (el primero después de la base) solo es de H52b y el 2027-04-27 no es
+    de ninguna. perdidos.txt en orden inverso: cada informe, y su archivo, los da ordenados por fecha."""
+    reg = _registro(tmp_path / "r", por_dia=9, dias=183)
+    perdidos = ("2027-04-27", "2027-04-26", "2027-01-19", "2027-01-18", "2026-10-26", "2026-10-25")
+    _sin_archivo(reg, *perdidos)
+    _perdidos(reg, *perdidos)
+    res = s52.run("ambas", reg, tmp_path / "out", hoy=pd.Timestamp("2027-05-20", tz="UTC"), n_boot=200,
+                  log=lambda *_: None)
+    a, b = res["H52a"], res["H52b"]
+    assert a["muestra"] == "base" and b["muestra"] == "tope" and b["operaciones"] == 183 - 4
+    esperado = {"H52a": ["2026-10-26", "2027-01-18"], "H52b": ["2026-10-26", "2027-01-18", "2027-01-19", "2027-04-26"]}
+    for h, dias in esperado.items():
+        assert res[h]["dias_perdidos"] == dias, h
+        assert json.loads((tmp_path / "out" / f"{h}.json").read_text(encoding="utf-8"))["dias_perdidos"] == dias, h

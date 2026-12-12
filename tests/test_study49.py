@@ -708,3 +708,56 @@ def test_informativo_p060_usa_la_marca_exacta(monkeypatch):
     df["umbral_060"] = [True, False, True, None]  # sin marca: se usa la p guardada (0,6 → entra)
     info = study49.evaluate(df, n_boot=20)["hipotesis"]["H49a"]["informativo_p060"]
     assert info["tomadas"]["operaciones"] == 3
+
+
+# --- revisión independiente del 2026-12-09: días perdidos de FUERA de la muestra ------------------------------------
+# Ninguna prueba ponía en perdidos.txt un día posterior al final de la muestra: llevar el final de la ventana de
+# `perdidos_en` a END_MAX, al fin de abril o a 2099 pasaba toda la batería (nota común 6 de docs/01 y regla 2 de
+# docs/10: el informe lista solo los días perdidos «de su muestra», que acaba donde acabe la ampliación).
+
+@pytest.mark.parametrize("caso,hoy,minimo,dentro,fuera,ventana,senales", [
+    # base: la muestra cierra el 2027-01-18 (perdido: entra); fuera, el día siguiente, uno de febrero y uno posterior
+    # al último día del tope (2027-04-25)
+    ("base", "2027-05-20 10:00", 0, ["2026-12-25", "2027-01-18"], ["2026-10-25", "2027-01-19", "2027-02-01",
+                                                                    "2027-05-03"], "2027-01-18", 83),
+    # ampliada: 1 señal por día y mínimo 87 → corte 2027-01-25 (el perdido 2027-01-24 entra); fuera, el día siguiente
+    # al corte y uno de febrero
+    ("ampliada", "2027-03-01 10:00", 87, ["2027-01-24"], ["2026-10-25", "2027-01-26", "2027-02-10"], "2027-01-25", 91),
+])
+def test_el_informe_solo_lista_los_dias_perdidos_de_su_muestra(tmp_path, monkeypatch, caso, hoy, minimo, dentro,
+                                                                 fuera, ventana, senales):
+    """La evaluación se retrasa y mientras tanto el registro diario (hasta ayer, sin archivo los días perdidos) declara
+    perdidos días POSTERIORES al final de la muestra, el primero justo al día siguiente; también hay uno ANTERIOR al
+    inicio (2026-10-25). El informe y resultado.json nombran exactamente los de dentro."""
+    hoy = pd.Timestamp(hoy, tz="UTC")
+    d = _diario(tmp_path, f"{hoy - pd.Timedelta(days=1):%Y-%m-%d}", por_dia=1, saltar=tuple(dentro + fuera))
+    _declarar_perdidos(d, *fuera, *dentro)
+    monkeypatch.setattr(study49, "evaluate", _evaluate_por_conteo(minimo))
+    rep = study49.run(d, tmp_path / "o", hoy=hoy, log=lambda *_: None)
+    assert rep["ventana"] == ["2026-10-26", ventana] and rep["senales"] == senales, caso
+    assert rep["dias_perdidos"] == dentro, caso
+    assert json.loads((tmp_path / "o" / "resultado.json").read_text(encoding="utf-8"))["dias_perdidos"] == dentro
+
+
+# --- verificación independiente del 2026-12-12 (verif-dp): los extremos de cada tipo de muestra y el orden ------------
+
+@pytest.mark.parametrize("caso,hoy,minimo,dentro,fuera,ventana,senales", [
+    # base: perdidos el PRIMER día (2026-10-26) y el último (2027-01-18)
+    ("base", "2027-05-20 10:00", 0, ["2026-10-26", "2027-01-18"], ["2026-10-25", "2027-01-19"], "2027-01-18", 83),
+    # ampliada: 1 señal por día y mínimo 87; el corte 2027-01-25 llega con 91 y su ÚLTIMO día está perdido
+    ("ampliada", "2027-03-01 10:00", 87, ["2027-01-25"], ["2027-01-26"], "2027-01-25", 91),
+    # tope: nunca llega al mínimo; perdido el último día del tope (2027-04-25) y también el siguiente (2027-04-26)
+    ("tope", "2027-05-20 10:00", 10**6, ["2027-04-25"], ["2027-04-26"], "2027-04-25", 181),
+])
+def test_el_informe_incluye_los_extremos_de_su_muestra_en_orden(tmp_path, monkeypatch, caso, hoy, minimo, dentro,
+                                                                  fuera, ventana, senales):
+    """El primer día de la muestra y el ÚLTIMO de cada tipo de muestra (base, ampliada en la rejilla y tope) cuentan si
+    están perdidos; el día siguiente al final, no. perdidos.txt en orden inverso: el informe los da ordenados."""
+    hoy = pd.Timestamp(hoy, tz="UTC")
+    d = _diario(tmp_path, f"{hoy - pd.Timedelta(days=1):%Y-%m-%d}", por_dia=1, saltar=tuple(dentro + fuera))
+    _declarar_perdidos(d, *sorted(dentro + fuera, reverse=True))
+    monkeypatch.setattr(study49, "evaluate", _evaluate_por_conteo(minimo))
+    rep = study49.run(d, tmp_path / "o", hoy=hoy, log=lambda *_: None)
+    assert rep["ventana"] == ["2026-10-26", ventana] and rep["senales"] == senales, caso
+    assert rep["dias_perdidos"] == dentro, caso
+    assert json.loads((tmp_path / "o" / "resultado.json").read_text(encoding="utf-8"))["dias_perdidos"] == dentro

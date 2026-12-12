@@ -131,11 +131,18 @@ def ejecutar(cmd: str, max_s: float) -> tuple[int | None, str]:
     except subprocess.TimeoutExpired:
         _detener(p)
         code = None
-    except BaseException:  # p. ej., GitHub corta el paso (KeyboardInterrupt): no dejar la orden corriendo sola
+    except BaseException:  # p. ej., GitHub corta el paso (SIGINT o SIGTERM, ver `_cortar`): no dejar la orden sola
         _detener(p)
         raise
     hilo.join(timeout=10)
     return code, ultima[0]
+
+
+def _cortar(signum: int, frame) -> None:
+    """SIGTERM hace lo mismo que SIGINT: detener la orden en curso y todo lo que lanzó antes de salir. GitHub corta un
+    paso con SIGINT y, 7,5 s después, SIGTERM; si el SIGINT no llegara, el SIGTERM mataba a Python sin limpiar y la
+    orden seguía sola (revisión del 2026-12-09)."""
+    raise KeyboardInterrupt(f"señal {signal.Signals(signum).name}")
 
 
 def _motivo(texto: str) -> str:
@@ -156,6 +163,15 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if a.marcar is not None:
         return marcar(a.marcar)
+    anterior = signal.signal(signal.SIGTERM, _cortar)  # solo al ejecutar órdenes (no con --contar ni --marcar)
+    try:
+        return _correr(a)
+    finally:
+        signal.signal(signal.SIGTERM, anterior)
+
+
+def _correr(a: argparse.Namespace) -> int:
+    """Ejecuta las órdenes de [pendientes] una a una y reescribe la cola (lo llama `main`)."""
     cabecera, pending, done_lines = leer(COLA)
     fallos = 0
     siguen: list[str] = []

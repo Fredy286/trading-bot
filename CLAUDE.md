@@ -208,7 +208,8 @@ Fase 2 y bajo condiciones estrictas, ejecutar automáticamente.
        (trig_01SHKUXWuUNMpszfj8qXRAJQ, 12:00 UTC = 7:00 Bogotá, Opus 5.5, sin conectores): investiga, pre-registra,
        programa, ejecuta (o deja en `config/cola_estudios.txt`), documenta en docs/09 y hace push a la rama.
      - **Cola de estudios** (`.github/workflows/cola_estudios.yml`, 10:00/16:00/22:00 Bogotá): ejecuta solo órdenes
-       `tbot research studyNN` y guarda results/.
+       `tbot research studyNN`, `studyNNconf` o `studyNN --mirada enero|abril|julio` y guarda results/; si una aún no
+       se puede evaluar (código 3), la deja en [pendientes] y la repite.
      - La tarea local `investigacion-diaria-trading-bot` quedó PAUSADA (la reemplaza la rutina en la nube).
      - **Vigilancia 24/7 de canales** (`.github/workflows/vigilancia_canales.yml`, cada hora): guarda los mensajes nuevos
        de `config/canales_vigilados.txt` en `results/canales/`; el registro diario los audita con Deriv
@@ -375,7 +376,8 @@ Fase 2 y bajo condiciones estrictas, ejecutar automáticamente.
      R = 1), 21, 29 (`study29`, ticks de HistData; espera a que HistData publique enero), 35, 49, 52, 55, 56, 58, 60, 62,
      64, 69 (2026-12-12), 70, 71, 72; faltan 12, 14, 15, 40, 43, 44, 46, 68
      (escribirlos antes del 2027-01-18; inventario y REGLAS en docs/10). H16a no tiene modelo congelado: decidir antes
-     del 2027-01-18.
+     del 2027-01-18. El 19 recalcula con Binance y compara con el registro llamando al MISMO `btc_day` con su filtro,
+     nunca con los valores redondeados que el registro guarda (docs/04, ítem 67; precisión en docs/01).
    - **Revisiones adversarias del 2026-12-05 → 12-08 (docs/04, ítems 62–66; notas comunes al final de docs/01):**
      - el evaluador del 55 se corrigió antes de abrir el registro: intervalo BILATERAL de 97,5 %, como el 54;
      - 49 y 58 ya no evalúan dos veces; con la muestra incompleta solo dan el conteo, y amplían de 7 en 7 días;

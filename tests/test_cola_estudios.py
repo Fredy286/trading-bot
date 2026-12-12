@@ -1,4 +1,5 @@
-"""La cola solo ejecuta órdenes «tbot research studyNN»."""
+"""La cola solo ejecuta órdenes «tbot research studyNN», «studyNNconf» o «studyNN --mirada enero|abril|julio»; las de
+código 3 (todavía sin evaluar) siguen en [pendientes]."""
 
 import importlib.util
 from pathlib import Path

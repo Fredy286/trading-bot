@@ -2131,6 +2131,36 @@ automática (≤ 2 s), que el usuario no tiene.
   prueba; en enero se recalcularán todas y se comprobará que cuadran.
 - Nada nuevo en los artículos de hoy. Todo lo automático sigue funcionando. Solo demo; no operes con dinero real.
 
+## 2026-12-09 — sesión local por la noche (con Fredy: «sigue»): integración del evaluador del Estudio 19
+
+**Qué pasó:** la rutina de hoy escribió el evaluador del Estudio 19 sobre la rama SIN las correcciones del 2026-12-05 →
+12-08, que seguían sin subir. Al juntarlas (4 commits locales encima de la rama; choques solo de texto en
+`scripts/cola_estudios.py`, CLAUDE.md y esta bitácora; la cola local ya aceptaba `studyNNconf`) se revisó su evaluador:
+- **registro de errores 67:** su comprobación de paridad comparaba con el EV GUARDADO (4 decimales), pero el registro
+  elige con el EV sin redondear. Medido con el modelo congelado en 24 días de DESARROLLO (2026-10-01 → 10-24): 2 velas
+  en la frontera (una cada ~12 días), así que en los 85 días de enero la confirmación casi seguro no se habría
+  evaluado. Ahora cada día se recalcula dos veces con el mismo `btc_day` y el mismo modelo (filtro del registro y del
+  87 %): la paridad compara la elección del registro hecha con su misma regla, así que solo falla si cambiaron el código
+  o los datos, que es lo que debe vigilar;
+- el 19 sigue ahora las reglas comunes: días que faltan → código 3 sin descargar nada; días perdidos → ni se recalculan
+  ni se comparan, y el informe los lista; Binance sin un día registrado, paridad fallida o modelo distinto → error (1);
+  la CLI usa `_cumplida`; informativos con las marcas exactas;
+- precisión fechada en docs/01 (a continuación de la nota de la rutina; también corrige el comando, que es
+  `study19conf`), docs/04 (ítem 67 y lección 20), docs/10 y CLAUDE.md.
+- Pruebas: 716 pasan y 1 se omite (las 6 de la rutina, adaptadas, y 10 nuevas del 19). Python 3.11 revisado en los 37
+  archivos de código cambiados. 17 errores sembrados a propósito en las correcciones del ítem 67 (paridad, días
+  perdidos, códigos de salida, modelo e informativos), uno a uno en una copia: las pruebas detectan los 17. Ninguno
+  tocaba los criterios, y la revisión independiente de esa misma noche halló que las pruebas no los protegían
+  (registro de errores 68; ver la entrada del 2026-12-12).
+- `tbot registro faltantes` (solo nombres de archivo): las 12 carpetas tienen sus 44 días; la primera corrida de la
+  regla de días perdidos no declarará ninguno.
+
+**Para Fredy**
+- La rutina de la nube escribió ayer el «programa de calificación» del Estudio 19 sin ver mis correcciones, que aún no
+  estaban subidas. Lo revisé: un detalle de redondeo casi seguro habría impedido calificarlo en enero. Ya está corregido
+  y probado.
+- Nada cambió en las señales ni en los modelos. Solo demo; no operes con dinero real.
+
 ## 2026-12-10 (autónoma)
 
 **Tema del día (jueves):** reversión nocturna en divisas. Se dedicó al evaluador pendiente que le corresponde: la

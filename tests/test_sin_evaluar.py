@@ -98,8 +98,9 @@ def test_mirada_64_70_y_72_con_un_dia_sin_registrar_esperan_con_codigo_3(tmp_pat
     assert not (tmp_path / "o64").exists() and not (tmp_path / "o70").exists()  # no escribe nada
 
 
-def test_un_dia_declarado_perdido_deja_evaluar_la_mirada(tmp_path):
+def test_un_dia_declarado_perdido_deja_evaluar_la_mirada(tmp_path, monkeypatch):
     """El día perdido cuenta como registrado y sin señales: la mirada se evalúa con el resto."""
+    monkeypatch.chdir(tmp_path)  # el 70 lee results/estudio64/<mirada>.json relativo: nunca el real (2026-12-12)
     reg = _gran5(tmp_path, saltar=("2026-12-01",))
     assert dp.declarar(tmp_path, pd.Timestamp("2026-12-16", tz="UTC")) == ["gran5/2026-12-01"]
     assert s64.dias_faltantes(reg, s64.MIRADAS["enero"][0]) == []
@@ -153,8 +154,9 @@ def test_mirada_previa_que_falta_es_una_espera(tmp_path):
         assert e.value.code == 3
 
 
-def test_ya_evaluada_y_ya_paso_siguen_siendo_error(tmp_path):
+def test_ya_evaluada_y_ya_paso_siguen_siendo_error(tmp_path, monkeypatch):
     """«Ya se evaluó» y «ya pasó en enero» no son esperas: no deben convertirse en 3 (la orden no se repite)."""
+    monkeypatch.chdir(tmp_path)  # el 70 lee results/estudio64/<mirada>.json relativo: nunca el real (2026-12-12)
     reg = _gran5(tmp_path)
     s70.run("enero", reg, tmp_path / "o70", hoy=ENERO, n_boot=50, log=lambda *_: None)
     with pytest.raises(SystemExit, match="ya se evaluó") as e:
@@ -216,9 +218,10 @@ def test_cli_registro_faltantes_declarar(tmp_path, monkeypatch, capsys):
 
 # --- revisión final del 2026-12-08 ------------------------------------------------------------------------------------
 
-def test_los_informes_de_las_miradas_listan_sus_dias_perdidos(tmp_path):
+def test_los_informes_de_las_miradas_listan_sus_dias_perdidos(tmp_path, monkeypatch):
     """56, 60, 64, 70 y 71 escriben en su informe los días perdidos de SU muestra (por carpeta si leen varias); antes
     no lo hacían aunque la nota 1 de docs/01 lo prometía (el 72, en tests/test_study72.py)."""
+    monkeypatch.chdir(tmp_path)  # el 70 lee results/estudio64/<mirada>.json relativo: nunca el real (2026-12-12)
     fin = pd.Timestamp("2027-01-19", tz="UTC")
     q = lambda *_: None  # noqa: E731
     r56 = tmp_path / "r56"
@@ -259,3 +262,131 @@ def test_71_abril_sin_su_propia_mirada_de_enero_espera(tmp_path):
     with pytest.raises(SinEvaluar, match="primero va la mirada de enero del Estudio 71") as e:
         s71.run("abril", reg, tmp_path / "gran15", tmp_path / "o71", o70, hoy=abril, n_boot=20)
     assert e.value.code == 3 and not (tmp_path / "o71").exists()
+
+
+# --- revisión independiente del 2026-12-09: días perdidos de FUERA de la muestra ------------------------------------
+# La prueba de arriba no ponía, para 60, 64, 70 y 71, ningún día perdido fuera de la muestra: llevar el final de la
+# ventana de `perdidos_en` al fin de abril o a 2099, o listar todo perdidos.txt, pasaba toda la batería (nota común 6 de
+# docs/01 y regla 2 de docs/10: cada informe lista solo los días perdidos «de su muestra»).
+
+# Días perdidos de cada carpeta, distintos en cada una: uno ANTERIOR al inicio, uno de la muestra de enero, uno entre el
+# final de enero y el de abril (en okx15_eth y gran5, el 2027-01-19, justo después de enero) y dos POSTERIORES al final
+# de abril (en okx15_eth y gran5, el 2027-04-27, justo después).
+_PERDIDOS = {"okx15_eth": ("2026-10-25", "2026-11-02", "2027-01-19", "2027-04-27", "2027-05-03"),
+             "okx15_btc": ("2026-10-20", "2026-12-03", "2027-02-01", "2027-04-30", "2027-05-05"),
+             "gran5": ("2026-10-25", "2026-12-01", "2027-01-19", "2027-04-27", "2027-05-03"),
+             "gran15": ("2026-10-20", "2026-11-15", "2027-02-01", "2027-04-30", "2027-05-05")}
+# Lo que cada informe debe listar, escrito a mano: la muestra de enero llega al 2027-01-18 y la de abril al 2027-04-26.
+_DE_SU_MUESTRA = {"enero": {"okx15_eth": ["2026-11-02"], "okx15_btc": ["2026-12-03"], "gran5": ["2026-12-01"],
+                            "gran15": ["2026-11-15"]},
+                  "abril": {"okx15_eth": ["2026-11-02", "2027-01-19"], "okx15_btc": ["2026-12-03", "2027-02-01"],
+                            "gran5": ["2026-12-01", "2027-01-19"], "gran15": ["2026-11-15", "2027-02-01"]}}
+
+
+def _declarados(carpeta):
+    """Como lo deja el registro diario: los días perdidos de la carpeta sin archivo y anotados en perdidos.txt."""
+    dias = _PERDIDOS[carpeta.name]
+    for d in dias:
+        (carpeta / f"{d}.jsonl").unlink(missing_ok=True)
+    (carpeta / dp.ARCHIVO).write_text(dp.CABECERA + "".join(
+        f"{d}  # sin archivo 14 días después de terminar; declarado por el registro diario (regla mecánica)\n"
+        for d in dias), encoding="utf-8")
+    return carpeta
+
+
+@pytest.mark.parametrize("mirada", ["enero", "abril"])
+def test_las_miradas_solo_listan_los_dias_perdidos_de_su_muestra(tmp_path, monkeypatch, mirada):
+    """60, 64, 70 y 71: las dos miradas se evalúan tarde (2027-05-20) con el MISMO registro (hasta ayer) y los mismos
+    perdidos.txt. Cada informe, y su archivo de la evaluación única, lista exactamente los días perdidos de su muestra
+    (del 2026-10-26 al final de esa mirada) por carpeta: ni el anterior al inicio ni los posteriores al final."""
+    hoy = pd.Timestamp("2027-05-20", tz="UTC")
+    monkeypatch.chdir(tmp_path)  # el 70 mira results/estudio64/<mirada>.json relativo: que sea el de tmp_path (no hay)
+    q = lambda *_: None  # noqa: E731
+    r60 = tmp_path / "r60"
+    for c in ("okx15_eth", "okx15_btc"):
+        _declarados(_vacio(r60 / c, s60.INICIO, hoy))
+    gran5 = _declarados(_gran5(tmp_path, dias=(hoy - s64.INICIO).days))
+    gran15 = _declarados(_vacio(tmp_path / "gran15", s64.INICIO, hoy))
+    o70_paso = tmp_path / "o70_paso"  # para el 71: el 70 pasó en enero
+    o70_paso.mkdir()
+    (o70_paso / "enero.json").write_text(json.dumps({"pasa": True}), encoding="utf-8")
+    if mirada == "abril":  # abril solo se evalúa si enero ya se evaluó y no pasó
+        for o in ("o60", "o64", "o70", "o71"):
+            (tmp_path / o).mkdir()
+            (tmp_path / o / "enero.json").write_text(json.dumps({"pasa": False}), encoding="utf-8")
+    esperado = _DE_SU_MUESTRA[mirada]
+    reps = {"o60": s60.run(mirada, r60, tmp_path / "o60", hoy=hoy, n_boot=20, log=q),
+            "o64": s64.run(mirada, gran5, tmp_path / "o64", hoy=hoy, n_boot=20, log=q),
+            "o70": s70.run(mirada, gran5, tmp_path / "o70", hoy=hoy, n_boot=20, log=q),
+            "o71": s71.run(mirada, gran5, gran15, tmp_path / "o71", o70_paso, hoy=hoy, n_boot=20, log=q)}
+    assert reps["o60"]["dias_perdidos"] == {"okx15_eth": esperado["okx15_eth"], "okx15_btc": esperado["okx15_btc"]}
+    assert reps["o64"]["dias_perdidos"] == esperado["gran5"]
+    assert reps["o70"]["dias_perdidos"] == esperado["gran5"]
+    assert reps["o71"]["evaluada"] is True
+    assert reps["o71"]["dias_perdidos"] == {"gran5": esperado["gran5"], "gran15": esperado["gran15"]}
+    for o, rep in reps.items():
+        guardado = json.loads((tmp_path / o / f"{mirada}.json").read_text(encoding="utf-8"))
+        assert guardado["dias_perdidos"] == rep["dias_perdidos"], o
+
+
+# --- verificación independiente del 2026-12-12 (verif-dp): los extremos de cada mirada y el orden ---------------------
+# El primer día de la muestra (2026-10-26) y el último de cada mirada (2027-01-18 en enero, 2027-04-26 en abril) cuentan
+# si están perdidos; el día siguiente a cada final, no. perdidos.txt en orden inverso, con días distintos por carpeta.
+_EXTREMOS = {"okx15_eth": ("2027-04-27", "2027-04-26", "2027-01-19", "2027-01-18", "2026-11-02", "2026-10-26"),
+             "okx15_btc": ("2027-04-27", "2027-04-26", "2027-02-01", "2027-01-18", "2026-12-03", "2026-10-26"),
+             "gran5": ("2027-04-27", "2027-04-26", "2027-01-19", "2027-01-18", "2026-12-01", "2026-10-26"),
+             "gran15": ("2027-04-27", "2027-04-26", "2027-02-01", "2027-01-18", "2026-11-15", "2026-10-26")}
+_EXTREMOS_DE_SU_MUESTRA = {
+    "enero": {"okx15_eth": ["2026-10-26", "2026-11-02", "2027-01-18"],
+              "okx15_btc": ["2026-10-26", "2026-12-03", "2027-01-18"],
+              "gran5": ["2026-10-26", "2026-12-01", "2027-01-18"],
+              "gran15": ["2026-10-26", "2026-11-15", "2027-01-18"]},
+    "abril": {"okx15_eth": ["2026-10-26", "2026-11-02", "2027-01-18", "2027-01-19", "2027-04-26"],
+              "okx15_btc": ["2026-10-26", "2026-12-03", "2027-01-18", "2027-02-01", "2027-04-26"],
+              "gran5": ["2026-10-26", "2026-12-01", "2027-01-18", "2027-01-19", "2027-04-26"],
+              "gran15": ["2026-10-26", "2026-11-15", "2027-01-18", "2027-02-01", "2027-04-26"]}}
+
+
+def _declarados_al_reves(carpeta):
+    """Los días de _EXTREMOS sin archivo y anotados en perdidos.txt del más nuevo al más viejo."""
+    dias = _EXTREMOS[carpeta.name]
+    for d in dias:
+        (carpeta / f"{d}.jsonl").unlink(missing_ok=True)
+    (carpeta / dp.ARCHIVO).write_text(dp.CABECERA + "".join(
+        f"{d}  # sin archivo 14 días después de terminar; declarado por el registro diario (regla mecánica)\n"
+        for d in dias), encoding="utf-8")
+    return carpeta
+
+
+@pytest.mark.parametrize("mirada", ["enero", "abril"])
+def test_las_miradas_listan_los_extremos_de_su_muestra_en_orden(tmp_path, monkeypatch, mirada):
+    """60, 64, 70 y 71, evaluadas tarde (2027-05-20): cada informe, y su archivo, lista los días perdidos de su muestra
+    con sus DOS extremos (2026-10-26 y el último día de la mirada), ordenados aunque perdidos.txt venga al revés."""
+    hoy = pd.Timestamp("2027-05-20", tz="UTC")
+    monkeypatch.chdir(tmp_path)  # el 70 mira results/estudio64/<mirada>.json relativo: que sea el de tmp_path (no hay)
+    q = lambda *_: None  # noqa: E731
+    r60 = tmp_path / "r60"
+    for c in ("okx15_eth", "okx15_btc"):
+        _declarados_al_reves(_vacio(r60 / c, s60.INICIO, hoy))
+    gran5 = _declarados_al_reves(_gran5(tmp_path, dias=(hoy - s64.INICIO).days))
+    gran15 = _declarados_al_reves(_vacio(tmp_path / "gran15", s64.INICIO, hoy))
+    o70_paso = tmp_path / "o70_paso"  # para el 71: el 70 pasó en enero
+    o70_paso.mkdir()
+    (o70_paso / "enero.json").write_text(json.dumps({"pasa": True}), encoding="utf-8")
+    if mirada == "abril":  # abril solo se evalúa si enero ya se evaluó y no pasó
+        for o in ("o60", "o64", "o70", "o71"):
+            (tmp_path / o).mkdir()
+            (tmp_path / o / "enero.json").write_text(json.dumps({"pasa": False}), encoding="utf-8")
+    esperado = _EXTREMOS_DE_SU_MUESTRA[mirada]
+    reps = {"o60": s60.run(mirada, r60, tmp_path / "o60", hoy=hoy, n_boot=20, log=q),
+            "o64": s64.run(mirada, gran5, tmp_path / "o64", hoy=hoy, n_boot=20, log=q),
+            "o70": s70.run(mirada, gran5, tmp_path / "o70", hoy=hoy, n_boot=20, log=q),
+            "o71": s71.run(mirada, gran5, gran15, tmp_path / "o71", o70_paso, hoy=hoy, n_boot=20, log=q)}
+    assert reps["o60"]["dias_perdidos"] == {"okx15_eth": esperado["okx15_eth"], "okx15_btc": esperado["okx15_btc"]}
+    assert reps["o64"]["dias_perdidos"] == esperado["gran5"]
+    assert reps["o70"]["dias_perdidos"] == esperado["gran5"]
+    assert reps["o71"]["evaluada"] is True
+    assert reps["o71"]["dias_perdidos"] == {"gran5": esperado["gran5"], "gran15": esperado["gran15"]}
+    for o, rep in reps.items():
+        guardado = json.loads((tmp_path / o / f"{mirada}.json").read_text(encoding="utf-8"))
+        assert guardado["dias_perdidos"] == rep["dias_perdidos"], o

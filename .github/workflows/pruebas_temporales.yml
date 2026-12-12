@@ -362,4 +362,7 @@ jobs:
           else
             echo "::warning::SIN EXEC: la orden (PID $pid) ya no vive: distinto de lo que vio la revisión."
           fi
+      - name: Resultado
+        # Sin «if: always()»: solo llega aquí si la comprobación CON exec salió bien (revisión del 2026-12-09).
+        run: |
           echo "PRUEBA DE exec: OK"

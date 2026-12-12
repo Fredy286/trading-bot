@@ -823,3 +823,87 @@ def test_cli_exit_code_for_one_hypothesis_looks_at_that_hypothesis(tmp_path, mon
         assert cli.main(["research", "study55", "--hipotesis", hecha]) == 0
         assert cli.main(["research", "study55", "--hipotesis", otra]) == cli.NADA_EVALUADO == 3
     assert llamadas == ["H55a", "H55b", "H55b", "H55a"]
+
+
+# --- revisión independiente del 2026-12-09: días perdidos de FUERA de la muestra ------------------------------------
+# Ninguna prueba ponía en perdidos.txt un día posterior al final de la muestra: llevar el final de la ventana de
+# `perdidos_en` a FIN_MAX (el fin de abril) o a 2099 pasaba toda la batería (nota común 6 de docs/01 y regla 2 de
+# docs/10: el informe lista solo los días perdidos «de su muestra», que termina donde la deja la ampliación).
+
+def _declarar_sin_archivo(carpeta, *dias):
+    """Un día perdido no tiene archivo (así lo declara el registro diario): se borra el del registro sintético y se
+    anota en `perdidos.txt`."""
+    for d in dias:
+        (carpeta / f"{d}.jsonl").unlink(missing_ok=True)
+    _perdidos(carpeta, *dias)
+
+
+def test_each_report_lists_only_the_lost_days_of_its_own_sample(tmp_path):
+    """Registro de 183 días (hasta el 2027-04-26): okx_eth con 6 operaciones por día (H55a cierra en la base, el
+    2027-01-18) y okx_btc con 1 (H55b llega al tope, el 2027-04-26). La evaluación se retrasa hasta el 2027-05-20 y el
+    registro diario declaró perdidos días distintos en cada carpeta: uno ANTERIOR al inicio, uno dentro de las dos
+    muestras, uno entre la base y el tope (en okx_eth, el 2027-01-19, justo después de su final) y dos posteriores al
+    tope (el 2027-04-27, justo después). Cada informe, y su archivo, nombra exactamente los de SU muestra y de SU
+    carpeta."""
+    reg = _registro(tmp_path / "r", por_dia=6, dias=183, carpetas=("okx_eth",))
+    _registro(tmp_path / "r", por_dia=1, dias=183, carpetas=("okx_btc",), seed=1)
+    _declarar_sin_archivo(reg / "okx_eth", "2026-10-25", "2026-12-01", "2027-01-19", "2027-04-27", "2027-05-03")
+    _declarar_sin_archivo(reg / "okx_btc", "2026-10-20", "2026-11-15", "2027-02-01", "2027-04-27", "2027-05-05")
+    res = s55.run("ambas", reg, tmp_path / "out", hoy=pd.Timestamp("2027-05-20", tz="UTC"), n_boot=200,
+                  log=lambda *_: None)
+    a, b = res["H55a"], res["H55b"]
+    assert a["muestra"] == "base" and a["ventanas_periodo"] == ["2026-10-26", "2027-01-18"]
+    assert b["muestra"] == "tope" and b["ventanas_periodo"] == ["2026-10-26", "2027-04-26"]
+    assert b["operaciones"] == 183 - 2  # los dos perdidos de su muestra, sin señales
+    esperado = {"H55a": ["2026-12-01"], "H55b": ["2026-11-15", "2027-02-01"]}
+    for h, dias in esperado.items():
+        assert res[h]["dias_perdidos"] == dias, h
+        assert json.loads((tmp_path / "out" / f"{h}.json").read_text(encoding="utf-8"))["dias_perdidos"] == dias, h
+
+
+def test_extended_report_leaves_out_the_lost_days_after_its_end(tmp_path):
+    """Ampliación con 3 operaciones por día y el 2027-01-25 perdido: la 300.ª operación cae el 2027-02-03 (como en
+    test_lost_day_in_the_extension_counts_as_a_day_without_signals). Con la evaluación retrasada al 2027-02-25, el
+    registro diario declaró perdidos también el 2027-02-04 (el día siguiente al final) y el 2027-02-10, y hay uno
+    ANTERIOR al inicio: el informe solo nombra el 2027-01-25."""
+    reg = _registro(tmp_path / "r", por_dia=3, dias=120, carpetas=("okx_eth",))
+    _declarar_sin_archivo(reg / "okx_eth", "2026-10-25", "2027-01-25", "2027-02-04", "2027-02-10")
+    a = s55.run("H55a", reg, tmp_path / "out", hoy=pd.Timestamp("2027-02-25", tz="UTC"), n_boot=200,
+                log=lambda *_: None)["H55a"]
+    assert a["muestra"] == "ampliada" and a["operaciones"] == 300
+    assert a["ventanas_periodo"] == ["2026-10-26", "2027-02-03"] and a["dias_perdidos"] == ["2027-01-25"]
+    assert json.loads((tmp_path / "out" / "H55a.json").read_text(encoding="utf-8"))["dias_perdidos"] == ["2027-01-25"]
+
+
+# --- verificación independiente del 2026-12-12 (verif-dp): los extremos de cada muestra y el orden --------------------
+
+def test_reports_include_both_edges_of_their_own_sample_in_date_order(tmp_path):
+    """Días perdidos en los extremos de cada muestra, distintos en cada carpeta y con perdidos.txt en orden inverso:
+    okx_eth (H55a, base) el 2026-10-26 y el 2027-01-18; okx_btc (H55b, tope) el 2026-10-26 y el 2027-04-26. El día
+    siguiente a cada final (2027-01-19 en okx_eth, 2027-04-27 en okx_btc) no se lista; los informes van ordenados."""
+    reg = _registro(tmp_path / "r", por_dia=6, dias=183, carpetas=("okx_eth",))
+    _registro(tmp_path / "r", por_dia=1, dias=183, carpetas=("okx_btc",), seed=1)
+    _declarar_sin_archivo(reg / "okx_eth", "2027-01-19", "2027-01-18", "2026-12-01", "2026-10-26", "2026-10-25")
+    _declarar_sin_archivo(reg / "okx_btc", "2027-04-27", "2027-04-26", "2027-02-01", "2026-10-26", "2026-10-20")
+    res = s55.run("ambas", reg, tmp_path / "out", hoy=pd.Timestamp("2027-05-20", tz="UTC"), n_boot=200,
+                  log=lambda *_: None)
+    a, b = res["H55a"], res["H55b"]
+    assert a["muestra"] == "base" and b["muestra"] == "tope" and b["operaciones"] == 183 - 3
+    esperado = {"H55a": ["2026-10-26", "2026-12-01", "2027-01-18"], "H55b": ["2026-10-26", "2027-02-01", "2027-04-26"]}
+    for h, dias in esperado.items():
+        assert res[h]["dias_perdidos"] == dias, h
+        assert json.loads((tmp_path / "out" / f"{h}.json").read_text(encoding="utf-8"))["dias_perdidos"] == dias, h
+
+
+def test_extended_sample_whose_last_day_is_lost_lists_it(tmp_path):
+    """La 300.ª operación es la ventana del 2027-01-22 00:00, que va en el archivo del 2027-01-21 (se decide a las
+    23:59:50 del día anterior), y el 2027-01-22 está perdido: la muestra ampliada termina ese día, así que ese día
+    perdido es de su muestra y el informe lo lista; el 2027-01-23 (perdido también), no."""
+    ventanas = _en_la_base(299) + [s55.FIN_BASE + pd.Timedelta(days=3)]  # 2027-01-22 00:00, en el archivo del 21
+    reg = _registro_medianoche(tmp_path / "r", ventanas, hasta="2027-02-10")
+    _declarar_sin_archivo(reg / "okx_eth", "2027-01-23", "2027-01-22")
+    a = s55.run("H55a", reg, tmp_path / "out", hoy=pd.Timestamp("2027-02-11", tz="UTC"), n_boot=200,
+                log=lambda *_: None)["H55a"]
+    assert a["muestra"] == "ampliada" and a["operaciones"] == 300
+    assert a["ventanas_periodo"] == ["2026-10-26", "2027-01-22"] and a["dias_perdidos"] == ["2027-01-22"]
+    assert json.loads((tmp_path / "out" / "H55a.json").read_text(encoding="utf-8"))["dias_perdidos"] == ["2027-01-22"]

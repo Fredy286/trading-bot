@@ -589,3 +589,48 @@ def test_cli_carpeta_con_otros_archivos_no_cuenta_como_evaluado(tmp_path, monkey
     ce.SALIDA.parent.mkdir()
     (ce.SALIDA.parent / "dev.json").write_text("{}", encoding="utf-8")
     assert cli.main(["research", "study35"]) == 3
+
+
+# --- revisión independiente del 2026-12-09: días perdidos de FUERA del periodo ---------------------------------------
+# Ninguna prueba ponía en perdidos.txt un día posterior al periodo: llevar el final de la ventana de `perdidos_en` al
+# fin de abril o a 2099, o listar todo perdidos.txt, pasaba toda la batería (nota común 6 de docs/01 y regla 2 de
+# docs/10: el informe lista solo los días perdidos «de su muestra»). Modelo: la misma prueba de
+# tests/test_confirmacion_btc.py.
+
+
+def test_el_informe_solo_lista_los_dias_perdidos_del_periodo(tmp_path, monkeypatch):
+    """La evaluación se retrasa (hoy, 2027-05-20) y mientras tanto el registro diario declara perdidos días POSTERIORES
+    al periodo: el 2027-01-19 (el primero después del final), uno de febrero y uno de mayo (después de abril, el tope de
+    otros estudios). También hay uno ANTERIOR al inicio (2026-10-25, justo antes). El informe y el archivo guardado
+    nombran solo los del periodo 2026-10-26 → 2027-01-18, con el último día incluido. Los de fuera no cambian nada más:
+    el informe es idéntico, byte a byte, al de un registro cuyo perdidos.txt solo trae los del periodo."""
+    dentro = [PERDIDO, "2027-01-18"]
+    fuera = ["2026-10-25", "2027-01-19", "2027-02-01", "2027-05-03"]
+    filas = [f for f in _senales_periodo() if f["vela"][:10] not in dentro]  # un día perdido no tiene archivo
+    monkeypatch.setattr(ce, "git_sha", lambda: "c0ffee1")
+    hoy = pd.Timestamp("2027-05-20", tz="UTC")
+    textos = []
+    for nombre, perdidos in (("con_fuera", tuple(fuera + dentro)), ("solo_dentro", tuple(dentro))):
+        reg = _escribir(tmp_path / nombre / "eth", filas, perdidos=perdidos)
+        salida = tmp_path / nombre / "estudio35" / "confirmacion.json"
+        rep = ce.run(reg, salida, hoy=hoy, log=lambda *_: None)
+        assert rep["dias_perdidos"] == dentro, nombre
+        assert json.loads(salida.read_text(encoding="utf-8"))["dias_perdidos"] == dentro, nombre
+        textos.append(salida.read_text(encoding="utf-8"))
+    assert textos[0] == textos[1]
+
+
+# --- verificación independiente del 2026-12-12 (verif-dp): los extremos del periodo y el orden ------------------------
+
+def test_el_informe_lista_los_dos_extremos_del_periodo_en_orden(tmp_path, monkeypatch):
+    """Días perdidos en los DOS extremos del periodo (el primer día, 2026-10-26, y el último, 2027-01-18) y en medio,
+    anotados en perdidos.txt en orden inverso (pasa si un día se declara después que otro más reciente), con uno
+    anterior y uno posterior al periodo: el informe y el archivo nombran los tres de dentro, ordenados por fecha."""
+    dentro = ["2026-10-26", PERDIDO, "2027-01-18"]
+    filas = [f for f in _senales_periodo() if f["vela"][:10] not in dentro]  # un día perdido no tiene archivo
+    monkeypatch.setattr(ce, "git_sha", lambda: "c0ffee1")
+    reg = _escribir(tmp_path / "eth", filas, perdidos=("2027-01-19", "2027-01-18", PERDIDO, "2026-10-26", "2026-10-25"))
+    salida = tmp_path / "estudio35" / "confirmacion.json"
+    rep = ce.run(reg, salida, hoy=pd.Timestamp("2027-05-20", tz="UTC"), log=lambda *_: None)
+    assert rep["dias_perdidos"] == dentro
+    assert json.loads(salida.read_text(encoding="utf-8"))["dias_perdidos"] == dentro
