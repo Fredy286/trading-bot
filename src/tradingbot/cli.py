@@ -598,6 +598,13 @@ def cmd_research_study64(a) -> int:
     return 0
 
 
+def cmd_research_study69(a) -> int:
+    from .research import study69
+
+    study69.run(a.mirada)
+    return 0
+
+
 def cmd_research_study70(a) -> int:
     from .research import study70
 
@@ -1351,6 +1358,10 @@ def build_parser() -> argparse.ArgumentParser:
                                      "desde el 2027-04-27)")
     x.add_argument("--mirada", choices=["enero", "abril"], required=True)
     x.set_defaults(func=cmd_research_study64)
+    x = r.add_parser("study69", help="Estudio 69: confirmación del gran bot de OKX 15 min (enero: desde el "
+                                     "2027-01-19; abril: desde el 2027-04-27)")
+    x.add_argument("--mirada", choices=["enero", "abril"], required=True)
+    x.set_defaults(func=cmd_research_study69)
     for num, ayuda, fn in (("70", "margen 0 el fin de semana en el gran bot de OKX 5 min", cmd_research_study70),
                            ("71", "apoyo del gran bot de 15 min al contrato de 5 min, entre semana", cmd_research_study71)):
         x = r.add_parser(f"study{num}", help=f"Estudio {num}: {ayuda} (enero: desde el 2027-01-19; abril: desde el "
