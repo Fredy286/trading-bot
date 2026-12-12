@@ -2214,3 +2214,38 @@ Ningún canal tiene límite inferior sobre el 50 %, y ninguno se acerca al 54,05
 - Ninguno acierta claramente más que tirar una moneda; el mejor grande está en 51 %, y para ganar hace falta 54 %.
 - No encontré canales nuevos que valga la pena vigilar. El veredicto oficial es el 31 de enero.
 - Todo lo automático sigue funcionando. Nada cambió en el bot. Solo demo; no operes con dinero real.
+
+## 2026-12-12 (autónoma)
+
+**Tema del día (sábado):** robustez y calidad.
+
+**Preparación:** sin ramas de rutina pendientes; cola de estudios vacía y lo hecho ya documentado.
+`tbot registro faltantes`: código 0, 46 días en cada una de las 12 carpetas (solo conteo de archivos).
+`tbot okx cobertura`: código 0; solo el hueco ya conocido del 2026-12-07 (204 ventanas). Vigilancia de canales con
+archivos de hoy. GitHub: las últimas 60 corridas terminaron bien (una del libro en curso), todos los flujos activos,
+sin artefactos «libro-sin-subir» ni «cola-resultados» (https://api.github.com/repos/fredy286/trading-bot/actions/runs).
+
+**Hecho hoy: evaluador del Estudio 69** (gran bot de OKX 15 min; `tbot research study69 --mirada enero|abril`,
+`research/study69.py`, sin abrir el registro sellado):
+- nota de procedimiento en docs/01 (al final de «Estudios 68 y 69») en un commit ANTES del código: el pre-registro dice
+  «criterios como el Estudio 64», así que usa el mismo código del 64 con el registro `gran15`; semilla 69 (ΔG 70);
+  cuantil α unilateral; costo exacto 0,531232;
+- revisión independiente (subagente que leyó código y pre-registros): ninguna diferencia que cambie un veredicto.
+  Encontró unas 10 mutaciones que las pruebas no detectaban (p. ej., «mejora a la base» siempre verdadero, exactamente 300
+  operaciones, ventanas a las 00:00, falta del primer día, abril acumulado). Se añadieron pruebas; ahora mueren todas,
+  y de paso protegen también el evaluador del 64, que comparte el código;
+- lección: el borde de la regla de OKX no es 0,5512 sino 0,551232 (el texto redondea el costo); anotado en docs/10.
+
+**Estudio nuevo:** ninguno (sábado de calidad; no se fuerza).
+
+**Pendientes con fecha**
+- 2026-12-13 (mañana): añadir `tbot research study62` a la cola (evaluación única).
+- Antes del 2027-01-18: evaluadores 12, 14, 15, 40, 43, 44, 46, 68 y decisión sobre H16a.
+- 2027-01-12: horario del blitz en IQ Option (Fredy). 2027-01-19: confirmaciones y apertura del registro.
+  2027-01-31: veredicto de canales. Febrero de 2027: `study29` cuando HistData publique enero.
+
+**Para Fredy**
+- Revisé que todo lo automático funcione: registro diario, grabación de OKX y vigilancia de canales están al día.
+- Dejé listo el programa que calificará en enero el «gran bot» de los contratos de 15 minutos de OKX.
+- Una revisión independiente no halló errores de criterio, pero sí pruebas flojas; las reforcé.
+- Nada cambió en las señales ni en los modelos. Solo demo; no operes con dinero real.

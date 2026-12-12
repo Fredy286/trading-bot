@@ -296,6 +296,10 @@ Lo detallado está en docs/01 (pre-registros y resultados), docs/06 (ideas de te
   puede leerse del registro: hay que recalcular con el mismo código (`btc_day(..., pago_filtro=…)`) y comprobar que lo
   recalculado coincide con lo registrado. Revisar esto en cada evaluador que falta (43, 44, 46, 68, 69).
 
+- **El costo de OKX es 0,531232, no 0,5312 (2026-12-12):** el texto de los pre-registros redondea; el código usa
+  0,52 + 0,045·0,52·0,48. Con p_dir = 0,5512 NO se opera (margen 0,019968 < 0,02). En las pruebas de borde, construir
+  el valor desde `study63.COSTO + MARGEN`, nunca escribirlo a mano.
+
 ## Ideas pendientes (prioridad de arriba abajo; repriorizado el 2026-12-06)
 
 **Inventario de las confirmaciones (revisión del sábado 2026-12-05; actualizado el 2026-12-06).** Escribir el código de
@@ -304,7 +308,11 @@ Estado hoy:
 - **Con comando listo, que se niega a correr antes de su fecha:** Estudios 16 (H16b, `study16conf`) y 21 (`study21`)
   (escritos el 2026-12-06), 19 (`study19conf`, R = 1, 2026-12-09; recalcula con Binance por la cola, porque el registro
   solo guarda EV al 85 %; R = 5 declarada no evaluada), 35 (`study35`, 2026-12-07), 49, 52 (`study52`, 2026-12-08), 55
-  (2026-12-05), 56, 58, 60, 62, 64, 70, 71 y 72; 29 (`study29`, 2026-12-10: descarga los ticks de HistData de
+  (2026-12-05), 56, 58, 60, 62, 64, 69 (`study69 --mirada enero|abril`, 2026-12-12: mismo código que el 64 con el
+  registro `gran15`, semilla 69; nota de procedimiento en docs/01, al final de «Estudios 68 y 69»; revisión independiente
+  del mismo día: ninguna diferencia que cambie un veredicto; las ~10 mutaciones que sobrevivían ahora mueren con 5 pruebas
+  nuevas. Anotado, sin cambio: la ventana de las 00:00 del 2026-10-26 la escribe el archivo del 2026-10-25, que no
+  existe; el 64 tiene lo mismo, afecta a 2 ventanas y por igual al gran bot y a la base), 70, 71 y 72; 29 (`study29`, 2026-12-10: descarga los ticks de HistData de
   2026-10 → 2027-01 por la cola; con enero aún sin publicar o incompleto sale con 3 hasta el 2027-03-01 y después con
   error; nota de procedimiento en docs/01, antes del Estudio 32).
   **Cuándo ponerlo en la cola:** solo cuando HistData publique enero de 2027 (primeros días de febrero; comprobar que la
@@ -383,8 +391,7 @@ Estado hoy:
 - **SIN comando de evaluación todavía (escribir uno por día hábil de rutina, siguiendo su pre-registro al pie de la
   letra, con pruebas sintéticas y sin abrir el registro):** 12, 14 y 15 (velas de Binance posteriores al 2026-10-25,
   por la cola de GitHub); 40 (Deriv);
-  43, 44 y 46 (registro del blitz y precio compuesto); 68 y 69 (registros `granblitz` y
-  `gran15`). Plazo: antes del 2027-01-18. Prioridad: los de registro sellado (ya tienen sus datos guardados), luego
+  43, 44 y 46 (registro del blitz y precio compuesto); 68 (registro `granblitz`). Plazo: antes del 2027-01-18. Prioridad: los de registro sellado (ya tienen sus datos guardados), luego
   los que dependen de descargas.
 
 Repriorización del 2026-12-06: arriba de todo, **escribir los evaluadores de las confirmaciones** que faltan (uno
