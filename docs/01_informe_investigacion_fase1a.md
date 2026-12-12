@@ -5433,6 +5433,23 @@ quedaron con 30 399 y 24 filas de ajuste (registro de errores 58).
 - SOL y ETH no cambian: su tic es 0,01, la misma etiqueta.
 - El metamodelo del blitz se volvió a congelar con los mismos coeficientes y la cita de los modelos correctos.
 
+**Nota de procedimiento del Estudio 69 (2026-12-12, rutina; ANTES de escribir su evaluador y sin abrir
+`results/registro/gran15/`, sellado hasta el 2027-01-19).** El pre-registro dice «criterios como el Estudio 64»; el
+evaluador (`tbot research study69 --mirada enero|abril`) usa por eso el MISMO código que el 64 (`study64.cargar`,
+`study64.dias_faltantes` y `study64.evaluar`). Lo que el pre-registro no fija, elegido así:
+- **cuantil α unilateral** de la ganancia y de ΔG (el pre-registro dice «el cuantil α», como el 64), α = 0,01 en enero
+  y 0,04 en abril;
+- **semilla 69** para la ganancia total y **70** para ΔG (la misma convención que el 64 con 64/65);
+- **costo exacto** 0,52 + 0,045·0,52·0,48 = 0,531232 (el «0,5312» del texto es ese número redondeado; mismo código
+  que el 63–67): se opera si p_dir − 0,531232 ≥ 0,02;
+- **filas:** ventanas con `resultado` ±1 (el empate o sin resultado no cuentan), sin duplicados por moneda e
+  instrumento, ventana en [2026-10-26, fin de la mirada);
+- **informativo** (no decide): el mismo que el 64 (por moneda, p ≥ 0,57, horario del usuario 2–6 UTC, solo resultado
+  oficial). Los días perdidos (regla mecánica) cuentan como registrados y sin señales;
+- **códigos de salida** como el resto de las miradas: «todavía no» (días sin registrar, falta la mirada de enero) → 3;
+  antes de la fecha, «ya se evaluó» o «ya pasó en enero» → error.
+Ningún criterio de aprobación cambia.
+
 
 ## Estudio 70 — margen 0 los sábados y domingos (UTC) en el gran bot de OKX 5 min (pre-registro, 2026-11-15, ANTES de abrir `results/registro/gran5/`, sellado hasta el 2027-01-19, y de calcular ningún acierto posterior al 2026-10-25)
 
