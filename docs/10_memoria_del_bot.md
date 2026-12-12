@@ -402,7 +402,9 @@ Estado hoy:
      Comprobarlo sembrando cada cambio en una copia, y al anotarlo decir QUÉ se sembró, no solo cuántos (docs/04,
      ítem 68). Lo que más se escapa: «pasa» con UN solo criterio en contra; `run()` sin argumentos y con el reloj
      real en UTC, como la llama la cola; y días perdidos en el PRIMER y el ÚLTIMO día de la muestra, con
-     `perdidos.txt` fuera de orden.
+     `perdidos.txt` fuera de orden. Un error sembrado solo cuenta como detectado si las pruebas corrieron y alguna
+     falló (código 1 de pytest; 4 o 5 = no corrió nada): la copia sin cambios debe correr N pruebas y pasar (docs/04,
+     lección 21).
   5. Antes de darlo por terminado, pedir a un subagente independiente que compare el código con el pre-registro y con
      el estudio de desarrollo del que sale. Se le da el código, no la conclusión, y se le pide que intente encontrar
      una diferencia. Anotar aquí el resultado; si no se pudo revisar, dejarlo como «pendiente de revisión».

@@ -130,4 +130,8 @@
     detectan N errores sembrados», decir QUÉ se sembró: 17 errores en la corrección no dicen nada de los criterios. Y las
     pruebas nunca leen archivos reales de results/ por una ruta relativa: corren en su carpeta temporal. Lo que más
     se escapó en la segunda ronda: «pasa» con UN solo criterio en contra, los valores por defecto y el reloj con que la
-    cola llama al evaluador (sin argumentos), y el primer y el último día de cada muestra.
+    cola llama al evaluador (sin argumentos), y el primer y el último día de cada muestra. Y al sembrar errores, «falló»
+    solo cuenta si las pruebas CORRIERON y una falló (código 1 de pytest): la copia sin cambios debe correr N pruebas y
+    pasar. El 2026-12-12, en la sesión local, la primera pasada sobre 29 y 69 nombró un archivo de pruebas que no
+    existe; pytest no corrió ninguna (código 4) y la herramienta lo contó como 20 de 20 detectados. Se vio por el «no
+    tests ran», se corrigió la herramienta y se repitió antes de anotar nada.
