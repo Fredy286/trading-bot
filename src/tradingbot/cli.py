@@ -481,8 +481,8 @@ def cmd_research_study26(a) -> int:
 # Código de salida de los evaluadores de evaluación única: dice si la orden de la cola ya está cumplida.
 # - 0: existen todos sus resultados (evaluados en esta corrida o antes).
 # - 3 (NADA_EVALUADO): todavía no se puede evaluar; la cola de GitHub deja la orden en [pendientes] y la repite en cada
-#   corrida. En los de registro (16, 21, 35, 49, 52, 55, 58), si falta algún resultado (muestra incompleta o días sin
-#   registrar); en los de miradas (56, 60, 64, 70, 71, 72), si faltan días del registro o la mirada previa (excepción
+#   corrida. En los de registro (16, 19, 21, 35, 49, 52, 55, 58), si falta algún resultado (muestra incompleta o días
+#   sin registrar); en los de miradas (56, 60, 64, 70, 71, 72), si faltan días del registro o la mirada previa (excepción
 #   `SinEvaluar`, que `main` convierte en 3).
 # - 1: puerta de fecha o error: la orden pasa a [hechas] como FALLÓ, con el motivo, y la corrida queda en rojo. En las
 #   miradas y en el 62, también «ya se evaluó» y «ya pasó; no hay más miradas».
@@ -751,7 +751,7 @@ def cmd_research_study19conf(a) -> int:
     from .research import study19conf
 
     study19conf.run()
-    return 0
+    return _cumplida(study19conf.SALIDA)  # 3 mientras falten días del registro (sesión local del 2026-12-09)
 
 
 def cmd_research_study29(a) -> int:
