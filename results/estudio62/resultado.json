@@ -1,0 +1,1773 @@
+{
+  "cobertura": {
+    "ventanas_con_foto": 8237,
+    "esperadas": 8640,
+    "favoritas_sin_resultado": 2
+  },
+  "principal": {
+    "operaciones": 3924,
+    "acierto": 0.7025993883792049,
+    "precio_medio": 0.7226613149847094,
+    "ganancia_media": -0.028784799071100917,
+    "ganancia_al_medio": 0.005778542303771662,
+    "p_valor": 0.9999698855862763,
+    "limite_inferior_5": -0.04108274965957763,
+    "criterios": {
+      "min_300": true,
+      "p_menor_005": false,
+      "limite_mayor_0": false
+    }
+  },
+  "pasa": false,
+  "veredicto": "NO PASA",
+  "por_tramo": {
+    "(0.599, 0.7]": {
+      "operaciones": 1839,
+      "acierto": 0.6367591082109842,
+      "precio_medio": 0.6508836324089179,
+      "ganancia_media": -0.02430341278684068,
+      "ganancia_al_medio": 0.010233822729744425
+    },
+    "(0.7, 0.8]": {
+      "operaciones": 1369,
+      "acierto": 0.7158509861212564,
+      "precio_medio": 0.7528042366691015,
+      "ganancia_media": -0.045290732443389325,
+      "ganancia_al_medio": -0.01001095690284879
+    },
+    "(0.8, 0.9]": {
+      "operaciones": 716,
+      "acierto": 0.8463687150837989,
+      "precio_medio": 0.8493840782122904,
+      "ganancia_media": -0.008735422800279329,
+      "ganancia_al_medio": 0.024525139664804466
+    }
+  },
+  "horario_usuario": {
+    "operaciones": 692,
+    "acierto": 0.7398843930635838,
+    "precio_medio": 0.7273973988439306,
+    "ganancia_media": 0.0038607356719653164,
+    "ganancia_al_medio": 0.03807080924855491
+  },
+  "calibracion": [
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 120,
+      "tramo": "(0.0, 0.1]",
+      "n": 5,
+      "medio": 0.09,
+      "sube": 0.2
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 120,
+      "tramo": "(0.1, 0.2]",
+      "n": 15,
+      "medio": 0.15733333333333335,
+      "sube": 0.2
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 120,
+      "tramo": "(0.2, 0.3]",
+      "n": 51,
+      "medio": 0.2600980392156863,
+      "sube": 0.2549019607843137
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 120,
+      "tramo": "(0.3, 0.4]",
+      "n": 77,
+      "medio": 0.3559090909090909,
+      "sube": 0.3116883116883117
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 120,
+      "tramo": "(0.4, 0.6]",
+      "n": 217,
+      "medio": 0.5037096774193548,
+      "sube": 0.4838709677419355
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 120,
+      "tramo": "(0.6, 0.7]",
+      "n": 77,
+      "medio": 0.6527922077922078,
+      "sube": 0.6623376623376623
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 120,
+      "tramo": "(0.7, 0.8]",
+      "n": 43,
+      "medio": 0.7568604651162791,
+      "sube": 0.7906976744186046
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 120,
+      "tramo": "(0.8, 0.9]",
+      "n": 23,
+      "medio": 0.8523913043478261,
+      "sube": 0.8260869565217391
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 120,
+      "tramo": "(0.9, 1.0]",
+      "n": 3,
+      "medio": 0.9133333333333334,
+      "sube": 1.0
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 300,
+      "tramo": "(0.0, 0.1]",
+      "n": 28,
+      "medio": 0.064375,
+      "sube": 0.10714285714285714
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 300,
+      "tramo": "(0.1, 0.2]",
+      "n": 27,
+      "medio": 0.15814814814814818,
+      "sube": 0.14814814814814814
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 300,
+      "tramo": "(0.2, 0.3]",
+      "n": 39,
+      "medio": 0.2567948717948718,
+      "sube": 0.28205128205128205
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 300,
+      "tramo": "(0.3, 0.4]",
+      "n": 58,
+      "medio": 0.3456896551724138,
+      "sube": 0.3275862068965517
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 300,
+      "tramo": "(0.4, 0.6]",
+      "n": 75,
+      "medio": 0.5121333333333333,
+      "sube": 0.4533333333333333
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 300,
+      "tramo": "(0.6, 0.7]",
+      "n": 40,
+      "medio": 0.6519999999999999,
+      "sube": 0.6
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 300,
+      "tramo": "(0.7, 0.8]",
+      "n": 54,
+      "medio": 0.754074074074074,
+      "sube": 0.8148148148148148
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 300,
+      "tramo": "(0.8, 0.9]",
+      "n": 29,
+      "medio": 0.8496551724137931,
+      "sube": 0.8620689655172413
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 300,
+      "tramo": "(0.9, 1.0]",
+      "n": 29,
+      "medio": 0.9381379310344827,
+      "sube": 0.896551724137931
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 480,
+      "tramo": "(0.0, 0.1]",
+      "n": 73,
+      "medio": 0.050089041095890414,
+      "sube": 0.0
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 480,
+      "tramo": "(0.1, 0.2]",
+      "n": 34,
+      "medio": 0.14911764705882355,
+      "sube": 0.14705882352941177
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 480,
+      "tramo": "(0.2, 0.3]",
+      "n": 32,
+      "medio": 0.23828125,
+      "sube": 0.25
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 480,
+      "tramo": "(0.3, 0.4]",
+      "n": 27,
+      "medio": 0.35666666666666663,
+      "sube": 0.2962962962962963
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 480,
+      "tramo": "(0.4, 0.6]",
+      "n": 47,
+      "medio": 0.5067021276595745,
+      "sube": 0.425531914893617
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 480,
+      "tramo": "(0.6, 0.7]",
+      "n": 25,
+      "medio": 0.6634,
+      "sube": 0.52
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 480,
+      "tramo": "(0.7, 0.8]",
+      "n": 32,
+      "medio": 0.75109375,
+      "sube": 0.78125
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 480,
+      "tramo": "(0.8, 0.9]",
+      "n": 31,
+      "medio": 0.8512903225806452,
+      "sube": 0.8709677419354839
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 480,
+      "tramo": "(0.9, 1.0]",
+      "n": 63,
+      "medio": 0.9527698412698412,
+      "sube": 0.9841269841269841
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 660,
+      "tramo": "(0.0, 0.1]",
+      "n": 113,
+      "medio": 0.03454424778761062,
+      "sube": 0.0
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 660,
+      "tramo": "(0.1, 0.2]",
+      "n": 19,
+      "medio": 0.14789473684210527,
+      "sube": 0.0
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 660,
+      "tramo": "(0.2, 0.3]",
+      "n": 9,
+      "medio": 0.24666666666666665,
+      "sube": 0.0
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 660,
+      "tramo": "(0.3, 0.4]",
+      "n": 3,
+      "medio": 0.3433333333333333,
+      "sube": 0.0
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 660,
+      "tramo": "(0.4, 0.6]",
+      "n": 15,
+      "medio": 0.4903333333333333,
+      "sube": 0.4
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 660,
+      "tramo": "(0.6, 0.7]",
+      "n": 11,
+      "medio": 0.649090909090909,
+      "sube": 0.7272727272727273
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 660,
+      "tramo": "(0.7, 0.8]",
+      "n": 9,
+      "medio": 0.76,
+      "sube": 0.7777777777777778
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 660,
+      "tramo": "(0.8, 0.9]",
+      "n": 12,
+      "medio": 0.8583333333333334,
+      "sube": 0.9166666666666666
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 660,
+      "tramo": "(0.9, 1.0]",
+      "n": 129,
+      "medio": 0.9659573643410854,
+      "sube": 1.0
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 840,
+      "tramo": "(0.0, 0.1]",
+      "n": 209,
+      "medio": 0.023992822966507177,
+      "sube": 0.004784688995215311
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 840,
+      "tramo": "(0.6, 0.7]",
+      "n": 1,
+      "medio": 0.655,
+      "sube": 1.0
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 840,
+      "tramo": "(0.7, 0.8]",
+      "n": 1,
+      "medio": 0.77,
+      "sube": 1.0
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 840,
+      "tramo": "(0.8, 0.9]",
+      "n": 3,
+      "medio": 0.8716666666666667,
+      "sube": 1.0
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 840,
+      "tramo": "(0.9, 1.0]",
+      "n": 212,
+      "medio": 0.9774834905660377,
+      "sube": 1.0
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 885,
+      "tramo": "(0.0, 0.1]",
+      "n": 331,
+      "medio": 0.007442598187311178,
+      "sube": 0.0
+    },
+    {
+      "serie": "BTC-UPDOWN-15MIN",
+      "seg": 885,
+      "tramo": "(0.9, 1.0]",
+      "n": 291,
+      "medio": 0.991680412371134,
+      "sube": 1.0
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 60,
+      "tramo": "(0.0, 0.1]",
+      "n": 83,
+      "medio": 0.07415060240963856,
+      "sube": 0.04819277108433735
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 60,
+      "tramo": "(0.1, 0.2]",
+      "n": 324,
+      "medio": 0.15896604938271605,
+      "sube": 0.14814814814814814
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 60,
+      "tramo": "(0.2, 0.3]",
+      "n": 652,
+      "medio": 0.25239263803680984,
+      "sube": 0.2668711656441718
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 60,
+      "tramo": "(0.3, 0.4]",
+      "n": 880,
+      "medio": 0.35036931818181816,
+      "sube": 0.3409090909090909
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 60,
+      "tramo": "(0.4, 0.6]",
+      "n": 1773,
+      "medio": 0.5012746756909193,
+      "sube": 0.49633389734912575
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 60,
+      "tramo": "(0.6, 0.7]",
+      "n": 845,
+      "medio": 0.6523313609467456,
+      "sube": 0.6520710059171597
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 60,
+      "tramo": "(0.7, 0.8]",
+      "n": 554,
+      "medio": 0.7468682310469313,
+      "sube": 0.7472924187725631
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 60,
+      "tramo": "(0.8, 0.9]",
+      "n": 274,
+      "medio": 0.8459671532846715,
+      "sube": 0.8868613138686131
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 60,
+      "tramo": "(0.9, 1.0]",
+      "n": 70,
+      "medio": 0.9309142857142857,
+      "sube": 1.0
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 150,
+      "tramo": "(0.0, 0.1]",
+      "n": 293,
+      "medio": 0.044696245733788394,
+      "sube": 0.034129692832764506
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 150,
+      "tramo": "(0.1, 0.2]",
+      "n": 77,
+      "medio": 0.147012987012987,
+      "sube": 0.14285714285714285
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 150,
+      "tramo": "(0.2, 0.3]",
+      "n": 70,
+      "medio": 0.24400000000000002,
+      "sube": 0.3142857142857143
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 150,
+      "tramo": "(0.3, 0.4]",
+      "n": 59,
+      "medio": 0.35067796610169494,
+      "sube": 0.3050847457627119
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 150,
+      "tramo": "(0.4, 0.6]",
+      "n": 117,
+      "medio": 0.5002564102564102,
+      "sube": 0.42735042735042733
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 150,
+      "tramo": "(0.6, 0.7]",
+      "n": 61,
+      "medio": 0.6578688524590164,
+      "sube": 0.6557377049180327
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 150,
+      "tramo": "(0.7, 0.8]",
+      "n": 66,
+      "medio": 0.7559090909090909,
+      "sube": 0.8333333333333334
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 150,
+      "tramo": "(0.8, 0.9]",
+      "n": 79,
+      "medio": 0.8535443037974685,
+      "sube": 0.9240506329113924
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 150,
+      "tramo": "(0.9, 1.0]",
+      "n": 351,
+      "medio": 0.9523903133903133,
+      "sube": 0.9544159544159544
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 240,
+      "tramo": "(0.0, 0.1]",
+      "n": 729,
+      "medio": 0.028617283950617287,
+      "sube": 0.0027434842249657062
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 240,
+      "tramo": "(0.1, 0.2]",
+      "n": 19,
+      "medio": 0.15342105263157896,
+      "sube": 0.10526315789473684
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 240,
+      "tramo": "(0.2, 0.3]",
+      "n": 10,
+      "medio": 0.23700000000000002,
+      "sube": 0.0
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 240,
+      "tramo": "(0.3, 0.4]",
+      "n": 4,
+      "medio": 0.33499999999999996,
+      "sube": 0.0
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 240,
+      "tramo": "(0.4, 0.6]",
+      "n": 4,
+      "medio": 0.4925,
+      "sube": 1.0
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 240,
+      "tramo": "(0.7, 0.8]",
+      "n": 5,
+      "medio": 0.7859999999999999,
+      "sube": 0.8
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 240,
+      "tramo": "(0.8, 0.9]",
+      "n": 10,
+      "medio": 0.8560000000000001,
+      "sube": 1.0
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 240,
+      "tramo": "(0.9, 1.0]",
+      "n": 713,
+      "medio": 0.9718471248246845,
+      "sube": 0.9887798036465638
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 285,
+      "tramo": "(0.0, 0.1]",
+      "n": 735,
+      "medio": 0.026590476190476192,
+      "sube": 0.004081632653061225
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 285,
+      "tramo": "(0.1, 0.2]",
+      "n": 3,
+      "medio": 0.16,
+      "sube": 0.0
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 285,
+      "tramo": "(0.2, 0.3]",
+      "n": 2,
+      "medio": 0.24,
+      "sube": 0.0
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 285,
+      "tramo": "(0.3, 0.4]",
+      "n": 1,
+      "medio": 0.315,
+      "sube": 0.0
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 285,
+      "tramo": "(0.4, 0.6]",
+      "n": 1,
+      "medio": 0.485,
+      "sube": 1.0
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 285,
+      "tramo": "(0.6, 0.7]",
+      "n": 1,
+      "medio": 0.645,
+      "sube": 1.0
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 285,
+      "tramo": "(0.7, 0.8]",
+      "n": 1,
+      "medio": 0.745,
+      "sube": 0.0
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 285,
+      "tramo": "(0.8, 0.9]",
+      "n": 1,
+      "medio": 0.8999999999999999,
+      "sube": 1.0
+    },
+    {
+      "serie": "BTC-UPDOWN-5MIN",
+      "seg": 285,
+      "tramo": "(0.9, 1.0]",
+      "n": 742,
+      "medio": 0.9745417789757412,
+      "sube": 0.9986522911051213
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 120,
+      "tramo": "(0.0, 0.1]",
+      "n": 2,
+      "medio": 0.0575,
+      "sube": 0.0
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 120,
+      "tramo": "(0.1, 0.2]",
+      "n": 9,
+      "medio": 0.13555555555555554,
+      "sube": 0.1111111111111111
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 120,
+      "tramo": "(0.2, 0.3]",
+      "n": 30,
+      "medio": 0.2601666666666667,
+      "sube": 0.36666666666666664
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 120,
+      "tramo": "(0.3, 0.4]",
+      "n": 33,
+      "medio": 0.35696969696969694,
+      "sube": 0.21212121212121213
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 120,
+      "tramo": "(0.4, 0.6]",
+      "n": 125,
+      "medio": 0.5067200000000001,
+      "sube": 0.448
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 120,
+      "tramo": "(0.6, 0.7]",
+      "n": 45,
+      "medio": 0.65,
+      "sube": 0.7555555555555555
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 120,
+      "tramo": "(0.7, 0.8]",
+      "n": 22,
+      "medio": 0.7425,
+      "sube": 0.7272727272727273
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 120,
+      "tramo": "(0.8, 0.9]",
+      "n": 9,
+      "medio": 0.8727777777777779,
+      "sube": 1.0
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 120,
+      "tramo": "(0.9, 1.0]",
+      "n": 3,
+      "medio": 0.9116666666666666,
+      "sube": 1.0
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 300,
+      "tramo": "(0.0, 0.1]",
+      "n": 25,
+      "medio": 0.049240000000000006,
+      "sube": 0.12
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 300,
+      "tramo": "(0.1, 0.2]",
+      "n": 14,
+      "medio": 0.16714285714285712,
+      "sube": 0.14285714285714285
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 300,
+      "tramo": "(0.2, 0.3]",
+      "n": 16,
+      "medio": 0.263125,
+      "sube": 0.1875
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 300,
+      "tramo": "(0.3, 0.4]",
+      "n": 34,
+      "medio": 0.3585294117647059,
+      "sube": 0.2647058823529412
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 300,
+      "tramo": "(0.4, 0.6]",
+      "n": 63,
+      "medio": 0.5102380952380953,
+      "sube": 0.42857142857142855
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 300,
+      "tramo": "(0.6, 0.7]",
+      "n": 27,
+      "medio": 0.6512962962962964,
+      "sube": 0.7037037037037037
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 300,
+      "tramo": "(0.7, 0.8]",
+      "n": 18,
+      "medio": 0.7316666666666667,
+      "sube": 0.7222222222222222
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 300,
+      "tramo": "(0.8, 0.9]",
+      "n": 13,
+      "medio": 0.8403846153846154,
+      "sube": 0.9230769230769231
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 300,
+      "tramo": "(0.9, 1.0]",
+      "n": 29,
+      "medio": 0.9475172413793104,
+      "sube": 0.9310344827586207
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 480,
+      "tramo": "(0.0, 0.1]",
+      "n": 42,
+      "medio": 0.041773809523809526,
+      "sube": 0.023809523809523808
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 480,
+      "tramo": "(0.1, 0.2]",
+      "n": 19,
+      "medio": 0.15184210526315792,
+      "sube": 0.15789473684210525
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 480,
+      "tramo": "(0.2, 0.3]",
+      "n": 18,
+      "medio": 0.2475,
+      "sube": 0.05555555555555555
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 480,
+      "tramo": "(0.3, 0.4]",
+      "n": 21,
+      "medio": 0.3516666666666667,
+      "sube": 0.47619047619047616
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 480,
+      "tramo": "(0.4, 0.6]",
+      "n": 33,
+      "medio": 0.49727272727272726,
+      "sube": 0.45454545454545453
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 480,
+      "tramo": "(0.6, 0.7]",
+      "n": 11,
+      "medio": 0.6540909090909092,
+      "sube": 0.5454545454545454
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 480,
+      "tramo": "(0.7, 0.8]",
+      "n": 16,
+      "medio": 0.745625,
+      "sube": 0.75
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 480,
+      "tramo": "(0.8, 0.9]",
+      "n": 16,
+      "medio": 0.855,
+      "sube": 0.8125
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 480,
+      "tramo": "(0.9, 1.0]",
+      "n": 53,
+      "medio": 0.9546509433962264,
+      "sube": 0.9622641509433962
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 660,
+      "tramo": "(0.0, 0.1]",
+      "n": 69,
+      "medio": 0.03873913043478261,
+      "sube": 0.028985507246376812
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 660,
+      "tramo": "(0.1, 0.2]",
+      "n": 17,
+      "medio": 0.15,
+      "sube": 0.17647058823529413
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 660,
+      "tramo": "(0.2, 0.3]",
+      "n": 10,
+      "medio": 0.2325,
+      "sube": 0.3
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 660,
+      "tramo": "(0.3, 0.4]",
+      "n": 9,
+      "medio": 0.355,
+      "sube": 0.4444444444444444
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 660,
+      "tramo": "(0.4, 0.6]",
+      "n": 12,
+      "medio": 0.49666666666666665,
+      "sube": 0.3333333333333333
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 660,
+      "tramo": "(0.6, 0.7]",
+      "n": 12,
+      "medio": 0.6608333333333333,
+      "sube": 0.4166666666666667
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 660,
+      "tramo": "(0.7, 0.8]",
+      "n": 18,
+      "medio": 0.7530555555555556,
+      "sube": 0.8888888888888888
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 660,
+      "tramo": "(0.8, 0.9]",
+      "n": 13,
+      "medio": 0.8511538461538461,
+      "sube": 0.8461538461538461
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 660,
+      "tramo": "(0.9, 1.0]",
+      "n": 77,
+      "medio": 0.9679025974025973,
+      "sube": 1.0
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 840,
+      "tramo": "(0.0, 0.1]",
+      "n": 98,
+      "medio": 0.02070408163265306,
+      "sube": 0.01020408163265306
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 840,
+      "tramo": "(0.8, 0.9]",
+      "n": 1,
+      "medio": 0.87,
+      "sube": 1.0
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 840,
+      "tramo": "(0.9, 1.0]",
+      "n": 84,
+      "medio": 0.9787916666666667,
+      "sube": 1.0
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 885,
+      "tramo": "(0.0, 0.1]",
+      "n": 251,
+      "medio": 0.007788844621513943,
+      "sube": 0.0
+    },
+    {
+      "serie": "ETH-UPDOWN-15MIN",
+      "seg": 885,
+      "tramo": "(0.9, 1.0]",
+      "n": 189,
+      "medio": 0.9917275132275132,
+      "sube": 1.0
+    },
+    {
+      "serie": "ETH-UPDOWN-5MIN",
+      "seg": 60,
+      "tramo": "(0.0, 0.1]",
+      "n": 14,
+      "medio": 0.05725,
+      "sube": 0.14285714285714285
+    },
+    {
+      "serie": "ETH-UPDOWN-5MIN",
+      "seg": 60,
+      "tramo": "(0.1, 0.2]",
+      "n": 15,
+      "medio": 0.16,
+      "sube": 0.26666666666666666
+    },
+    {
+      "serie": "ETH-UPDOWN-5MIN",
+      "seg": 60,
+      "tramo": "(0.2, 0.3]",
+      "n": 30,
+      "medio": 0.26183333333333336,
+      "sube": 0.23333333333333334
+    },
+    {
+      "serie": "ETH-UPDOWN-5MIN",
+      "seg": 60,
+      "tramo": "(0.3, 0.4]",
+      "n": 53,
+      "medio": 0.3475471698113207,
+      "sube": 0.3584905660377358
+    },
+    {
+      "serie": "ETH-UPDOWN-5MIN",
+      "seg": 60,
+      "tramo": "(0.4, 0.6]",
+      "n": 101,
+      "medio": 0.5004950495049505,
+      "sube": 0.4752475247524752
+    },
+    {
+      "serie": "ETH-UPDOWN-5MIN",
+      "seg": 60,
+      "tramo": "(0.6, 0.7]",
+      "n": 35,
+      "medio": 0.6467142857142858,
+      "sube": 0.7714285714285715
+    },
+    {
+      "serie": "ETH-UPDOWN-5MIN",
+      "seg": 60,
+      "tramo": "(0.7, 0.8]",
+      "n": 30,
+      "medio": 0.7456666666666667,
+      "sube": 0.8
+    },
+    {
+      "serie": "ETH-UPDOWN-5MIN",
+      "seg": 60,
+      "tramo": "(0.8, 0.9]",
+      "n": 21,
+      "medio": 0.8395238095238095,
+      "sube": 0.8571428571428571
+    },
+    {
+      "serie": "ETH-UPDOWN-5MIN",
+      "seg": 60,
+      "tramo": "(0.9, 1.0]",
+      "n": 17,
+      "medio": 0.9381176470588235,
+      "sube": 0.9411764705882353
+    },
+    {
+      "serie": "ETH-UPDOWN-5MIN",
+      "seg": 150,
+      "tramo": "(0.0, 0.1]",
+      "n": 149,
+      "medio": 0.032748322147651006,
+      "sube": 0.03355704697986577
+    },
+    {
+      "serie": "ETH-UPDOWN-5MIN",
+      "seg": 150,
+      "tramo": "(0.1, 0.2]",
+      "n": 18,
+      "medio": 0.14444444444444446,
+      "sube": 0.2222222222222222
+    },
+    {
+      "serie": "ETH-UPDOWN-5MIN",
+      "seg": 150,
+      "tramo": "(0.2, 0.3]",
+      "n": 28,
+      "medio": 0.25089285714285714,
+      "sube": 0.21428571428571427
+    },
+    {
+      "serie": "ETH-UPDOWN-5MIN",
+      "seg": 150,
+      "tramo": "(0.3, 0.4]",
+      "n": 16,
+      "medio": 0.34562499999999996,
+      "sube": 0.125
+    },
+    {
+      "serie": "ETH-UPDOWN-5MIN",
+      "seg": 150,
+      "tramo": "(0.4, 0.6]",
+      "n": 55,
+      "medio": 0.5073636363636363,
+      "sube": 0.5272727272727272
+    },
+    {
+      "serie": "ETH-UPDOWN-5MIN",
+      "seg": 150,
+      "tramo": "(0.6, 0.7]",
+      "n": 29,
+      "medio": 0.6505172413793103,
+      "sube": 0.7931034482758621
+    },
+    {
+      "serie": "ETH-UPDOWN-5MIN",
+      "seg": 150,
+      "tramo": "(0.7, 0.8]",
+      "n": 24,
+      "medio": 0.7577083333333333,
+      "sube": 0.7083333333333334
+    },
+    {
+      "serie": "ETH-UPDOWN-5MIN",
+      "seg": 150,
+      "tramo": "(0.8, 0.9]",
+      "n": 17,
+      "medio": 0.8511764705882353,
+      "sube": 0.8823529411764706
+    },
+    {
+      "serie": "ETH-UPDOWN-5MIN",
+      "seg": 150,
+      "tramo": "(0.9, 1.0]",
+      "n": 113,
+      "medio": 0.9648097345132743,
+      "sube": 0.9823008849557522
+    },
+    {
+      "serie": "ETH-UPDOWN-5MIN",
+      "seg": 240,
+      "tramo": "(0.0, 0.1]",
+      "n": 264,
+      "medio": 0.025573863636363638,
+      "sube": 0.015151515151515152
+    },
+    {
+      "serie": "ETH-UPDOWN-5MIN",
+      "seg": 240,
+      "tramo": "(0.1, 0.2]",
+      "n": 5,
+      "medio": 0.162,
+      "sube": 0.2
+    },
+    {
+      "serie": "ETH-UPDOWN-5MIN",
+      "seg": 240,
+      "tramo": "(0.2, 0.3]",
+      "n": 7,
+      "medio": 0.23214285714285715,
+      "sube": 0.14285714285714285
+    },
+    {
+      "serie": "ETH-UPDOWN-5MIN",
+      "seg": 240,
+      "tramo": "(0.3, 0.4]",
+      "n": 2,
+      "medio": 0.36,
+      "sube": 0.5
+    },
+    {
+      "serie": "ETH-UPDOWN-5MIN",
+      "seg": 240,
+      "tramo": "(0.4, 0.6]",
+      "n": 3,
+      "medio": 0.5166666666666667,
+      "sube": 0.3333333333333333
+    },
+    {
+      "serie": "ETH-UPDOWN-5MIN",
+      "seg": 240,
+      "tramo": "(0.6, 0.7]",
+      "n": 2,
+      "medio": 0.6775,
+      "sube": 0.5
+    },
+    {
+      "serie": "ETH-UPDOWN-5MIN",
+      "seg": 240,
+      "tramo": "(0.7, 0.8]",
+      "n": 5,
+      "medio": 0.763,
+      "sube": 0.8
+    },
+    {
+      "serie": "ETH-UPDOWN-5MIN",
+      "seg": 240,
+      "tramo": "(0.8, 0.9]",
+      "n": 6,
+      "medio": 0.855,
+      "sube": 1.0
+    },
+    {
+      "serie": "ETH-UPDOWN-5MIN",
+      "seg": 240,
+      "tramo": "(0.9, 1.0]",
+      "n": 262,
+      "medio": 0.9762480916030534,
+      "sube": 0.9923664122137404
+    },
+    {
+      "serie": "ETH-UPDOWN-5MIN",
+      "seg": 285,
+      "tramo": "(0.0, 0.1]",
+      "n": 649,
+      "medio": 0.03685053929121726,
+      "sube": 0.004622496147919877
+    },
+    {
+      "serie": "ETH-UPDOWN-5MIN",
+      "seg": 285,
+      "tramo": "(0.9, 1.0]",
+      "n": 677,
+      "medio": 0.9628227474150665,
+      "sube": 0.9970457902511078
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 120,
+      "tramo": "(0.0, 0.1]",
+      "n": 1,
+      "medio": 0.03,
+      "sube": 0.0
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 120,
+      "tramo": "(0.1, 0.2]",
+      "n": 3,
+      "medio": 0.15,
+      "sube": 0.0
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 120,
+      "tramo": "(0.2, 0.3]",
+      "n": 13,
+      "medio": 0.2603846153846154,
+      "sube": 0.3076923076923077
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 120,
+      "tramo": "(0.3, 0.4]",
+      "n": 41,
+      "medio": 0.3529268292682927,
+      "sube": 0.2926829268292683
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 120,
+      "tramo": "(0.4, 0.6]",
+      "n": 106,
+      "medio": 0.5094811320754717,
+      "sube": 0.44339622641509435
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 120,
+      "tramo": "(0.6, 0.7]",
+      "n": 43,
+      "medio": 0.6473255813953489,
+      "sube": 0.813953488372093
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 120,
+      "tramo": "(0.7, 0.8]",
+      "n": 25,
+      "medio": 0.7490000000000001,
+      "sube": 0.64
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 120,
+      "tramo": "(0.8, 0.9]",
+      "n": 4,
+      "medio": 0.8187500000000001,
+      "sube": 1.0
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 300,
+      "tramo": "(0.0, 0.1]",
+      "n": 8,
+      "medio": 0.05525,
+      "sube": 0.0
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 300,
+      "tramo": "(0.1, 0.2]",
+      "n": 13,
+      "medio": 0.1476923076923077,
+      "sube": 0.23076923076923078
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 300,
+      "tramo": "(0.2, 0.3]",
+      "n": 22,
+      "medio": 0.2540909090909091,
+      "sube": 0.13636363636363635
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 300,
+      "tramo": "(0.3, 0.4]",
+      "n": 36,
+      "medio": 0.355,
+      "sube": 0.3333333333333333
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 300,
+      "tramo": "(0.4, 0.6]",
+      "n": 70,
+      "medio": 0.5125714285714286,
+      "sube": 0.45714285714285713
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 300,
+      "tramo": "(0.6, 0.7]",
+      "n": 27,
+      "medio": 0.6592592592592593,
+      "sube": 0.6666666666666666
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 300,
+      "tramo": "(0.7, 0.8]",
+      "n": 29,
+      "medio": 0.7456896551724138,
+      "sube": 0.8275862068965517
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 300,
+      "tramo": "(0.8, 0.9]",
+      "n": 11,
+      "medio": 0.8409090909090909,
+      "sube": 0.8181818181818182
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 300,
+      "tramo": "(0.9, 1.0]",
+      "n": 13,
+      "medio": 0.9419230769230769,
+      "sube": 1.0
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 480,
+      "tramo": "(0.0, 0.1]",
+      "n": 25,
+      "medio": 0.04576,
+      "sube": 0.16
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 480,
+      "tramo": "(0.1, 0.2]",
+      "n": 18,
+      "medio": 0.16027777777777777,
+      "sube": 0.05555555555555555
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 480,
+      "tramo": "(0.2, 0.3]",
+      "n": 13,
+      "medio": 0.24346153846153845,
+      "sube": 0.38461538461538464
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 480,
+      "tramo": "(0.3, 0.4]",
+      "n": 25,
+      "medio": 0.3502,
+      "sube": 0.28
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 480,
+      "tramo": "(0.4, 0.6]",
+      "n": 48,
+      "medio": 0.5077083333333333,
+      "sube": 0.4791666666666667
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 480,
+      "tramo": "(0.6, 0.7]",
+      "n": 16,
+      "medio": 0.6590625,
+      "sube": 0.625
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 480,
+      "tramo": "(0.7, 0.8]",
+      "n": 17,
+      "medio": 0.7623529411764707,
+      "sube": 0.6470588235294118
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 480,
+      "tramo": "(0.8, 0.9]",
+      "n": 23,
+      "medio": 0.8486956521739131,
+      "sube": 0.9130434782608695
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 480,
+      "tramo": "(0.9, 1.0]",
+      "n": 24,
+      "medio": 0.96,
+      "sube": 0.9166666666666666
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 660,
+      "tramo": "(0.0, 0.1]",
+      "n": 54,
+      "medio": 0.02987037037037037,
+      "sube": 0.037037037037037035
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 660,
+      "tramo": "(0.1, 0.2]",
+      "n": 9,
+      "medio": 0.165,
+      "sube": 0.2222222222222222
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 660,
+      "tramo": "(0.2, 0.3]",
+      "n": 8,
+      "medio": 0.251875,
+      "sube": 0.125
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 660,
+      "tramo": "(0.3, 0.4]",
+      "n": 12,
+      "medio": 0.3520833333333333,
+      "sube": 0.3333333333333333
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 660,
+      "tramo": "(0.4, 0.6]",
+      "n": 21,
+      "medio": 0.509047619047619,
+      "sube": 0.2857142857142857
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 660,
+      "tramo": "(0.6, 0.7]",
+      "n": 6,
+      "medio": 0.6591666666666667,
+      "sube": 0.8333333333333334
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 660,
+      "tramo": "(0.7, 0.8]",
+      "n": 16,
+      "medio": 0.775,
+      "sube": 0.6875
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 660,
+      "tramo": "(0.8, 0.9]",
+      "n": 12,
+      "medio": 0.8454166666666666,
+      "sube": 0.9166666666666666
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 660,
+      "tramo": "(0.9, 1.0]",
+      "n": 50,
+      "medio": 0.96592,
+      "sube": 0.98
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 840,
+      "tramo": "(0.0, 0.1]",
+      "n": 91,
+      "medio": 0.01514835164835165,
+      "sube": 0.0
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 840,
+      "tramo": "(0.1, 0.2]",
+      "n": 1,
+      "medio": 0.18,
+      "sube": 0.0
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 840,
+      "tramo": "(0.2, 0.3]",
+      "n": 1,
+      "medio": 0.245,
+      "sube": 0.0
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 840,
+      "tramo": "(0.9, 1.0]",
+      "n": 82,
+      "medio": 0.9839939024390244,
+      "sube": 0.9878048780487805
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 885,
+      "tramo": "(0.0, 0.1]",
+      "n": 231,
+      "medio": 0.007798701298701298,
+      "sube": 0.0
+    },
+    {
+      "serie": "SOL-UPDOWN-15MIN",
+      "seg": 885,
+      "tramo": "(0.9, 1.0]",
+      "n": 199,
+      "medio": 0.9913492462311557,
+      "sube": 1.0
+    },
+    {
+      "serie": "SOL-UPDOWN-5MIN",
+      "seg": 60,
+      "tramo": "(0.0, 0.1]",
+      "n": 8,
+      "medio": 0.059437500000000004,
+      "sube": 0.125
+    },
+    {
+      "serie": "SOL-UPDOWN-5MIN",
+      "seg": 60,
+      "tramo": "(0.1, 0.2]",
+      "n": 7,
+      "medio": 0.1457142857142857,
+      "sube": 0.2857142857142857
+    },
+    {
+      "serie": "SOL-UPDOWN-5MIN",
+      "seg": 60,
+      "tramo": "(0.2, 0.3]",
+      "n": 19,
+      "medio": 0.26,
+      "sube": 0.3157894736842105
+    },
+    {
+      "serie": "SOL-UPDOWN-5MIN",
+      "seg": 60,
+      "tramo": "(0.3, 0.4]",
+      "n": 36,
+      "medio": 0.3630555555555556,
+      "sube": 0.3055555555555556
+    },
+    {
+      "serie": "SOL-UPDOWN-5MIN",
+      "seg": 60,
+      "tramo": "(0.4, 0.6]",
+      "n": 92,
+      "medio": 0.49168478260869564,
+      "sube": 0.44565217391304346
+    },
+    {
+      "serie": "SOL-UPDOWN-5MIN",
+      "seg": 60,
+      "tramo": "(0.6, 0.7]",
+      "n": 35,
+      "medio": 0.6524285714285715,
+      "sube": 0.7142857142857143
+    },
+    {
+      "serie": "SOL-UPDOWN-5MIN",
+      "seg": 60,
+      "tramo": "(0.7, 0.8]",
+      "n": 27,
+      "medio": 0.7512962962962964,
+      "sube": 0.7407407407407407
+    },
+    {
+      "serie": "SOL-UPDOWN-5MIN",
+      "seg": 60,
+      "tramo": "(0.8, 0.9]",
+      "n": 15,
+      "medio": 0.8480000000000001,
+      "sube": 0.8
+    },
+    {
+      "serie": "SOL-UPDOWN-5MIN",
+      "seg": 60,
+      "tramo": "(0.9, 1.0]",
+      "n": 8,
+      "medio": 0.91925,
+      "sube": 1.0
+    },
+    {
+      "serie": "SOL-UPDOWN-5MIN",
+      "seg": 150,
+      "tramo": "(0.0, 0.1]",
+      "n": 40,
+      "medio": 0.054849999999999996,
+      "sube": 0.025
+    },
+    {
+      "serie": "SOL-UPDOWN-5MIN",
+      "seg": 150,
+      "tramo": "(0.1, 0.2]",
+      "n": 20,
+      "medio": 0.13925,
+      "sube": 0.05
+    },
+    {
+      "serie": "SOL-UPDOWN-5MIN",
+      "seg": 150,
+      "tramo": "(0.2, 0.3]",
+      "n": 12,
+      "medio": 0.25,
+      "sube": 0.3333333333333333
+    },
+    {
+      "serie": "SOL-UPDOWN-5MIN",
+      "seg": 150,
+      "tramo": "(0.3, 0.4]",
+      "n": 17,
+      "medio": 0.35294117647058826,
+      "sube": 0.23529411764705882
+    },
+    {
+      "serie": "SOL-UPDOWN-5MIN",
+      "seg": 150,
+      "tramo": "(0.4, 0.6]",
+      "n": 34,
+      "medio": 0.49691176470588233,
+      "sube": 0.4411764705882353
+    },
+    {
+      "serie": "SOL-UPDOWN-5MIN",
+      "seg": 150,
+      "tramo": "(0.6, 0.7]",
+      "n": 25,
+      "medio": 0.6446,
+      "sube": 0.72
+    },
+    {
+      "serie": "SOL-UPDOWN-5MIN",
+      "seg": 150,
+      "tramo": "(0.7, 0.8]",
+      "n": 8,
+      "medio": 0.75625,
+      "sube": 0.875
+    },
+    {
+      "serie": "SOL-UPDOWN-5MIN",
+      "seg": 150,
+      "tramo": "(0.8, 0.9]",
+      "n": 18,
+      "medio": 0.86,
+      "sube": 0.8888888888888888
+    },
+    {
+      "serie": "SOL-UPDOWN-5MIN",
+      "seg": 150,
+      "tramo": "(0.9, 1.0]",
+      "n": 47,
+      "medio": 0.9551063829787234,
+      "sube": 0.9787234042553191
+    },
+    {
+      "serie": "SOL-UPDOWN-5MIN",
+      "seg": 240,
+      "tramo": "(0.0, 0.1]",
+      "n": 129,
+      "medio": 0.021527131782945737,
+      "sube": 0.007751937984496124
+    },
+    {
+      "serie": "SOL-UPDOWN-5MIN",
+      "seg": 240,
+      "tramo": "(0.2, 0.3]",
+      "n": 1,
+      "medio": 0.21000000000000002,
+      "sube": 0.0
+    },
+    {
+      "serie": "SOL-UPDOWN-5MIN",
+      "seg": 240,
+      "tramo": "(0.7, 0.8]",
+      "n": 3,
+      "medio": 0.7683333333333334,
+      "sube": 1.0
+    },
+    {
+      "serie": "SOL-UPDOWN-5MIN",
+      "seg": 240,
+      "tramo": "(0.8, 0.9]",
+      "n": 1,
+      "medio": 0.8200000000000001,
+      "sube": 1.0
+    },
+    {
+      "serie": "SOL-UPDOWN-5MIN",
+      "seg": 240,
+      "tramo": "(0.9, 1.0]",
+      "n": 140,
+      "medio": 0.9809178571428571,
+      "sube": 0.9928571428571429
+    },
+    {
+      "serie": "SOL-UPDOWN-5MIN",
+      "seg": 285,
+      "tramo": "(0.0, 0.1]",
+      "n": 165,
+      "medio": 0.010163636363636364,
+      "sube": 0.012121212121212121
+    },
+    {
+      "serie": "SOL-UPDOWN-5MIN",
+      "seg": 285,
+      "tramo": "(0.9, 1.0]",
+      "n": 122,
+      "medio": 0.9882377049180328,
+      "sube": 1.0
+    }
+  ],
+  "estudio": "Estudio 62 — el favorito dentro de la ventana en OKX (BTC 5 min, segundo 60)",
+  "ventanas": [
+    "2026-11-12 00:00:00+00:00",
+    "2026-12-12 00:00:00+00:00"
+  ],
+  "git_sha": "58bc257a1eba8e5aaa7e3f858a6641538075cd6c"
+}
