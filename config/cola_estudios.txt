@@ -4,6 +4,7 @@
 # guarda results/ en la rama y la mueve a «hechas»; si aún no se puede evaluar (código 3), la deja y la repite.
 # Regla: añadir una orden aquí solo DESPUÉS de los commits del pre-registro y del código (docs/01).
 [pendientes]
+tbot research study62
 [hechas]
 tbot research study33  # ok 2026-10-29 18:03 UTC
 tbot research study48  # ok 2026-11-04 12:24 UTC

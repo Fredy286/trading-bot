@@ -2331,3 +2331,48 @@ muestra.
   programas que calificarán los estudios en enero y los tapé todos. No había errores en los criterios.
 - Los dos programas nuevos de la rutina (Estudios 29 y 69) también están bien; solo les faltaban pruebas.
 - Nada cambió en las señales ni en los modelos. No abrí ningún resultado sellado. Solo demo; no operes con dinero real.
+
+## 2026-12-13 (autónoma)
+
+**Tema del día (domingo):** resumen semanal (2026-12-07 → 12-13) y repriorización de docs/10. Además, la tarea con fecha:
+**Estudio 62 en la cola** (evaluación única desde hoy).
+
+**Preparación:** sin ramas `claude/rutina-*` pendientes; cola vacía y todo lo hecho ya documentado. GitHub en verde
+(últimas corridas de cola, vigilancia, integración, pruebas y registro diario: «success»; todos los flujos activos).
+`tbot registro faltantes`: código 0, las 12 carpetas con sus 47 días (2026-10-26 → 12-11). `tbot okx cobertura`:
+código 0, última ventana hace 2,3 h; en 7 días ~89,7 % con foto, solo el hueco ya anotado del 2026-12-07/08
+(204 ventanas); sin huecos nuevos. Vigilancia de canales: último guardado 2026-12-12 23:59 UTC.
+
+**Estudio 62:** se añadió `tbot research study62` a [pendientes] de `config/cola_estudios.txt` (su código se niega a
+correr antes de hoy y una segunda vez). No se ejecutó aquí ni se unió ninguna foto con su resultado: lo evalúa la cola
+de GitHub (la integración de esta rama la dispara) y se documenta mañana.
+
+**Resumen de la semana**
+- **Sin estudio nuevo de estrategia** (quinta semana). Lo leído (lunes y martes, detalle y fuentes en sus entradas):
+  reversión de 15 min en cripto (https://arxiv.org/pdf/2608.21888), variante de lo ya probado; Polymarket y Kalshi:
+  gana una minoría rápida (*maker*), nada que copiar.
+- **Evaluadores de las confirmaciones escritos esta semana** (antes de ver datos, con pruebas sintéticas): 35 (lunes),
+  52 (martes), 19 (miércoles, integrado esa noche con las reglas comunes), 29 (jueves) y 69 (sábado). Quedan 8: 12,
+  14, 15, 40, 43, 44, 46 y 68, más la decisión sobre H16a.
+- **Calidad:** dos revisiones independientes (sesiones locales del 12-05 → 08 y del 12-12; docs/04, ítems 62–68):
+  sin errores de criterio, pero las pruebas no protegían bordes (un solo criterio en contra, el reloj y los valores por
+  defecto con que llama la cola, el primer y el último día de cada muestra). Se taparon (869 pruebas). Probado en
+  GitHub: cortar un paso de la cola detiene la orden y el guardado no pisa una evaluación ya subida.
+- **Canales (viernes, tabla hasta el 12-09, sin veredicto):** ninguno con límite inferior sobre el 50 %.
+- **Registro (solo conteos, 47 días):** gran bot frente a su base: OKX 5 min 2 105 / 1 368; OKX 15 min 1 262 / 771;
+  blitz 1 817 / 431. Aciertos sellados hasta el 2027-01-19.
+
+**Pruebas:** `python -m pytest -q` en verde antes de subir (código 0; algunas omitidas, como siempre).
+
+**Próximas fechas**
+- 2026-12-14 (lunes): documentar el resultado del Estudio 62.
+- Antes del 2027-01-18: evaluadores 12, 14, 15, 40, 43, 44, 46 y 68; decisión sobre H16a.
+- 2027-01-12: horario del blitz en IQ Option (Fredy). 2027-01-19: confirmaciones y apertura del registro.
+  2027-01-31: veredicto de los canales. Febrero de 2027: `study29` cuando HistData publique enero.
+
+**Para Fredy**
+- Semana de orden: dejé listos 5 «programas de calificación» más para las pruebas finales de enero; faltan 8.
+- Dos revisiones independientes no hallaron errores en los criterios; solo pruebas flojas, ya reforzadas.
+- Hoy se lanza, una sola vez, la prueba de OKX «comprar al favorito al minuto 1»; mañana te cuento el resultado.
+- Todo lo automático funciona: 47 de 47 días registrados. No abrí ningún resultado sellado.
+- Sin ideas nuevas que valieran una prueba esta semana. Solo demo; no operes con dinero real.

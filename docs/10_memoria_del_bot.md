@@ -414,6 +414,15 @@ Estado hoy:
   43, 44 y 46 (registro del blitz y precio compuesto); 68 (registro `granblitz`). Plazo: antes del 2027-01-18. Prioridad: los de registro sellado (ya tienen sus datos guardados), luego
   los que dependen de descargas.
 
+Repriorización del 2026-12-13: sin cambios de orden. Arriba siguen los **8 evaluadores que faltan** (12, 14, 15, 40,
+43, 44, 46 y 68) y la decisión sobre H16a, con plazo fijo 2027-01-18: quedan 5 semanas, así que hace falta casi uno
+por día hábil de rutina (prioridad: los de registro sellado 43, 44, 46 y 68; luego 12, 14, 15 y 40, que descargan
+datos). Hoy se añadió `tbot research study62` a la cola (evaluación única); **mañana (lunes 2026-12-14) la rutina
+lo documenta** al pie de su pre-registro (tabla, veredicto, informativos y lectura honesta; si pasa, pre-registrar la
+confirmación con ventanas posteriores al 2026-12-11; si no, cerrar la idea del favorito en OKX). Si la orden siguiera
+en [pendientes] o en [hechas] con «FALLÓ», revisar la cola en GitHub antes de nada. Quinta semana sin estudio nuevo de
+estrategia: no se fuerza.
+
 Repriorización del 2026-12-06: arriba de todo, **escribir los evaluadores de las confirmaciones** que faltan (uno
 por día de rutina; lista arriba), porque su plazo es fijo (2027-01-18) y escribirlos con los datos a la vista sería un
 riesgo. Tercera semana sin estudio nuevo: las búsquedas solo dieron variantes de lo ya probado o cosas que no se pueden
