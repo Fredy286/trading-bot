@@ -35,3 +35,12 @@ def test_pauses_and_config(tmp_path):
     f.write_text(json.dumps({**hi.PRUDENTE, "confirmado_por_usuario": True}))
     assert hi.cargar(f)["confirmado_por_usuario"] and hi.cargar(tmp_path / "no.json") == hi.PRUDENTE
     assert hi.cargar()["zona"] == "UTC"  # el del repo
+
+
+def test_pausa_que_cruza_la_medianoche_utc():
+    """Revisión del 2026-12-14: una pausa 23:30 → 00:15 se ignoraba sin aviso (desde > hasta)."""
+    h = {**hi.PRUDENTE, "pausas": [{"desde": "23:30", "hasta": "00:15"}]}
+    v = pd.DatetimeIndex(["2026-11-03 23:20", "2026-11-03 23:25", "2026-11-03 23:50", "2026-11-04 00:10",
+                          "2026-11-04 00:14", "2026-11-04 00:20"], tz="UTC")
+    # contrato = [t+1, t+4]: 23:21–23:24 libre; 23:26–23:29 libre; 23:51 en pausa; 00:11 en pausa; 00:15–00:18 libre
+    assert list(hi.abierto_vec(v, h)) == [True, True, False, False, True, True]

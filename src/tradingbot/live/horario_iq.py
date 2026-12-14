@@ -55,7 +55,9 @@ def abierto_vec(velas, horario: dict | None = None) -> np.ndarray:
     ok = (a >= abre) & (b <= cierra)
     for p in h.get("pausas", []):  # pausas diarias en UTC [desde, hasta)
         d0, d1 = _min(p["desde"]), _min(p["hasta"])
-        for dia in range(7):
+        if d1 <= d0:  # cruza la medianoche UTC (p. ej. 23:30 → 00:15): termina al día siguiente (2026-12-14)
+            d1 += 1440
+        for dia in range(-1, 8):  # también la del domingo que sigue en el lunes 00:00 y la semana siguiente
             p0, p1 = dia * 1440 + d0, dia * 1440 + d1
             ok &= ~((a < p1) & (b > p0))
     return ok

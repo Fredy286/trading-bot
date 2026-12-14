@@ -319,7 +319,9 @@ Estado hoy:
   abajo: paridad sin redondeos, días perdidos y código 3; la revisión independiente (regla 5; docs/04, ítem 68) pidió
   pruebas de sus criterios con bordes calculados a mano (regla 4) y anotar su semilla, 19 (regla 1): hecho; una
   segunda verificación, el 2026-12-12, halló 15 huecos más y quedaron cubiertos), 35 (`study35`, 2026-12-07), 49, 52 (`study52`, 2026-12-08), 55
-  (2026-12-05), 56, 58, 60, 62, 64, 69 (`study69 --mirada enero|abril`, 2026-12-12: mismo código que el 64 con el
+  (2026-12-05), 56, 58, 60, 62, 64, 68 (`study68 --mirada enero|abril`, 2026-12-14, rutina: H68 y H68-ab juntas,
+  semillas 68/69, marcas del registro, miradas por hipótesis como el 72; nota de procedimiento en docs/01; 23 pruebas;
+  revisión independiente: ver docs/09 del 2026-12-14), 69 (`study69 --mirada enero|abril`, 2026-12-12: mismo código que el 64 con el
   registro `gran15`, semilla 69; nota de procedimiento en docs/01, al final de «Estudios 68 y 69»; revisión independiente
   del mismo día: ninguna diferencia que cambie un veredicto; las ~10 mutaciones que sobrevivían ahora mueren con 5 pruebas
   nuevas. Anotado, sin cambio: la ventana de las 00:00 del 2026-10-26 la escribe el archivo del 2026-10-25, que no
@@ -415,8 +417,12 @@ Estado hoy:
 - **SIN comando de evaluación todavía (escribir uno por día hábil de rutina, siguiendo su pre-registro al pie de la
   letra, con pruebas sintéticas y sin abrir el registro):** 12, 14 y 15 (velas de Binance posteriores al 2026-10-25,
   por la cola de GitHub); 40 (Deriv);
-  43, 44 y 46 (registro del blitz y precio compuesto); 68 (registro `granblitz`). Plazo: antes del 2027-01-18. Prioridad: los de registro sellado (ya tienen sus datos guardados), luego
+  43, 44 y 46 (registro del blitz y precio compuesto). (El 68 quedó hecho el 2026-12-14.) Plazo: antes del 2027-01-18. Prioridad: los de registro sellado (ya tienen sus datos guardados), luego
   los que dependen de descargas.
+
+Nota del 2026-12-14 (lunes): Estudio 62 documentado (NO PASA; idea cerrada; queda la 1e, prioridad baja). Evaluador
+del 68 escrito. Quedan 7 (12, 14, 15, 40, 43, 44, 46) y H16a, con 5 semanas: siguiente, 44 (registro `blitz` sellado;
+H44a/H44c y sus «-ab», más H44b), luego 46 y 43.
 
 Repriorización del 2026-12-13: sin cambios de orden. Arriba siguen los **8 evaluadores que faltan** (12, 14, 15, 40,
 43, 44, 46 y 68) y la decisión sobre H16a, con plazo fijo 2027-01-18: quedan 5 semanas, así que hace falta casi uno

@@ -461,6 +461,9 @@ BIAS).
 
 ## Fuentes
 
+- Sesgo del favorito (2026-12-14, solo resúmenes): https://arxiv.org/pdf/2609.12878 ; https://arxiv.org/html/2602.19520v1 ;
+  https://arxiv.org/pdf/2610.13593 ; https://www2.gwu.edu/~forcpgm/2026-001.pdf
+
 - Efecto del cuarto de hora: https://arxiv.org/abs/2607.09426 ; microestructura explicable: https://arxiv.org/abs/2602.00776 ;
   descubrimiento de precio CME/Binance: https://arxiv.org/abs/2506.08718
 
@@ -595,3 +598,24 @@ del buscador y de noticias que citan los trabajos.
   - refuerza el aviso del Estudio 59: en los mercados «sube/baja» la contraparte suele ser esa minoría informada; la
     respuesta para OKX la da el Estudio 56 (libro grabado), no una búsqueda más.
 - Darwinex, eToro y Myfxbook: la búsqueda no dio nada nuevo frente a las secciones 3b y 3c.
+
+## 3u. Sesgo del favorito en mercados de predicción y microestructura, 5.ª pasada del lunes (2026-12-14, solo resúmenes del buscador)
+
+arXiv no se pudo abrir desde la nube (el dominio no resuelve); todo lo de abajo sale de los resúmenes del buscador.
+- **Cardozo y Rivero-Wildemauwe, *The Favorite-Longshot Bias in Prediction Markets: Evidence from Polymarket*** (arXiv
+  2609.12878, septiembre de 2026; https://arxiv.org/pdf/2609.12878): 588 millones de operaciones. En **cripto** y
+  política el sesgo es de dos lados: los contratos baratos pierden ~13–15 % y los favoritos ganan «poco» (sin cifra
+  en el resumen); en deportes no. No separa los contratos de 5 o 15 min. **Lectura:** coincide con el Estudio 62 de
+  hoy: en OKX, al precio medio, el favorito de BTC 5 min al minuto 1 ganó +0,006 por contrato (casi nada), y al
+  precio real del libro −0,029. El sesgo, si existe, es más pequeño que el diferencial.
+- **Le, descomposición de la calibración** (arXiv 2602.19520, febrero de 2026; https://arxiv.org/html/2602.19520v1):
+  el sesgo crece con el tiempo que falta para el cierre; Polymarket mejor calibrado que Kalshi. Lo nuestro (5 min) es
+  el extremo corto, donde se espera el sesgo mínimo: coherente con el 62.
+- **Sesgo variable en el tiempo, mercados de clima de Polymarket** (arXiv 2610.13593; https://arxiv.org/pdf/2610.13593):
+  el favorito queda **sobrevalorado** en las últimas 1–12 h, al revés que en cripto. Otra categoría; nada que probar.
+- **Bürgi, Deng y Whelan (Kalshi)** y **GWU 2026-001** (https://www2.gwu.edu/~forcpgm/2026-001.pdf): ya anotados en 3g;
+  el sesgo pesa más para quien toma la orden (*taker*). Refuerza la idea 1d (OKX como *maker*), que sigue sin datos.
+- Microestructura (orden de flujo a 1 min en BTC): solo salieron trabajos ya anotados (2602.00776, 2607.09426) y un
+  documento de trabajo de un autor con 3 días de datos (sin valor como evidencia).
+
+**Conclusión:** ningún estudio nuevo. Lo leído explica el resultado del Estudio 62 en vez de abrir otra vía.

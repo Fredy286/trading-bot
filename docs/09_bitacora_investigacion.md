@@ -2376,3 +2376,46 @@ de GitHub (la integración de esta rama la dispara) y se documenta mañana.
 - Hoy se lanza, una sola vez, la prueba de OKX «comprar al favorito al minuto 1»; mañana te cuento el resultado.
 - Todo lo automático funciona: 47 de 47 días registrados. No abrí ningún resultado sellado.
 - Sin ideas nuevas que valieran una prueba esta semana. Solo demo; no operes con dinero real.
+
+## 2026-12-14 (autónoma)
+
+**Tema del día (lunes):** literatura y microestructura. Tarea con fecha primero: **documentar el Estudio 62**.
+
+**Preparación:** sin ramas `claude/rutina-*` pendientes. Cola: `tbot research study62` en [hechas] («ok 2026-12-13 12:19
+UTC»); nada en [pendientes]. GitHub en verde (cola, registro diario, integración y vigilancia: «success»; libro de OKX
+grabando). `tbot registro faltantes`: código 0, 48 días en cada carpeta. `tbot okx cobertura`: código 0, última ventana
+hace 3,1 h; solo el hueco ya anotado del 2026-12-07/08 (204 ventanas); sin huecos nuevos.
+
+**Estudio 62 (evaluación única, aplicado mecánicamente): NO PASA** (tabla y lectura en docs/01). 3 924 compras del
+favorito de BTC 5 min en OKX al segundo 60 (~131/día; cobertura 95,3 %): el favorito ganó 70,3 % pero costó 0,723 de
+media → −0,029 por contrato (cuantil 5 % −0,041; p ≈ 1). Al precio medio, +0,006. OKX está bien calibrado al minuto 1.
+Idea cerrada. *Post hoc* y sin peso: a 0,97 al final de la ventana el favorito ganó ~99 % (idea 1e, prioridad baja, solo
+con datos posteriores al 2026-12-11 y midiendo el precio de compra real).
+
+**Evaluador del Estudio 68** (gran bot del blitz, H68 y H68-ab), escrito ANTES de ver datos y sin abrir `granblitz`:
+- nota de procedimiento en docs/01 (commit propio, antes del código);
+- `tbot research study68 --mirada enero|abril`; mismas reglas que 64/69/72;
+- 23 pruebas sintéticas; de los cambios sembrados (semillas, α, umbrales, empate, duplicados, filtro de horario, bordes
+  del viernes y de la apertura, veredictos, consecuencia, marcas) ninguno queda en verde;
+- revisión independiente (regla 5): **sin diferencias de criterio** con el pre-registro. Halló 2 fallos latentes
+  (pausa del horario de IQ que cruza la medianoche; registro vacío) y 8 cambios sembrados que las pruebas no
+  detectaban: todo corregido con su prueba (docs/04, ítem 69).
+Quedan 7 evaluadores (12, 14, 15, 40, 43, 44, 46) y la decisión de H16a; plazo 2027-01-18. Mañana: el 44.
+
+**Literatura (solo resúmenes del buscador; arXiv no resuelve desde la nube):** sesgo del favorito en Polymarket
+(https://arxiv.org/pdf/2609.12878: en cripto, favoritos con ganancia pequeña), calibración según el plazo
+(https://arxiv.org/html/2602.19520v1: el sesgo crece con el tiempo hasta el cierre, mínimo en 5 min) y clima
+(https://arxiv.org/pdf/2610.13593). Explican el resultado del 62; **ningún estudio nuevo** (detalle en docs/06, 3u).
+Microestructura a 1 min: solo trabajos ya anotados.
+
+**Pruebas:** `python -m pytest -q` en verde antes de subir.
+
+**Próximas fechas:** antes del 2027-01-18, 7 evaluadores y H16a; 2027-01-12, horario del blitz en IQ Option (Fredy);
+2027-01-19, confirmaciones y apertura del registro; 2027-01-31, veredicto de los canales.
+
+**Para Fredy**
+- La prueba de OKX «comprar al favorito al minuto 1» NO funciona: el favorito gana justo lo que cuesta, y al pagar
+  el precio real se pierden unos 3 centavos por contrato. Idea cerrada.
+- Dejé listo otro «programa de calificación» para enero (el del gran bot del blitz); una revisión independiente no
+  halló errores de criterio y tapé los huecos que vio. Faltan 7.
+- Nada cambió en las señales ni en los modelos. No abrí ningún resultado sellado. Solo demo; no operes con dinero real.

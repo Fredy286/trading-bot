@@ -599,6 +599,13 @@ def cmd_research_study64(a) -> int:
     return 0
 
 
+def cmd_research_study68(a) -> int:
+    from .research import study68
+
+    study68.run(a.mirada)
+    return 0
+
+
 def cmd_research_study69(a) -> int:
     from .research import study69
 
@@ -1359,6 +1366,10 @@ def build_parser() -> argparse.ArgumentParser:
                                      "desde el 2027-04-27)")
     x.add_argument("--mirada", choices=["enero", "abril"], required=True)
     x.set_defaults(func=cmd_research_study64)
+    x = r.add_parser("study68", help="Estudio 68: confirmación del gran bot del blitz de BTC, H68 y H68-ab (enero: "
+                                     "desde el 2027-01-19; abril: desde el 2027-04-27)")
+    x.add_argument("--mirada", choices=["enero", "abril"], required=True)
+    x.set_defaults(func=cmd_research_study68)
     x = r.add_parser("study69", help="Estudio 69: confirmación del gran bot de OKX 15 min (enero: desde el "
                                      "2027-01-19; abril: desde el 2027-04-27)")
     x.add_argument("--mirada", choices=["enero", "abril"], required=True)
