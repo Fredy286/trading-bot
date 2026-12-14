@@ -5518,6 +5518,39 @@ evaluador (`tbot research study69 --mirada enero|abril`) usa por eso el MISMO c�
   antes de la fecha, «ya se evaluó» o «ya pasó en enero» → error.
 Ningún criterio de aprobación cambia.
 
+**Nota de procedimiento del Estudio 68 (2026-12-14, rutina; ANTES de escribir su evaluador y sin abrir
+`results/registro/granblitz/`, sellado hasta el 2027-01-19).** Cubre H68 y H68-ab (enmienda del 2026-11-15, «Enmienda 2
+al Estudio 44 y enmiendas a los Estudios 46 y 68»). El evaluador (`tbot research study68 --mirada enero|abril`) usa
+los mismos criterios y el mismo remuestreo que el 64 (`study63._boot_semanas`). Lo que el pre-registro no fija,
+elegido así:
+- **cuantil α unilateral** de la ganancia total del gran bot y de ΔG (gran bot − p42, pareado por fila), 10 000
+  remuestreos por semanas ISO; α = 0,01 en enero y 0,04 en abril; **semilla 68** para la ganancia y **69** para ΔG
+  (la convención del 64: semilla + 1), en H68 y en H68-ab;
+- **quién opera:** las marcas `senal_gran` y `senal_base` que escribió el registro (`gran_bot.filas_blitz`: EV con
+  pago 0,86, empate reembolsado y el q del modelo congelado ≥ 0,02, calculado con las p EXACTAS). No se recalcula con
+  las p redondeadas a 5 decimales que guarda el registro (registro de errores, ítem 67). Informativo: cuántas filas
+  cambiarían de marca si se recalculara con las redondeadas;
+- **lado:** CALL si p ≥ 0,5 (como `filas_blitz` y `study66.politica`); **ganancia:** +0,86 si el lado coincide con el
+  `resultado` (compuesto de 3 bolsas a 3 min), −1 si no, 0 si `resultado` = 0 (empate);
+- **filas:** `vela` en [2026-10-26, fin de la mirada), sin duplicados por vela (se queda la primera). Las filas sin
+  `resultado` no cuentan y se informan (`sin_resultado`, del gran bot y de la base). El registro solo guarda velas
+  donde opera alguno de los dos; las demás valen 0 para ambos, así que la suma y ΔG no cambian;
+- **H68-ab:** las mismas filas con `horario_iq.abierto_vec` (compra en t + 1 min y vencimiento en t + 4 min dentro del
+  horario) y el horario de `config/horario_iq_blitz.json` tal como esté el día de la evaluación (congelado desde el
+  2027-01-12; si no existe, el prudente);
+- **miradas, por hipótesis (como el Estudio 72):** enero evalúa H68 y H68-ab; abril, solo las que no pasaron en enero;
+  si las dos pasaron, abril sale con error («no hay más miradas»); abril sin el informe de enero → código 3;
+- **veredicto de cada una:** PASA / «sigue hasta abril» (en enero) / «SIN CONCLUSIÓN (menos de 300 operaciones)» /
+  NO PASA. El informe dice además si se cumple la consecuencia práctica (H68 **y** H68-ab aprobadas, en cualquier
+  mirada: usar el gran bot en lugar de p42 en la práctica del blitz, solo demo);
+- **informativo** (no decide): horas cerradas (lo mismo fuera del horario), por día de la semana (UTC), viernes de
+  17:00 a 22:00 de Bogotá (velas de decisión del viernes 22:00 al sábado 02:59 UTC), la primera hora tras la apertura
+  semanal del horario congelado (compra en [apertura, apertura + 60 min)) y el horario del usuario (02–06 UTC);
+- **días:** antes se comprueba que estén todos los días de `granblitz` (los declarados perdidos por la regla mecánica
+  cuentan como registrados y sin señales, no se leen y el informe los lista); códigos de salida como el resto de las
+  miradas: «todavía no» → 3; antes de la fecha, «ya se evaluó» o «no hay más miradas» → error.
+Ningún criterio de aprobación cambia.
+
 
 ## Estudio 70 — margen 0 los sábados y domingos (UTC) en el gran bot de OKX 5 min (pre-registro, 2026-11-15, ANTES de abrir `results/registro/gran5/`, sellado hasta el 2027-01-19, y de calcular ningún acierto posterior al 2026-10-25)
 
