@@ -5167,6 +5167,32 @@ fotos del segundo 60 de 204 ventanas, del 2026-12-07 09:10 al 2026-12-08 02:05 U
 errores 66). Del 2026-11-11 13:45 al 2026-12-08 13:40 UTC hay foto en el 94,8 % de las ventanas (7 373 de 7 776). La
 evaluación única del 2026-12-13 no cambia; la cobertura se informa frente a 8 640 ventanas.
 
+### Resultado del Estudio 62 (evaluación única: cola de GitHub, 2026-12-13 12:19 UTC; documentado el 2026-12-14, aplicado mecánicamente): **NO PASA**
+
+Archivo: `results/estudio62/resultado.json` (código en `58bc257`). Ventanas 2026-11-12 00:00 → 2026-12-11 23:55 UTC.
+Cobertura: foto del segundo 60 en 8 237 de 8 640 ventanas (95,3 %); 2 favoritas sin resultado oficial (excluidas).
+
+| | Operaciones | Acierto del favorito | Precio medio pagado | Ganancia media por contrato | Cuantil 5 % (remuestreo por días) | p | Veredicto |
+|---|---|---|---|---|---|---|---|
+| H62 | 3 924 (~131/día) | 70,26 % | 0,7227 | **−0,0288** | −0,0411 | 0,99997 | **NO PASA** (criterios 2 y 3) |
+
+**Informativo:**
+- al precio medio (sin pagar el diferencial): +0,0058 por contrato. El diferencial y la comisión se comen todo;
+- por tramo de precio: 0,60–0,70: 63,7 % (1 839; −0,024; al medio +0,010); 0,70–0,80: 71,6 % (1 369; −0,045; al
+  medio −0,010); 0,80–0,90: 84,6 % (716; −0,009; al medio +0,025);
+- horario del usuario (02–06 UTC): 692 operaciones, 74,0 % con precio medio 0,727, +0,004 (*post hoc*, sin peso);
+- calibración de OKX, BTC 5 min al segundo 60 (diferencial ≤ 0,10): el precio medio coincide con la frecuencia real en
+  casi todos los tramos (0,65 → 65,2 %; 0,75 → 74,7 %; 0,85 → 88,7 % en 274; 0,93 → 100 % en 70). Al final de la
+  ventana (segundos 240 y 285, precios 0,97) el favorito gana 98,9–99,9 %: un sesgo de favorito pequeño en precios
+  extremos, visto *post hoc* y sin medir aquí el diferencial que habría que pagar en esos segundos.
+
+**Lectura honesta:** el favorito gana casi exactamente lo que dice su precio; OKX está bien calibrado al minuto 1. El
+sesgo del favorito que se veía en Polymarket (Estudio 59, *post hoc*) no aparece aquí, y comprando al precio real del
+libro se pierden ~3 centavos por contrato. Hubo muchas más operaciones de las previstas (131/día frente a ~70), así que
+la prueba tenía potencia de sobra: no es falta de muestra. **Consecuencia (según el pre-registro): el sesgo del favorito
+no sirve en OKX; no se hace confirmación.** El sesgo en precios extremos al final de la ventana queda solo como idea para
+datos nuevos (posteriores al 2026-12-11), con su propio pre-registro y midiendo el precio de compra real.
+
 ### Resultado del Estudio 61 (2026-11-11, aplicado mecánicamente): Solana NO PASA en OKX
 
 | Hipótesis | Operaciones | Acierto [Wilson 95 %] | p | EV por acción [IC 97,5 %] | Meses con EV > 0 | Veredicto |

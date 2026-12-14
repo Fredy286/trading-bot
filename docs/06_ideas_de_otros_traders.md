@@ -178,7 +178,7 @@ explota cada uno:
 
 | Bot (GitHub) | Qué hace | Qué medimos |
 |---|---|---|
-| AllAboutAI-YT/polymarket_bot_beginner; jmazzini/5m-poly-bot | Compra el lado que va ganando en los últimos segundos | En Polymarket (marzo–mayo de 2026) el favorito gana más de lo que dice su precio: +6 a +11 puntos con 15 s por delante (*post hoc*, docs/01, nota del Estudio 59). En OKX, dentro de la ventana casi no hay libro (0,97/0,03): se está midiendo |
+| AllAboutAI-YT/polymarket_bot_beginner; jmazzini/5m-poly-bot | Compra el lado que va ganando en los últimos segundos | En Polymarket (marzo–mayo de 2026) el favorito gana más de lo que dice su precio: +6 a +11 puntos con 15 s por delante (*post hoc*, docs/01, nota del Estudio 59). En OKX, dentro de la ventana casi no hay libro (0,97/0,03). **Estudio 62 (BTC 5 min, segundo 60): NO PASA**: el favorito gana lo que dice su precio (70,3 % pagando 0,723) y al precio real se pierde −0,029 por contrato |
 | Novals83/5min-btc-polymarket | Entra con ~2 min por delante si BTC ya se movió 70–100 USD | Es el mismo sesgo del favorito, más temprano (+3 a +4 puntos a los 150–240 s en Polymarket) |
 | dearolaf/Polymarket-BTC-5Minutes-Trading-Bot; Josh-Alot/polymarket_5min_bot | Velas y libro de Coinbase o Binance para adivinar la dirección antes de la ventana | Es lo que hace nuestro modelo. **Estudio 59:** al abrir la ventana, Polymarket ya cobraba casi toda esa información (0,555 por un lado que acierta 56,8 %) |
 | AI-Degen-69/polymarket-btc-updown-bot | Kelly para el tamaño de apuesta | No cambia la ganancia esperada; ya está en docs/08 (P5) |
@@ -224,6 +224,8 @@ los resúmenes del buscador, sin cifras de rentabilidad verificadas.
   contratos de 5 min de cripto. **Lectura:** apoya la lógica del Estudio 62 (comprar al favorito dentro de la ventana de
   OKX), ya pre-registrado; no se cambia nada. Y recuerda que en OKX compramos como *taker*: la parte que gana en esos
   mercados es la que deja órdenes esperando (anotado como idea 1d en docs/10, sin estudio).
+  **Resultado del Estudio 62 (2026-12-13): NO PASA.** En OKX, al minuto 1 de BTC 5 min, no hay sesgo del favorito
+  (calibración casi perfecta); comprando como *taker* se pierden ~3 centavos por contrato.
 
 ## 3h. Hyperliquid: el único historial de traders verificado al 100 % (2026-11-17, solo resúmenes)
 

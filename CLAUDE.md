@@ -380,8 +380,8 @@ Fase 2 y bajo condiciones estrictas, ejecutar automáticamente.
      nunca con los valores redondeados que el registro guarda (docs/04, ítem 67; precisión en docs/01). Revisión
      independiente (2026-12-09 → 12-12; docs/04, ítem 68): sin errores de criterio; pruebas reforzadas en 19, 29, 69, 72
      y en los días perdidos de todos (bordes a mano, «pasa» con un solo criterio en contra, `run()` como la cola).
-   - **Estudio 62 (2026-12-13):** `tbot research study62` en la cola de GitHub (evaluación única); documentarlo el
-     2026-12-14. Faltan 8 evaluadores (12, 14, 15, 40, 43, 44, 46, 68) y la decisión sobre H16a antes del 2027-01-18.
+   - **Estudio 62 (2026-12-13, evaluación única): NO PASA.** 3 924 operaciones; el favorito gana 70,3 % pagando 0,723:
+     −0,029 por contrato (OKX bien calibrado al minuto 1). Idea del favorito en OKX cerrada. Faltan 8 evaluadores (12, 14, 15, 40, 43, 44, 46, 68) y la decisión sobre H16a antes del 2027-01-18.
    - **Revisiones adversarias del 2026-12-05 → 12-08 (docs/04, ítems 62–66; notas comunes al final de docs/01):**
      - el evaluador del 55 se corrigió antes de abrir el registro: intervalo BILATERAL de 97,5 %, como el 54;
      - 49 y 58 ya no evalúan dos veces; con la muestra incompleta solo dan el conteo, y amplían de 7 en 7 días;
