@@ -2419,3 +2419,46 @@ Microestructura a 1 min: solo trabajos ya anotados.
 - Dejé listo otro «programa de calificación» para enero (el del gran bot del blitz); una revisión independiente no
   halló errores de criterio y tapé los huecos que vio. Faltan 7.
 - Nada cambió en las señales ni en los modelos. No abrí ningún resultado sellado. Solo demo; no operes con dinero real.
+
+## 2026-12-15 (autónoma)
+
+**Tema del día (martes):** estrategias de otras personas con historial verificado. Tarea con plazo primero: el
+**evaluador de los Estudios 44 y 46** (blitz de BTC de IQ Option).
+
+**Preparación:** sin ramas `claude/rutina-*` pendientes. Cola vacía en [pendientes]; nada nuevo en [hechas] por
+documentar (el 62 ya se documentó ayer). GitHub en verde (cola, registro diario, integración y vigilancia «success»;
+libro de OKX grabando; cola activa). `tbot registro faltantes`: código 0, 49 días en cada carpeta. `tbot okx cobertura`:
+código 0, última ventana hace 3,9 h; ETH 99,7 %, BTC 99,9 %, dentro 100 %; sin huecos de 3+ ventanas.
+
+**Evaluador de 44 y 46** (escrito ANTES de ver datos y sin abrir `results/registro/blitz/`):
+- nota de procedimiento en docs/01 (commit propio, antes del código), al final de la Enmienda 2 al Estudio 44;
+- un módulo (`research/study44.py`) y dos comandos: `tbot research study44` (H44a, H44b, H44c y sus «-ab» en horario
+  abierto de IQ) y `tbot research study46` (H46 y H46-ab), porque el 46 «se evalúa junto con el 44»; criterios del
+  pre-registro (≥ 300, binomial < 0,025, Wilson > 53,76 %), mismas reglas que el 52; solo H44b, H44b-ab, H46 y H46-ab
+  esperan hasta 300 (tope 2027-04-26). El informe dice qué consecuencias prácticas se cumplen (intersección-unión);
+- 32 pruebas sintéticas con bordes calculados a mano (300 → 179 aciertos; 400 → 235 pasa Wilson y no la binomial);
+- revisión independiente (regla 5): **sin diferencias de criterio**. Halló dos pruebas con el reloj real que habrían
+  fallado desde el 2027-01-19 (y una habría leído el registro real) y 8 cambios sembrados no detectados: todo corregido
+  (docs/04, ítem 70). Sobrevive solo un cambio en un dato informativo y dos equivalentes.
+Quedan 5 evaluadores (12, 14, 15, 40, 43) y la decisión de H16a; plazo 2027-01-18. Siguiente: el 43.
+
+**Historial verificado (solo resúmenes del buscador; detalle en docs/06, 3v):** en copy trading las cuentas perdedoras
+siguen visibles hasta perder el 90 % (https://brokerlistings.com/research-hub/copy-trading-blow-ups); cuentas de MQL5
+con 95 % de acierto y 40 % de caída; la gente copia por popularidad, que casi no se relaciona con el rendimiento
+(https://www.arxiv.org/pdf/2507.01817, https://www.andrew.cmu.edu/user/nicolasc/publications/Kawai-CHI24.pdf). Nada que
+probar: **ningún estudio nuevo**.
+
+**Registro (solo conteos, 49 días):** BTC 2 382 señales (206 con p ≥ 0,60). Aciertos sellados hasta el 2027-01-19.
+
+**Pruebas:** `python -m pytest -q` en verde antes de subir.
+
+**Próximas fechas:** antes del 2027-01-18, 5 evaluadores y H16a; un sábado, buscar otras pruebas con reloj real
+(docs/10); 2027-01-12, horario del blitz en IQ Option (Fredy); 2027-01-19, confirmaciones y apertura del registro;
+2027-01-31, veredicto de los canales.
+
+**Para Fredy**
+- Dejé listo el «programa de calificación» del blitz de BTC de IQ Option para enero (cubre también el filtro p ≥ 0,57).
+- Una revisión independiente no halló errores de criterio; sí dos pruebas que habrían fallado en enero: ya corregidas.
+- Faltan 5 programas de calificación, con 5 semanas de plazo.
+- Busqué traders «verificados»: lo de siempre, mucho acierto con pérdidas grandes escondidas. Nada que copiar.
+- Nada cambió en las señales ni en los modelos. No abrí ningún resultado sellado. Solo demo; no operes con dinero real.

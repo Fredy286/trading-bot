@@ -321,7 +321,11 @@ Estado hoy:
   segunda verificación, el 2026-12-12, halló 15 huecos más y quedaron cubiertos), 35 (`study35`, 2026-12-07), 49, 52 (`study52`, 2026-12-08), 55
   (2026-12-05), 56, 58, 60, 62, 64, 68 (`study68 --mirada enero|abril`, 2026-12-14, rutina: H68 y H68-ab juntas,
   semillas 68/69, marcas del registro, miradas por hipótesis como el 72; nota de procedimiento en docs/01; 23 pruebas;
-  revisión independiente: ver docs/09 del 2026-12-14), 69 (`study69 --mirada enero|abril`, 2026-12-12: mismo código que el 64 con el
+  revisión independiente: ver docs/09 del 2026-12-14), 44 y 46 (`study44` y `study46`, 2026-12-15, rutina: un solo
+  módulo `research/study44.py` para H44a/b/c, sus «-ab», H46 y H46-ab; nota de procedimiento en docs/01, al final de la
+  Enmienda 2 al 44; solo H44b, H44b-ab, H46 y H46-ab esperan hasta 300, tope 2027-04-26; 32 pruebas; revisión
+  independiente: sin diferencias de criterio; corrigió dos pruebas con reloj real y 8 cambios sembrados no detectados,
+  docs/04 ítem 70), 69 (`study69 --mirada enero|abril`, 2026-12-12: mismo código que el 64 con el
   registro `gran15`, semilla 69; nota de procedimiento en docs/01, al final de «Estudios 68 y 69»; revisión independiente
   del mismo día: ninguna diferencia que cambie un veredicto; las ~10 mutaciones que sobrevivían ahora mueren con 5 pruebas
   nuevas. Anotado, sin cambio: la ventana de las 00:00 del 2026-10-26 la escribe el archivo del 2026-10-25, que no
@@ -417,8 +421,14 @@ Estado hoy:
 - **SIN comando de evaluación todavía (escribir uno por día hábil de rutina, siguiendo su pre-registro al pie de la
   letra, con pruebas sintéticas y sin abrir el registro):** 12, 14 y 15 (velas de Binance posteriores al 2026-10-25,
   por la cola de GitHub); 40 (Deriv);
-  43, 44 y 46 (registro del blitz y precio compuesto). (El 68 quedó hecho el 2026-12-14.) Plazo: antes del 2027-01-18. Prioridad: los de registro sellado (ya tienen sus datos guardados), luego
+  43 (registro de BTC y velas de Bybit/OKX). (El 68 quedó hecho el 2026-12-14; 44 y 46, el 2026-12-15.) Plazo: antes del 2027-01-18. Prioridad: los de registro sellado (ya tienen sus datos guardados), luego
   los que dependen de descargas.
+
+Nota del 2026-12-15 (martes): evaluador de 44 y 46 escrito (un módulo, dos comandos). Quedan 5 (12, 14, 15, 40, 43) y
+H16a, con 5 semanas: siguiente, 43 (registro `btc` + velas de Bybit y OKX por la cola), luego 12, 14, 15 y 40.
+**Pendiente para un sábado:** buscar en TODAS las pruebas las que usan el reloj real con una puerta de fecha (como las
+dos del 44 que se corrigieron hoy, docs/04 ítem 70): desde el 2027-01-19 fallarían y frenarían la integración de la
+rutina. Martes: historial verificado sin nada nuevo (docs/06, 3v).
 
 Nota del 2026-12-14 (lunes): Estudio 62 documentado (NO PASA; idea cerrada; queda la 1e, prioridad baja). Evaluador
 del 68 escrito. Quedan 7 (12, 14, 15, 40, 43, 44, 46) y H16a, con 5 semanas: siguiente, 44 (registro `blitz` sellado;

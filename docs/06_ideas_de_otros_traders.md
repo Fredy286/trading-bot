@@ -619,3 +619,15 @@ arXiv no se pudo abrir desde la nube (el dominio no resuelve); todo lo de abajo 
   documento de trabajo de un autor con 3 días de datos (sin valor como evidencia).
 
 **Conclusión:** ningún estudio nuevo. Lo leído explica el resultado del Estudio 62 en vez de abrir otra vía.
+
+## 3v. Historial verificado, 5.ª pasada del martes (2026-12-15, solo resúmenes del buscador)
+
+Dos búsquedas; las páginas no se abrieron (solo resúmenes). Nada nuevo que se pueda probar con datos públicos:
+- **Las listas de copy trading esconden a los que pierden tarde** (https://brokerlistings.com/research-hub/copy-trading-blow-ups,
+  sitio comercial, no revisado por pares): en cTrader Copy una estrategia sigue visible hasta perder el 90 %; ningún
+  regulador publica cuántas sobreviven. En MQL5 aparecen cuentas con 95 % de acierto, 40 % de caída y factor de
+  beneficio 1,06: acertar mucho no es ganar (como la martingala, docs/02 6.1).
+- **A quién copia la gente:** por popularidad, que casi no se relaciona con el rendimiento (https://www.arxiv.org/pdf/2507.01817);
+  las tablas de «los más rentables» empujan a arriesgar más (https://www.andrew.cmu.edu/user/nicolasc/publications/Kawai-CHI24.pdf).
+- Sin estudio nuevo: refuerza la regla de mirar la ganancia neta y la caída, nunca el porcentaje de acierto solo.
+
