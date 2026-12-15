@@ -584,6 +584,20 @@ def cmd_research_study52(a) -> int:
     return _cumplida(*(study52.SALIDA / f"{h}.json" for h in hs))  # con «ambas», 3 mientras falte una
 
 
+def cmd_research_study44(a) -> int:
+    from .research import study44
+
+    study44.run("44")
+    return _cumplida(*(study44.destino(h) for h in study44.grupo("44")))  # 3 mientras falte alguna
+
+
+def cmd_research_study46(a) -> int:
+    from .research import study44
+
+    study44.run("46")
+    return _cumplida(*(study44.destino(h) for h in study44.grupo("46")))
+
+
 def cmd_research_study55(a) -> int:
     from .research import study55
 
@@ -1358,6 +1372,12 @@ def build_parser() -> argparse.ArgumentParser:
                                      "sola vez cada una, desde el 2027-01-19")
     x.add_argument("--hipotesis", choices=["ambas", "H52a", "H52b"], default="ambas")
     x.set_defaults(func=cmd_research_study52)
+    x = r.add_parser("study44", help="Estudio 44: confirmación del blitz de BTC (H44a, H44b, H44c y sus «-ab» en "
+                                     "horario abierto de IQ Option); una sola vez cada una, desde el 2027-01-19")
+    x.set_defaults(func=cmd_research_study44)
+    x = r.add_parser("study46", help="Estudio 46: blitz de BTC con p ≥ 0,57 (H46 y H46-ab); una sola vez cada una, "
+                                     "desde el 2027-01-19")
+    x.set_defaults(func=cmd_research_study46)
     x = r.add_parser("study55", help="Estudio 55: confirmación de OKX 5 min, ETH (H55a) y BTC (H55b); una sola vez "
                                      "cada una, desde el 2027-01-19")
     x.add_argument("--hipotesis", choices=["ambas", "H55a", "H55b"], default="ambas")
