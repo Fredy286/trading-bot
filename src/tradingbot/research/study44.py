@@ -21,10 +21,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .dias_perdidos import archivos, aviso_faltantes, perdidos_en, presentes
+from .dias_perdidos import ARCHIVO, ATRASO_AVISO, PLAZO_DIAS, archivos, atraso, aviso_faltantes, perdidos_en, presentes
 from .experiment import git_sha, jsonable
 from .metrics import binom_pvalue_greater, wilson
-from .study52 import _aviso_incompleta
 from ..live import horario_iq
 
 REGISTRO = Path("results/registro/blitz")
@@ -122,6 +121,21 @@ def fin_de_muestra(df: pd.DataFrame, registrados: set[str], espera: bool) -> tup
         if int((t < fin).sum()) >= MIN_OPS:
             return fin, "ampliada"
     return FIN_MAX, "tope"
+
+
+def _aviso_incompleta(etiqueta: str, motivo: str, registrados: set[str], hoy: pd.Timestamp) -> str:
+    """Muestra incompleta: si el día que falta (el primero sin archivo desde FIN_BASE) ya terminó, dice su atraso.
+    Copia del Estudio 52 con las fechas de ESTE módulo (revisión independiente del 2026-12-15)."""
+    msg = f"{etiqueta}: muestra incompleta ({motivo}). No se evaluó."
+    dia = next((d for d in pd.date_range(FIN_BASE, FIN_MAX, freq="D", inclusive="left")
+                if f"{d:%Y-%m-%d}" not in registrados), None)
+    if dia is not None and dia + pd.Timedelta(days=1) <= hoy.normalize():
+        a = atraso(f"{dia:%Y-%m-%d}", hoy)
+        msg += f" El {dia:%Y-%m-%d} ya terminó y lleva {a} días de atraso."
+        if a > ATRASO_AVISO:
+            msg = ("::error::" + msg + f" Si la fuente nunca lo publica, a los {PLAZO_DIAS} días se declara perdido en "
+                   f"{ARCHIVO} de esa carpeta (docs/10, «días perdidos»).")
+    return msg
 
 
 def dias_faltantes(fin: pd.Timestamp, registro: Path = REGISTRO) -> list[str]:

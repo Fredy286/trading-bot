@@ -113,8 +113,9 @@ def test_puerta_de_fecha_antes_de_leer(tmp_path, monkeypatch):
     for e in ("44", "46"):
         with pytest.raises(SystemExit, match="no antes"):
             s44.run(e, tmp_path / "r", _out(tmp_path), hoy=pd.Timestamp("2027-01-18 23:59", tz="UTC"))
-    with pytest.raises(SystemExit, match="no antes"):
-        s44.run("44")  # como la cola: sin argumentos y con el reloj real (antes del 2027-01-19)
+    if pd.Timestamp.now(tz="UTC") < s44.FIN_BASE:  # como la cola: sin argumentos y con el reloj real (solo antes de
+        with pytest.raises(SystemExit, match="no antes"):  # la fecha; después sería una corrida de verdad)
+            s44.run("44")
     with pytest.raises(SystemExit, match="desconocido"):
         s44.run("45", hoy=HOY)
 
@@ -237,6 +238,8 @@ def test_consecuencias(tmp_path):
     poner("H46-ab", False)
     c = s44.consecuencias(out)
     assert c["avisos en el horario del usuario"] == "se cumple" and c["filtro p ≥ 0,57"] == "no se cumple"
+    poner("H44a", False)
+    assert s44.consecuencias(out)["avisos en el horario del usuario"] == "no se cumple"  # exige también H44a
 
 
 def test_cli_codigo_3_hasta_que_existan_todos(tmp_path, monkeypatch):
@@ -261,10 +264,89 @@ def test_cli_codigo_3_hasta_que_existan_todos(tmp_path, monkeypatch):
 
 
 def test_cli_puerta_es_error_para_la_cola(tmp_path, monkeypatch):
+    """Con `hoy` fijo (nunca el reloj real: desde el 2027-01-19 leería el registro de verdad; revisión 2026-12-15)."""
+    real = s44.run
     monkeypatch.setattr(s44, "SALIDAS", _out(tmp_path))
-    with pytest.raises(SystemExit) as e:
-        cli.main(["research", "study44"])
-    assert e.value.code not in (0, 3, None)
+    monkeypatch.setattr(s44, "cargar", lambda *a, **k: (_ for _ in ()).throw(AssertionError("leyó")))
+    for e in ("44", "46"):
+        monkeypatch.setattr(s44, "run", lambda est: real(est, tmp_path / "r", _out(tmp_path),
+                                                         hoy=pd.Timestamp("2027-01-18 23:59:59", tz="UTC")))
+        with pytest.raises(SystemExit) as ex:
+            cli.main(["research", f"study{e}"])
+        assert isinstance(ex.value.code, str) and "no antes" in ex.value.code  # mensaje: sale con 1, no con 3
+    assert not tmp_path.joinpath("e44").exists() and not tmp_path.joinpath("e46").exists()
+
+
+def test_dias_faltantes_primero_y_ultimo(tmp_path):
+    """Un día sin registrar en el PRIMER o el ÚLTIMO día de la muestra bloquea la evaluación única."""
+    for dia in ("2026-10-26", "2027-01-18"):
+        reg = _registro(tmp_path / dia, dias=85)
+        (reg / f"{dia}.jsonl").unlink()
+        msgs = []
+        assert s44.run("44", reg, _out(tmp_path / dia), hoy=HOY, horario=horario_iq.PRUDENTE, log=msgs.append) == {}
+        assert dias_perdidos.aviso_faltantes("Estudio 44 H44a", [dia], HOY) in msgs
+
+
+def _fila(v, r="gana", **k):
+    return {"vela": pd.Timestamp(v, tz="UTC").isoformat(), "lado": "CALL", "p": 0.55, "ev86": 0.03, "p057": False,
+            "horario_usuario": False, "resultado": r, "resultado_iq": r, "modelo": s44.MODELO, **k}
+
+
+def test_bordes_de_vela_duplicados_y_ev(tmp_path):
+    """Vela de las 00:00 del 2026-10-26 (entra) y del 2027-01-19 (no entra en H44a); duplicados: la primera fila;
+    ev86 = 0,0200 redondeado entra; 0,0199 no."""
+    reg = _registro(tmp_path / "r", dias=85, por_dia=4, usuario=0)
+    extra = {"2026-10-26": [_fila("2026-10-26 00:00"), _fila("2026-10-26 12:00", "pierde"),  # duplicada de la 12:00
+                            _fila("2026-10-26 01:00", ev86=0.02), _fila("2026-10-26 02:00", ev86=0.0199)]}
+    with open(reg / "2026-10-26.jsonl", "a") as f:
+        f.write("".join(json.dumps(x) + "\n" for x in extra["2026-10-26"]))
+    (reg / "2027-01-19.jsonl").write_text(json.dumps(_fila("2027-01-19 00:00")) + "\n")
+    df = s44.cargar(reg)
+    assert df["vela"].min() == pd.Timestamp("2026-10-26 00:00", tz="UTC")
+    primera = df[df["vela"] == pd.Timestamp("2026-10-26 12:00", tz="UTC")]
+    assert len(primera) == 1
+    crudo = [json.loads(x) for x in (reg / "2026-10-26.jsonl").read_text().splitlines()]
+    assert primera["resultado"].iloc[0] == next(x["resultado"] for x in crudo if x["vela"].startswith("2026-10-26T12:00"))
+    r = s44.run("44", reg, _out(tmp_path), hoy=HOY, horario=horario_iq.PRUDENTE, log=NADA)
+    assert r["H44a"]["operaciones"] == 85 * 4 + 2  # + 00:00 y ev86 = 0,02; sin la duplicada, la de 0,0199 ni la del 19
+
+
+def test_fin_de_muestra_cuenta_empates_y_corte_de_la_ampliada(tmp_path):
+    reg = {f"{d:%Y-%m-%d}" for d in pd.date_range(s44.INICIO, s44.FIN_MAX, freq="D", inclusive="left")}
+    base = pd.date_range(s44.INICIO, periods=299, freq="5h")
+    df = pd.DataFrame({"vela": list(base) + [s44.FIN_BASE + pd.Timedelta(hours=1)],
+                       "resultado": ["gana"] * 299 + ["empate"]})
+    assert s44.fin_de_muestra(df, reg, True) == (s44.FIN_BASE + pd.Timedelta(days=1), "ampliada")
+    # en la corrida, la vela de las 00:00 del día siguiente al final ampliado no entra
+    r = tmp_path / "r"
+    r.mkdir()
+    filas = {}
+    for i, v in enumerate(list(base) + [s44.FIN_BASE + pd.Timedelta(hours=1), s44.FIN_BASE + pd.Timedelta(days=1)]):
+        filas.setdefault(f"{v:%Y-%m-%d}", []).append(_fila(v.tz_localize(None), horario_usuario=True))
+    for d in sorted(reg):
+        (r / f"{d}.jsonl").write_text("".join(json.dumps(x) + "\n" for x in filas.get(d, [])))
+    res = s44.run("44", r, _out(tmp_path), hoy=TOPE, horario=horario_iq.PRUDENTE, log=NADA)
+    assert res["H44b"]["operaciones"] == 300 and res["H44b"]["velas_periodo"][1] == "2027-01-19"
+
+
+def test_h44c_sin_resultado_cuenta_dias_sin_gate(tmp_path):
+    reg = _registro(tmp_path / "r", dias=85, sin_iq="2026-11-06")
+    r = s44.run("44", reg, _out(tmp_path), hoy=HOY, horario=horario_iq.PRUDENTE, log=NADA)
+    assert r["H44c"]["sin_resultado"] == 8 and r["H44a"]["sin_resultado"] == 0
+
+
+def test_informativo_ab_valores():
+    """Viernes 22:00 → sábado 02:59 UTC; primera hora tras la apertura (compra en [lunes 03:00, 04:00)); CALL/PUT."""
+    v = ["2026-11-06 21:59", "2026-11-06 22:00", "2026-11-07 02:59", "2026-11-07 03:00",
+         "2026-11-09 02:59", "2026-11-09 03:58", "2026-11-09 03:59"]
+    n = len(v)
+    df = pd.DataFrame({"vela": pd.to_datetime(v, utc=True), "lado": ["CALL", "PUT"] * 3 + ["CALL"],
+                       "resultado": ["gana"] * n, "resultado_iq": ["gana"] * n, "horario_usuario": [False] * n})
+    inf = s44.informativo(df, "resultado", True, horario_iq.PRUDENTE)
+    assert inf["viernes_17_22_bogota"]["operaciones"] == 2
+    assert inf["primera_hora_tras_apertura"]["operaciones"] == 2  # compras 03:00 y 03:59
+    assert inf["call"]["operaciones"] == 4 and inf["put"]["operaciones"] == 3
+    assert inf["horas_cerradas"]["operaciones"] == 4  # vie 21:59 (vence 22:03), vie 22:00, sáb 02:59 y 03:00
 
 
 def test_fin_de_muestra_bordes():
