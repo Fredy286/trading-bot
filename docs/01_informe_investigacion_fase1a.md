@@ -5756,6 +5756,40 @@ antes de recomendar IQ Option.
 **Consecuencia inmediata (no depende de ningún resultado):** el panel `/blitz` deja de avisar fuera del horario
 congelado y muestra «IQ cerrado: no operar OTC». Nunca dinero real sin autorización expresa y específica.
 
+**Nota de procedimiento de los Estudios 44 y 46 (2026-12-15, rutina; ANTES de escribir su evaluador y sin abrir
+`results/registro/blitz/`, sellado hasta el 2027-01-19; ningún criterio de aprobación cambia).** Un solo código
+(`research/study44.py`) evalúa H44a, H44b, H44c, H44a-ab, H44b-ab y H44c-ab (`tbot research study44`, salida
+`results/estudio44/<H>.json`) y H46 y H46-ab (`tbot research study46`, salida `results/estudio46/<H>.json`), porque el
+46 «se evalúa junto con el 44» con los mismos datos. Lo que los pre-registros no fijan con palabras se toma, tal cual,
+del Estudio 52 (la misma receta con ETH; nota del 2026-12-08), que a su vez copia el desarrollo (Estudio 42,
+`study20.evaluate`):
+- **señales:** filas de `results/registro/blitz/` (leídas con `dias_perdidos.archivos`) con el modelo
+  `BTCUSDT-blitz3-compuesto-0f8694` y `ev86` ≥ 0,02 (la política de H42a), vela ≥ 2026-10-26, sin duplicados por
+  vela. H44b: la marca `horario_usuario` (vela de decisión de 02:00 a 05:59 UTC, hora exacta). H46: la marca `p057`
+  (p de la dirección ≥ 0,57, sin redondeo). Las «-ab»: `horario_iq.abierto_vec` (compra en t + 1 min y vencimiento en
+  t + 4 min dentro del horario) con `config/horario_iq_blitz.json` tal como esté el día de la evaluación (congelado
+  desde el 2027-01-12; si no existe, el prudente);
+- **operaciones (criterio 1):** señales con resultado «gana», «pierde» o «empate» (el empate se reembolsa y cuenta como
+  operación, como en 42 y 52). Acierto, binomial exacta unilateral (p < 0,025) y Wilson bilateral 95 % sobre las que no
+  empatan, frente a 1/1,86 = 53,76 %. H44a, H44b, H46 y sus «-ab» usan `resultado` (compuesto de 3 bolsas, el
+  pre-registrado); H44c y H44c-ab usan `resultado_iq` (4 bolsas, pesos del Estudio 47) y solo las señales que lo
+  tienen (los días sin Gate quedan fuera y se informan, nota del 2026-11-14). Las filas sin resultado no cuentan y se
+  informan en `sin_resultado` (nota común 3);
+- **muestra:** H44a, H44c, H44a-ab y H44c-ab: velas del 2026-10-26 al 2027-01-18, una sola vez desde el 2027-01-19;
+  si no llegan a 300 operaciones, no pasan («SIN DATOS SUFICIENTES»), porque su pre-registro no prevé esperar.
+  H44b, H44b-ab, H46 y H46-ab («se espera hasta llegar, con un máximo de 6 meses»): si el 2027-01-18 no hay 300
+  operaciones, se añaden días enteros seguidos ya registrados hasta llegar, como mucho hasta el **2027-04-26** (6 meses
+  desde el inicio de la muestra, la misma lectura que los Estudios 49 y 52); para fijar el final solo se CUENTAN
+  operaciones (nunca si ganan); al tope se evalúa con lo que haya. Cada hipótesis se evalúa una sola vez, cuando su
+  muestra está completa y registrada día por día; «todavía no» sale con código 3 y la orden sigue en la cola;
+- **consecuencias (intersección-unión, como dice la Enmienda 2):** el informe de cada corrida dice cuáles se cumplen ya
+  con los archivos existentes: practicar el blitz en la demo (H44a, H44c, H44a-ab y H44c-ab), avisos en el horario del
+  usuario (además H44b y H44b-ab), filtro p ≥ 0,57 (H46 y H46-ab);
+- **informativo** (no decide): CALL/PUT, horario del usuario y días sin Gate en todas; en las «-ab», además, las
+  mismas cifras en horas cerradas, por día de la semana (UTC), el viernes de 17:00 a 22:00 de Bogotá (velas del
+  viernes 22:00 al sábado 02:59 UTC) y la primera hora tras la apertura semanal (compra en [apertura, apertura + 60 min)),
+  como el Estudio 68.
+
 ## Estudio 72 — capa de vetos: no seguir la tendencia de la última hora y no operar en la apertura de Nueva York (pre-registro, 2026-11-21, ANTES de abrir `results/registro/blitz/` y `results/registro/gran15/`, sellados hasta el 2027-01-19)
 
 **Origen.** Investigación del prompt de datos alternativos del usuario (2026-11-15 → 11-21; informe en
