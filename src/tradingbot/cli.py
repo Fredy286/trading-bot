@@ -591,6 +591,13 @@ def cmd_research_study44(a) -> int:
     return _cumplida(*(study44.destino(h) for h in study44.grupo("44")))  # 3 mientras falte alguna
 
 
+def cmd_research_study43(a) -> int:
+    from .research import study43
+
+    study43.run()  # un día sin datos de una bolsa (aún en plazo) sale con SinEvaluar → 3
+    return _cumplida(study43.SALIDA)
+
+
 def cmd_research_study46(a) -> int:
     from .research import study44
 
@@ -1375,6 +1382,9 @@ def build_parser() -> argparse.ArgumentParser:
     x = r.add_parser("study44", help="Estudio 44: confirmación del blitz de BTC (H44a, H44b, H44c y sus «-ab» en "
                                      "horario abierto de IQ Option); una sola vez cada una, desde el 2027-01-19")
     x.set_defaults(func=cmd_research_study44)
+    x = r.add_parser("study43", help="Estudio 43: señales de BTC 1 min con p ≥ 0,60 juzgadas con el promedio de "
+                                     "Binance, Bybit y OKX; una sola vez, desde el 2027-01-19")
+    x.set_defaults(func=cmd_research_study43)
     x = r.add_parser("study46", help="Estudio 46: blitz de BTC con p ≥ 0,57 (H46 y H46-ab); una sola vez cada una, "
                                      "desde el 2027-01-19")
     x.set_defaults(func=cmd_research_study46)
