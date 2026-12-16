@@ -14,7 +14,8 @@ escrita antes de este código y sin abrir el registro:
 - compuesto y resultado con `study41.composite` y `study41.outcome`; fuentes: archivos diarios de Binance y Bybit, API
   de OKX (las mismas del registro del blitz);
 - un día sin datos de una bolsa: se espera (código 3) hasta 14 días después de terminado; luego sus operaciones quedan
-  sin compuesto y el informe lo lista.
+  sin compuesto y el informe lo lista. Un fallo de red (no un 404) también espera (código 3, enmienda del mismo día,
+  antes de ver datos, tras la revisión independiente): nunca se escribe nada con descargas a medias.
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ from typing import Callable
 
 import numpy as np
 import pandas as pd
+import requests
 
 from .confirmacion_btc import COLS, MODELO, p060
 from .dias_perdidos import PLAZO_DIAS, archivos, aviso_faltantes, perdidos_en, presentes
@@ -111,13 +113,20 @@ def cargador_real(venue: str, dia: pd.Timestamp) -> pd.Series:
 def cierres(dias: list[pd.Timestamp], hoy: pd.Timestamp, cargador: Callable = cargador_real
             ) -> tuple[dict[str, pd.Series], dict[str, list[str]]]:
     """Cierres por bolsa de los `dias`. Día sin publicar: si terminó hace menos de 14 días, `SinEvaluar` (se espera);
-    si no, queda vacío y se anota (nota de procedimiento, punto 5). Otros fallos se propagan (error)."""
+    si no, queda vacío y se anota (nota de procedimiento, punto 5). Un fallo de red también espera (`SinEvaluar`, 3)."""
     out, sin = {}, {}
     for v in VENUES:
         parts, sin[v] = [], []
         for d in dias:
             try:
-                s = cargador(v, d)
+                try:
+                    s = cargador(v, d)
+                except FileNotFoundError:
+                    raise
+                except (RuntimeError, ConnectionError, OSError, requests.RequestException) as exc:
+                    # fallo de red pasajero: se espera y la cola repite (enmienda de la nota, 2026-12-16, punto 5)
+                    raise SinEvaluar(f"::error::Estudio 43: falló la descarga de {v} del {d:%Y-%m-%d} "
+                                     f"({type(exc).__name__}: {exc}); no se evaluó, la cola lo repite.") from exc
             except FileNotFoundError as exc:
                 if hoy < d + pd.Timedelta(days=1 + PLAZO_DIAS):
                     raise SinEvaluar(f"Estudio 43: {v} aún no tiene el {d:%Y-%m-%d} ({exc}); se espera hasta "

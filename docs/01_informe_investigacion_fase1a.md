@@ -3570,6 +3570,11 @@ criterio; fija lo que el pre-registro no decía, siguiendo los Estudios 21 y 41 
 7. Evaluación única desde el 2027-01-19 (antes: error, sin leer el registro); con el resultado ya escrito
    (`results/estudio43/confirmacion.json`), sale sin leer ni mostrar nada (código 0). Comando `tbot research study43`.
 
+*Enmienda del punto 5 (2026-12-16, mismo día, tras la revisión independiente; antes de descargar ninguna vela y sin abrir
+el registro; registro de errores 71):* un fallo de red pasajero (sin respuesta, conexión caída, tiempo agotado, o una
+respuesta que no sea 404) ya no es error: se espera (código 3, con `::error::` visible) y la cola repite la orden. Nunca
+se escribe nada con descargas a medias. Solo cambia cuándo se evalúa, no qué se mide.
+
 **Resultado del Estudio 42 (aplicado mecánicamente; `results/estudio42/resultado.json`): H42a PASA; H42b no pasa
 (pocas operaciones).**
 

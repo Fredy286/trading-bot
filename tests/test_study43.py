@@ -12,6 +12,7 @@ import json
 import numpy as np
 import pandas as pd
 import pytest
+import requests
 
 from tradingbot import cli
 from tradingbot.research import dias_perdidos
@@ -363,11 +364,87 @@ def test_bolsa_sin_publicar_espera_y_luego_se_lista(tmp_path):
     assert rep["veredicto"] != "SIN DATOS SUFICIENTES"
 
 
-def test_fallo_de_red_es_error_y_no_escribe(tmp_path):
+def test_fallo_de_red_espera_y_no_escribe(tmp_path):
+    """Enmienda del 2026-12-16 (revisión independiente): un fallo de red pasajero no es FALLÓ; se espera (3)."""
     reg = _registro(tmp_path / "btc")
-    with pytest.raises(RuntimeError):
-        s43.run(reg, tmp_path / "o.json", hoy=HOY, cargador=_cargador({}, error="okx"))
+    for exc in (RuntimeError("sin respuesta"), ConnectionError("caída"), requests.Timeout("lento")):
+        def car(v, d, exc=exc):
+            raise exc
+        with pytest.raises(SinEvaluar) as ex:
+            s43.run(reg, tmp_path / "o.json", hoy=pd.Timestamp("2027-06-01", tz="UTC"), cargador=car)
+        assert ex.value.code == 3 and "::error::" in str(ex.value)
     assert not (tmp_path / "o.json").exists()
+
+
+def test_otro_error_de_codigo_no_se_disfraza(tmp_path):
+    reg = _registro(tmp_path / "btc")
+    with pytest.raises(KeyError):
+        s43.run(reg, tmp_path / "o.json", hoy=HOY, cargador=lambda v, d: (_ for _ in ()).throw(KeyError("c")))
+    assert not (tmp_path / "o.json").exists()
+
+
+def test_puerta_gana_aunque_exista_el_resultado(tmp_path):
+    out = tmp_path / "o.json"
+    out.write_text("{}")
+    with pytest.raises(SystemExit, match="no antes"):
+        s43.run(tmp_path / "r", out, hoy=pd.Timestamp("2027-01-18 23:59:59", tz="UTC"), cargador=_cargador({}))
+
+
+def test_vela_2359_espera_el_dia_siguiente(tmp_path):
+    """Una señal de las 23:59 del 2027-01-18 necesita el 2027-01-19 de cada bolsa: si falta (y no pasaron 14 días),
+    se espera."""
+    reg = _registro(tmp_path / "btc")
+    f = reg / "2027-01-18.jsonl"
+    f.write_text(f.read_text() + json.dumps(_fila(pd.Timestamp("2027-01-18 23:59", tz="UTC"))) + "\n", encoding="utf-8")
+    car = _cargador(_movs_de_registro(reg), faltan={("okx", "2027-01-19")})
+    with pytest.raises(SinEvaluar, match="2027-01-19"):
+        s43.run(reg, tmp_path / "o.json", hoy=HOY, cargador=car)
+    assert ("okx", "2027-01-19") in car.llamadas and not (tmp_path / "o.json").exists()
+
+
+def test_informativos_call_put_y_horario():
+    df, movs = _df(["gana", "pierde", "gana"], ["CALL", "PUT", "PUT"], vela0="2026-11-03 05:46")
+    inf = s43.evaluar(df, _closes(movs))["informativo"]
+    assert (inf["call"]["aciertos"], inf["call"]["sin_empate"]) == (1, 1)
+    assert (inf["put"]["aciertos"], inf["put"]["sin_empate"]) == (1, 2)
+    # 05:46 y 05:53 dentro (02:00–05:59 UTC); 06:00 fuera
+    assert inf["horario_usuario_02_06_utc"]["operaciones"] == 2
+
+
+# ------------------------------------------------------------------------------------------------ cargador real
+def test_cargador_real_binance_toma_el_cierre(monkeypatch):
+    import tradingbot.live.anticipada as ant
+    idx = pd.date_range("2026-11-01", periods=3, freq="min", tz="UTC")
+    monkeypatch.setattr(ant, "download_daily", lambda i, a, b, cache, sym: pd.DataFrame(
+        {"o": [1.0, 2.0, 3.0], "c": [10.0, 20.0, 30.0]}, index=idx) if (i, a, b, sym) == (
+        "1m", "2026-11-01", "2026-11-02", "BTCUSDT") else None)
+    s = s43.cargador_real("binance", pd.Timestamp("2026-11-01", tz="UTC"))
+    assert list(s) == [10.0, 20.0, 30.0] and list(s.index) == list(idx)
+
+
+def test_cargador_real_bybit_alinea_con_la_apertura(tmp_path, monkeypatch):
+    """Último precio de cada minuto, con índice = apertura del minuto (00:00 y 00:01), como las velas de Binance."""
+    import gzip
+    csv = ("id,timestamp,price,volume,side,rpi\n"
+           "1,1793491200292,100.0,0.1,buy,0\n2,1793491230000,101.5,0.1,sell,0\n3,1793491262000,99.0,0.1,buy,1\n")
+    monkeypatch.setattr("tradingbot.data.http.get_bytes", lambda session, url, timeout=30: gzip.compress(csv.encode()))
+    monkeypatch.setattr(s43, "CACHE", tmp_path)
+    s = s43.cargador_real("bybit", pd.Timestamp("2026-11-01", tz="UTC"))
+    assert list(s) == [101.5, 99.0]
+    assert list(s.index) == [pd.Timestamp("2026-11-01 00:00", tz="UTC"), pd.Timestamp("2026-11-01 00:01", tz="UTC")]
+
+
+def test_cargador_real_okx_vacio_es_no_publicado(monkeypatch):
+    import tradingbot.live.registro as reg
+    pedidos = []
+    monkeypatch.setattr(reg, "okx_closes", lambda a, b, sym: pedidos.append((a, b, sym)) or pd.Series(
+        dtype=float, index=pd.DatetimeIndex([], tz="UTC")))
+    d = pd.Timestamp("2026-11-01", tz="UTC")
+    with pytest.raises(FileNotFoundError):
+        s43.cargador_real("okx", d)
+    assert pedidos == [(d, d + DIA, "BTCUSDT")]
+    with pytest.raises(ValueError):
+        s43.cargador_real("coinbase", d)
 
 
 def test_menos_de_300_por_velas_faltantes_es_sin_datos(tmp_path):
