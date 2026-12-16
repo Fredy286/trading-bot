@@ -3537,6 +3537,39 @@ informa el conteo y se espera hasta llegar a 300, con un máximo de 6 meses.
 **Consecuencia:** si pasa, queda confirmado que las señales de 1 min de alta confianza sirven con un precio promedio
 en USDT, como el de IQ Option. Aun así, solo serían operables donde exista un contrato de 1 min con ese precio.
 
+**Nota de procedimiento del evaluador del Estudio 43 (2026-12-16, rutina; escrita ANTES del código, sin abrir
+`results/registro/btc/` y sin descargar ninguna vela de Bybit u OKX posterior al 2026-10-25).** No cambia ningún
+criterio; fija lo que el pre-registro no decía, siguiendo los Estudios 21 y 41 y las notas comunes del 2026-12-08:
+1. **Señales:** exactamente las del evaluador del Estudio 21 (`confirmacion_btc.cargar`): registro `btc` sin los días
+   declarados perdidos, modelo `BTCUSDT-anticipada-k50-L10-35b764`, EV ≥ 0,02 al 85 %, una por vela, con la marca exacta
+   `umbral_060` (nota común 4). Las filas sin resultado en el registro (`null`, p. ej., la vela de las 23:59 UTC) se
+   excluyen y se cuentan en `sin_resultado` (nota común 3), para que la muestra sea la misma del 21.
+2. **Precio compuesto:** el del Estudio 41 (`study41.composite` y `study41.outcome`: cierre de t + 1 menos cierre de t,
+   empate si |d| < 0,005; si falta alguna de las tres bolsas en t o en t + 1, la operación no se cuenta y va a
+   `sin_compuesto`). Fuentes, porque desde GitHub (EE. UU.) las API de Binance y Bybit están bloqueadas: Binance, sus
+   archivos diarios de 1 min (data.binance.vision, las mismas velas que su API); Bybit, el último precio de cada minuto
+   de su archivo público diario (`registro.bybit_closes`; coincidió con el cierre de sus velas en 1 440 de 1 440 minutos
+   el 2026-11-01); OKX, su API pública `history-candles` (`registro.okx_closes`). Es la misma receta del registro diario
+   del blitz.
+3. **Fin de la muestra:** solo se CUENTAN señales con resultado en el registro (nunca si ganan). Si hay ≥ 300 con vela
+   ≤ 2027-01-18, la muestra es 2026-10-26 → 2027-01-18. Si no, se amplía de día en día, solo con días ya registrados
+   (o declarados perdidos), hasta el primer día en que se llega a 300. «Un máximo de 6 meses» = la espera termina como
+   mucho 6 meses después del 2027-01-18: la última vela posible es la del 2027-07-18; si ni así se llega a 300, se
+   evalúa con lo que haya (criterio 1 no cumplido, veredicto «SIN DATOS SUFICIENTES»). Mientras la muestra esté
+   incompleta solo se informa el conteo (código 3).
+4. **Criterio 1** cuenta las operaciones juzgadas con el compuesto, incluidos los empates (como «operaciones» en el
+   Estudio 41). Si por velas faltantes quedan menos de 300, no se cumple (no se amplía por eso). Criterios 2 y 3:
+   binomial unilateral p < 0,05 frente a 1/1,85 exacto y Wilson 95 % (z = 1,96) > 1/1,85; el acierto excluye empates.
+5. **Datos que no llegan:** si Binance o Bybit no tienen el archivo de un día (404) o OKX no devuelve ninguna vela de ese
+   día, y ese día terminó hace menos de 14 días, se espera (código 3). Pasados 14 días (la misma regla mecánica de los
+   días perdidos), sus operaciones quedan sin compuesto y el informe lista el día. Cualquier otro fallo de red es error
+   (código 1) y no se escribe nada. La regla solo mira si el dato existe, nunca un resultado.
+6. **Informativo (no decide):** las mismas señales con Binance, Bybit y OKX por separado; coincidencia del resultado de
+   Binance (1 min) con el del registro (1 s, clic a +10 s) y con el compuesto; acierto cuando Binance y el compuesto no
+   coinciden; CALL y PUT; horario del usuario (02:00–05:59 UTC); EV con pago 85 %.
+7. Evaluación única desde el 2027-01-19 (antes: error, sin leer el registro); con el resultado ya escrito
+   (`results/estudio43/confirmacion.json`), sale sin leer ni mostrar nada (código 0). Comando `tbot research study43`.
+
 **Resultado del Estudio 42 (aplicado mecánicamente; `results/estudio42/resultado.json`): H42a PASA; H42b no pasa
 (pocas operaciones).**
 
