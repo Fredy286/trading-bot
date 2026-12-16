@@ -304,6 +304,9 @@ Lo detallado está en docs/01 (pre-registros y resultados), docs/06 (ideas de te
   con 4 decimales): en 24 días de desarrollo hubo 2 velas en la frontera, y la confirmación del 19 no se habría
   evaluado. Los días declarados perdidos no se recalculan; los que faltan dan código 3 antes de descargar nada.
 
+- **En un evaluador que descarga mucho, «la red falló» es «todavía no» (2026-12-16; docs/04, ítem 71):** sale con
+  código 3 y no escribe nada; solo un 404 que dura 14 días cuenta como «dato que no existe».
+
 - **El costo de OKX es 0,531232, no 0,5312 (2026-12-12):** el texto de los pre-registros redondea; el código usa
   0,52 + 0,045·0,52·0,48. Con p_dir = 0,5512 NO se opera (margen 0,019968 < 0,02). En las pruebas de borde, construir
   el valor desde `study63.COSTO + MARGEN`, nunca escribirlo a mano.
@@ -420,9 +423,15 @@ Estado hoy:
      una diferencia. Anotar aquí el resultado; si no se pudo revisar, dejarlo como «pendiente de revisión».
 - **SIN comando de evaluación todavía (escribir uno por día hábil de rutina, siguiendo su pre-registro al pie de la
   letra, con pruebas sintéticas y sin abrir el registro):** 12, 14 y 15 (velas de Binance posteriores al 2026-10-25,
-  por la cola de GitHub); 40 (Deriv);
-  43 (registro de BTC y velas de Bybit/OKX). (El 68 quedó hecho el 2026-12-14; 44 y 46, el 2026-12-15.) Plazo: antes del 2027-01-18. Prioridad: los de registro sellado (ya tienen sus datos guardados), luego
+  por la cola de GitHub); 40 (Deriv). (El 68 quedó hecho el 2026-12-14; 44 y 46, el 2026-12-15; 43, el 2026-12-16.) Plazo: antes del 2027-01-18. Prioridad: los de registro sellado (ya tienen sus datos guardados), luego
   los que dependen de descargas.
+
+Nota del 2026-12-16 (miércoles): evaluador del 43 escrito (`tbot research study43`; señales del 21 juzgadas con el
+promedio de Binance, Bybit y OKX descargado en GitHub). Revisión independiente: sin diferencias de criterio; un fallo de
+red ahora espera (código 3) en vez de FALLÓ (docs/04, ítem 71). Quedan 4 (12, 14, 15, 40) y H16a: siguiente, 12/14/15
+(velas de Binance por la cola), luego 40 (Deriv). Conteo del registro: las señales de BTC con p ≥ 0,60 siguen en 206
+desde hace días (meses tranquilos, como en desarrollo): el 43 quizá necesite ampliar la
+muestra; el 43 lo hace solo, contando, hasta la vela del 2027-07-18.
 
 Nota del 2026-12-15 (martes): evaluador de 44 y 46 escrito (un módulo, dos comandos). Quedan 5 (12, 14, 15, 40, 43) y
 H16a, con 5 semanas: siguiente, 43 (registro `btc` + velas de Bybit y OKX por la cola), luego 12, 14, 15 y 40.

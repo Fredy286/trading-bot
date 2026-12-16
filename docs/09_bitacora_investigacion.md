@@ -2462,3 +2462,50 @@ probar: **ningún estudio nuevo**.
 - Faltan 5 programas de calificación, con 5 semanas de plazo.
 - Busqué traders «verificados»: lo de siempre, mucho acierto con pérdidas grandes escondidas. Nada que copiar.
 - Nada cambió en las señales ni en los modelos. No abrí ningún resultado sellado. Solo demo; no operes con dinero real.
+
+## 2026-12-16 (autónoma)
+
+**Tema del día (miércoles):** mejorar el modelo de BTC 1 min o el de ETH. Tarea con plazo primero: el **evaluador del
+Estudio 43** (las señales de BTC con p ≥ 0,60 juzgadas con el promedio de Binance, Bybit y OKX).
+
+**Preparación:** sin ramas `claude/rutina-*` pendientes. Cola vacía en [pendientes]; nada nuevo en [hechas] por
+documentar. GitHub en verde (cola, registro diario, vigilancia «success»; libro de OKX grabando). `tbot registro
+faltantes`: código 0, 50 días en cada carpeta. `tbot okx cobertura`: código 0, última ventana hace 4,8 h; ETH 99,7 %,
+BTC 99,9 %, dentro 99,9 %; sin huecos de 3+ ventanas.
+
+**Evaluador del 43** (escrito ANTES de ver datos, sin abrir `results/registro/btc/` y sin descargar velas de Bybit u OKX):
+- nota de procedimiento en docs/01 (commit propio, antes del código): mismas señales que el 21; precio compuesto y
+  alineación del Estudio 41 (`study41.composite` y `outcome`); fuentes que funcionan desde GitHub (archivos diarios de
+  Binance y Bybit, API de OKX); fin de la muestra solo contando señales, con ampliación de día en día hasta 300 y tope
+  en la vela del 2027-07-18 («máximo 6 meses»); un día sin datos de una bolsa espera hasta 14 días;
+- `tbot research study43` (códigos 0/3/1 como los demás); 42 pruebas sintéticas con bordes a mano (300 decididas: 180
+  aciertos pasan; 179 fallan solo por Wilson); 18 de 18 errores sembrados detectados (α, equilibrio, mínimo, tope,
+  compuesto cambiado por Binance, filtro p ≥ 0,60, margen de EV, plazo de 14 días, conteo del final, Wilson, binomial,
+  modelo, día siguiente de la vela 23:59, veredicto, días faltantes, pago, días perdidos al leer y en el informe);
+- revisión independiente (regla 5): **sin diferencias de criterio**. Halló que un fallo de red pasajero daba FALLÓ en la
+  cola y que el cargador real no tenía pruebas: corregido (un fallo de red espera con código 3; enmienda fechada en la
+  nota) y pruebas nuevas (docs/04, ítem 71).
+Quedan 4 evaluadores (12, 14, 15, 40) y la decisión de H16a; plazo 2027-01-18.
+
+**Registro (solo conteos, 50 días):** BTC 2 408 señales; con p ≥ 0,60, 206 (igual que hace un día: en días tranquilos
+el modelo casi no llega a 0,60). El 43 pide 300: si en enero no llegan, amplía solo, contando, hasta julio.
+
+**Literatura del miércoles (solo resúmenes del buscador):** microestructura de cripto a 1 s con árboles
+(https://arxiv.org/abs/2602.00776), signo del retorno con procesos de Hawkes sobre el libro
+(https://link.springer.com/article/10.1007/s10203-026-00570-z) y flujo entre bolsas (https://arxiv.org/pdf/2108.09750):
+todos ya anotados en docs/06 y docs/10; necesitan el libro de órdenes, que no es público para el contado. **Ningún
+estudio nuevo.**
+
+**Pruebas:** `python -m pytest -q` en verde antes de subir.
+
+**Próximas fechas:** antes del 2027-01-18, evaluadores 12, 14, 15 y 40 y H16a; un sábado, buscar pruebas con reloj real
+(docs/10); 2027-01-12, horario del blitz en IQ Option (Fredy); 2027-01-19, confirmaciones y apertura del registro;
+2027-01-31, veredicto de los canales.
+
+**Para Fredy**
+- Dejé listo otro «programa de calificación» para enero: revisa si las señales fuertes de BTC (p ≥ 0,60) también
+  aciertan con el precio promedio de varias bolsas, como el que usa IQ Option.
+- Una revisión independiente no halló errores de criterio; mejoré que un corte de internet no lo haga fallar.
+- Faltan 4 programas, con 5 semanas de plazo.
+- Esta semana el modelo de BTC casi no da señales fuertes: es normal en días tranquilos.
+- Nada cambió en las señales ni en los modelos. No abrí ningún resultado sellado. Solo demo; no operes con dinero real.
