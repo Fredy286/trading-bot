@@ -631,3 +631,14 @@ Dos búsquedas; las páginas no se abrieron (solo resúmenes). Nada nuevo que se
   las tablas de «los más rentables» empujan a arriesgar más (https://www.andrew.cmu.edu/user/nicolasc/publications/Kawai-CHI24.pdf).
 - Sin estudio nuevo: refuerza la regla de mirar la ganancia neta y la caída, nunca el porcentaje de acierto solo.
 
+## 3w. Reversión nocturna y el cambio de día de Nueva York, 3.ª pasada del jueves (2026-12-17, solo resúmenes del buscador)
+
+Una búsqueda; las páginas no se abrieron (solo el resumen del buscador). Nada que no supiéramos:
+- Los futuros de divisas de CME paran de 17:00 a 18:00 de Nueva York, mientras los brókeres siguen cotizando
+  (https://www.cmegroup.com/articles/2026/when-fx-futures-pause.html); en ese tramo se ensancha el diferencial y, en un
+  ejemplo, el precio «rebota» minutos después (ilustración, no medida).
+- Un estudio de BidFX (resumen de prensa, https://www.globaltrading.net/?p=27059) describe diferenciales más anchos y
+  menos liquidez de 16:00 a 18:00 de Nueva York en los pares del G10, porque los motores de precios de los bancos se
+  reinician a las 17:00.
+- Coincide con el Estudio 34 (la ventaja vive en los minutos de diferencial 3–60 veces lo normal). Sin estudio nuevo.
+

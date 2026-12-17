@@ -2509,3 +2509,50 @@ estudio nuevo.**
 - Faltan 4 programas, con 5 semanas de plazo.
 - Esta semana el modelo de BTC casi no da señales fuertes: es normal en días tranquilos.
 - Nada cambió en las señales ni en los modelos. No abrí ningún resultado sellado. Solo demo; no operes con dinero real.
+
+## 2026-12-17 (autónoma)
+
+**Tema del día (jueves):** reversión nocturna en divisas. Tarea con plazo que encaja con el tema: el **evaluador del
+Estudio 40** (la reversión con el precio de Deriv a las 22 UTC, vencimiento de 15 min; solo medida científica, porque
+Deriv no deja operar divisas de menos de 5 h a esas horas).
+
+**Preparación:** sin ramas `claude/rutina-*` pendientes. Cola vacía en [pendientes]; nada nuevo en [hechas] por
+documentar. `tbot registro faltantes`: código 0, 51 días en cada carpeta. `tbot okx cobertura`: código 0 (ETH 99,8 %,
+BTC 100,0 %, dentro 99,9 %; sin huecos de 3+ ventanas). Vigilancia de canales y libro de OKX con archivos de hoy.
+
+**Evaluador del 40** (escrito ANTES de descargar velas de Deriv posteriores al 2026-10-25; ningún registro abierto):
+- nota de procedimiento en docs/01 (commit propio, antes del código): misma función del Estudio 39 (H39a) y solo t de
+  22:00 a 22:59 UTC; velas de Deriv de 19:30 a 00:10 UTC pedidas por día; criterios del pre-registro (≥ 300, p < 0,05 y
+  Wilson > 54,05 %); puerta desde el 2027-01-19; fallo de red → código 3; error de Deriv → error;
+- revisión independiente (regla 5): **sin diferencias de criterio**, pero la comprobación de integridad de mi propia
+  nota habría dado error en enero sin que los datos estuvieran mal (domingos de invierno = reapertura, festivos del 24 y
+  31 de diciembre). Enmienda fechada antes del código: noches de lunes a jueves con ≥ 30 velas a las 22 h; los días
+  vacíos no se guardan en caché (docs/04, ítem 72);
+- `tbot research study40`; 26 pruebas sintéticas con bordes a mano (300 operaciones: 180 aciertos pasan, 179 fallan
+  solo por Wilson; p: 177 sí, 176 no; 1 000: 567 sí, 566 no; 299 operaciones fallan solo por el mínimo). Errores
+  sembrados detectados: α, mínimo (±1), equilibrio, hora (≥ 22), inicio y fin de la muestra, cobertura, días de la
+  semana, puerta, filtro de epoch, tramo 19:30/00:10, K, «>» en el mínimo, caché, veredicto con un solo criterio,
+  columnas o/c y cierre tomado del máximo, noche con velas solo antes de las 22 h, una vela basta. Sobreviven solo
+  equivalentes («≤ FIN», `OSError` en vez de `ConnectionError`, «≤» en la cobertura).
+Quedan 3 evaluadores (12, 14, 15) y la decisión de H16a; plazo 2027-01-18.
+
+**Búsqueda del jueves (solo resúmenes del buscador; docs/06, 3w):** a las 17:00 de Nueva York (22 UTC en invierno) los
+futuros de divisas de CME paran una hora y los bancos reinician sus precios: diferenciales anchos
+(https://www.cmegroup.com/articles/2026/when-fx-futures-pause.html, https://www.globaltrading.net/?p=27059). Coincide con
+el Estudio 34. **Ningún estudio nuevo.**
+
+**Registro (solo conteos, 51 días):** BTC 2 433 señales; con p ≥ 0,60, 206 (igual desde hace días).
+
+**Pruebas:** `python -m pytest -q` en verde antes de subir.
+
+**Próximas fechas:** antes del 2027-01-18, evaluadores 12, 14 y 15 y H16a; un sábado, buscar pruebas con reloj real
+(docs/10); 2027-01-12, horario del blitz en IQ Option (Fredy); 2027-01-19, confirmaciones y apertura del registro;
+2027-01-31, veredicto de los canales.
+
+**Para Fredy**
+- Dejé listo el «programa de calificación» de la reversión de divisas con el precio de Deriv (a las 5 de la tarde de
+  Bogotá). Es solo para saber si la ventaja sigue; Deriv no deja operar esas horas.
+- Una revisión independiente encontró que mi control de datos habría fallado en enero por los festivos y los domingos de
+  invierno: lo corregí antes de ver ningún dato.
+- Faltan 3 programas de calificación, con 4 semanas y media de plazo.
+- Nada cambió en las señales ni en los modelos. No abrí ningún resultado sellado. Solo demo; no operes con dinero real.

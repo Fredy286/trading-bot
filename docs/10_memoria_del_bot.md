@@ -311,6 +311,10 @@ Lo detallado está en docs/01 (pre-registros y resultados), docs/06 (ideas de te
   0,52 + 0,045·0,52·0,48. Con p_dir = 0,5512 NO se opera (margen 0,019968 < 0,02). En las pruebas de borde, construir
   el valor desde `study63.COSTO + MARGEN`, nunca escribirlo a mano.
 
+- **Una comprobación de «hay datos» usa el calendario real del periodo (2026-12-17; docs/04, ítem 72):** cambio de
+  hora de Nueva York (en invierno las 22 UTC son la reapertura del domingo y el cambio de día), festivos (24 y 31 de
+  diciembre) y fines de semana. Contar solo las noches que seguro tienen mercado y exigir un mínimo de velas, no una.
+
 ## Ideas pendientes (prioridad de arriba abajo; repriorizado el 2026-12-06)
 
 **Inventario de las confirmaciones (revisión del sábado 2026-12-05; actualizado el 2026-12-06).** Escribir el código de
@@ -423,8 +427,15 @@ Estado hoy:
      una diferencia. Anotar aquí el resultado; si no se pudo revisar, dejarlo como «pendiente de revisión».
 - **SIN comando de evaluación todavía (escribir uno por día hábil de rutina, siguiendo su pre-registro al pie de la
   letra, con pruebas sintéticas y sin abrir el registro):** 12, 14 y 15 (velas de Binance posteriores al 2026-10-25,
-  por la cola de GitHub); 40 (Deriv). (El 68 quedó hecho el 2026-12-14; 44 y 46, el 2026-12-15; 43, el 2026-12-16.) Plazo: antes del 2027-01-18. Prioridad: los de registro sellado (ya tienen sus datos guardados), luego
+  por la cola de GitHub). (El 68 quedó hecho el 2026-12-14; 44 y 46, el 2026-12-15; 43, el 2026-12-16; 40, el
+  2026-12-17: `tbot research study40`, velas de Deriv por día desde GitHub, integridad de lunes a jueves con ≥ 30 velas a
+  las 22 h; revisión independiente sin diferencias de criterio, docs/04 ítem 72.) Plazo: antes del 2027-01-18. Prioridad: los de registro sellado (ya tienen sus datos guardados), luego
   los que dependen de descargas.
+
+Nota del 2026-12-17 (jueves): evaluador del 40 escrito (reversión en Deriv a las 22 UTC, 15 min; solo medida
+científica). Quedan 3 (12, 14, 15) y H16a, con 4,5 semanas: siguiente, 12 (ETH → BTC 1 min, velas de Binance por la
+cola), luego 14 y 15. Búsqueda del jueves (cambio de día de NY, docs/06 3w): nada nuevo que probar. Conteo del registro:
+BTC 2 433 señales en 51 días; con p ≥ 0,60, 206 (sin cambios desde hace días).
 
 Nota del 2026-12-16 (miércoles): evaluador del 43 escrito (`tbot research study43`; señales del 21 juzgadas con el
 promedio de Binance, Bybit y OKX descargado en GitHub). Revisión independiente: sin diferencias de criterio; un fallo de
