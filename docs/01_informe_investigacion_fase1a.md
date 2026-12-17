@@ -3344,6 +3344,36 @@ si la reversión de las 22 UTC con el precio de Deriv persiste a 15 min. Aunque 
 operación en Deriv. Como no hay pago real a esa hora, el criterio 2 usa el 85 % (equilibrio 54,05 %), tal como prevé
 el propio pre-registro.
 
+**Nota de procedimiento del Estudio 40 (2026-12-17, rutina; ANTES de escribir su evaluador y sin descargar velas de
+Deriv posteriores al 2026-10-25; no cambia la regla, los datos, los criterios ni la fecha):** lo que el pre-registro no
+fijaba, y cómo se programa:
+1. **Comando y fecha:** `tbot research study40`, una sola vez, desde el 2027-01-19 00:00 UTC; antes sale con error
+   (código 1: la orden no se pone en la cola antes). Si ya existe `results/estudio40/confirmacion.json`, sale con 0 sin
+   descargar ni mostrar nada.
+2. **Datos:** velas de 1 min de Deriv (`ticks_history`, `style: candles`, `granularity: 60`, el precio de Deriv tal cual,
+   como en los Estudios 36 y 39), de 19:30 a 00:10 UTC de cada día UTC del 2026-10-26 al 2027-01-18 (el mismo tramo que
+   `study36.deriv_month`), en los 19 pares de `live/nocturna.py`. Se piden por día (no por mes) y se guardan en
+   `data/raw/deriv_velas_conf/<par>/<día>.parquet`, separadas de las de desarrollo.
+3. **Regla:** la MISMA función del Estudio 39 (`study39.trades`, N = 20, K = 2, entrada en la apertura de t, salida al
+   cierre de t + 14, una a la vez por par contando desde las 22:00), con la muestra empezando el 2026-10-26; después se
+   quedan las operaciones con t de 22:00 a 22:59 UTC y fecha de t del 2026-10-26 al 2027-01-18. Es exactamente la
+   lectura «22 UTC» de H39a (las de las 23 h van después y no pueden bloquear ninguna de las 22 h).
+4. **Resultado:** signo de (cierre de t + 14 − apertura de t); |diferencia| < 1e-9 es empate: cuenta como operación,
+   pero no entra en el acierto ni en la binomial (como en 36 y 39). Si falta la vela de entrada o la de salida, la
+   operación no tiene resultado y no cuenta.
+5. **Criterios (todos; H40 «CONFIRMA» solo si se cumplen los tres):** operaciones con resultado (empates incluidos,
+   como «operaciones» en el 39) ≥ 300; binomial unilateral p < 0,05 frente a 54,05 % (pago 85 %, nota del
+   2026-10-29); límite inferior de Wilson 95 % (z = 1,96) > 54,05 %. Con menos de 300 no se espera más: NO CONFIRMA
+   (el pre-registro fija el periodo).
+6. **Fallos:** si Deriv no responde tras los reintentos (fallo de red), sale con código 3 sin escribir nada (la cola la
+   repite); los días ya descargados se conservan. Si Deriv devuelve un mensaje de error, sale con error (código 1).
+   **Integridad (antes de calcular nada):** de las noches de domingo a jueves (UTC) de la muestra, cada par debe tener
+   alguna vela entre las 22:00 y las 22:59 en al menos el 80 %; si no, error (código 1), sin evaluar, y se decide en una
+   nota nueva antes de evaluar (protege de que Deriv devuelva vacío o «las velas de hoy» fuera de su historial; docs/04,
+   ítems 47–48). Las noches de domingo a jueves sin velas se listan en el informe.
+7. **Informativo (no decide):** acierto con empate perdido, EV al 85 %, CALL y PUT, acierto por par, operaciones por
+   noche y la referencia del desarrollo (H39a a las 22 UTC: 56,7 %). No se calcula nada de otras horas.
+
 ## Estudio 41 — señales de BTC juzgadas con el precio que parece usar IQ Option: promedio de Binance, Bybit y OKX (pre-registro, 2026-10-30, ANTES de descargar velas de Bybit y OKX del periodo)
 
 **Origen: captura del usuario** (IQ Option, Bitcoin «Binaria», 2026-10-29 23:06:57 Bogotá = 2026-10-30 04:06:57 UTC).
