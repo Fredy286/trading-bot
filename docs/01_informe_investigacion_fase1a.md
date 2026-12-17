@@ -3374,6 +3374,22 @@ fijaba, y cómo se programa:
 7. **Informativo (no decide):** acierto con empate perdido, EV al 85 %, CALL y PUT, acierto por par, operaciones por
    noche y la referencia del desarrollo (H39a a las 22 UTC: 56,7 %). No se calcula nada de otras horas.
 
+**Enmienda a la nota de procedimiento del Estudio 40 (2026-12-17, rutina, el mismo día y todavía sin descargar velas de
+Deriv posteriores al 2026-10-25; tras la revisión independiente; solo integridad e informe, no cambia regla, datos ni
+criterios):**
+- **Integridad, punto 6:** se cuentan solo las noches de **lunes a jueves** UTC (49 en la muestra) y una noche cuenta
+  como «con velas» solo si tiene **al menos 30** velas entre las 22:00 y las 22:59. Motivo: desde el 2026-11-01 (horario
+  de invierno de Nueva York) las 22 UTC son la reapertura del domingo, que Deriv podría abrir más tarde (12 domingos), y
+  los jueves 2026-12-24 y 2026-12-31 son festivos; con la versión anterior, 14 noches vacías (77 %) habrían dado error
+  sin que los datos estuvieran mal. Las operaciones de los domingos SIGUEN en la muestra (la regla no cambia). El error
+  de integridad lista las fechas.
+- **Caché:** un día sin velas no se guarda (se vuelve a pedir en cada corrida), para que una respuesta vacía pasajera
+  no quede fijada. En GitHub la caché no persiste entre corridas.
+- **Informativo:** «operaciones por noche» se divide entre las noches con alguna operación (así se llama en el informe).
+- **Para leer el resultado (no decide):** el desarrollo (abril–septiembre) fue en horario de verano, cuando las 22 UTC
+  eran las 18:00 de Nueva York; en la confirmación (casi toda en invierno) son las 17:00, la hora del cambio de día, y el
+  domingo la banda de Bollinger usa cierres del viernes. Es la hora UTC pre-registrada, pero otra fase del día.
+
 ## Estudio 41 — señales de BTC juzgadas con el precio que parece usar IQ Option: promedio de Binance, Bybit y OKX (pre-registro, 2026-10-30, ANTES de descargar velas de Bybit y OKX del periodo)
 
 **Origen: captura del usuario** (IQ Option, Bitcoin «Binaria», 2026-10-29 23:06:57 Bogotá = 2026-10-30 04:06:57 UTC).
