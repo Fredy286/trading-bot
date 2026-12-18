@@ -790,6 +790,13 @@ def cmd_research_study29(a) -> int:
     return _cumplida(study29.SALIDA)
 
 
+def cmd_research_study12(a) -> int:
+    from .research import study12
+
+    study12.run()  # «todavía no» (Binance sin publicar o red) sale con SinEvaluar → 3
+    return _cumplida(study12.SALIDA)
+
+
 def cmd_research_study40(a) -> int:
     from .research import study40
 
@@ -1362,6 +1369,9 @@ def build_parser() -> argparse.ArgumentParser:
     x = r.add_parser("study29", help="Estudio 29: confirmación de la reversión nocturna con ticks de HistData "
                                       "2026-10-26 → 2027-01-18; una sola vez, desde el 2027-01-19")
     x.set_defaults(func=cmd_research_study29)
+    x = r.add_parser("study12", help="Estudio 12: confirmación de ETH (eth_r1, eth_r5) en el GBM de BTC 1 min con "
+                                      "decisiones 2026-10-26 → 2027-01-17; una sola vez, desde el 2027-01-19")
+    x.set_defaults(func=cmd_research_study12)
     x = r.add_parser("study40", help="Estudio 40: confirmación de la reversión en Deriv a las 22 UTC (15 min) con "
                                       "velas 2026-10-26 → 2027-01-18; una sola vez, desde el 2027-01-19")
     x.set_defaults(func=cmd_research_study40)
