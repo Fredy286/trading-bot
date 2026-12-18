@@ -1447,6 +1447,8 @@ posterior al 2026-10-25):** fija lo que el pre-registro no dice, sin cambiar hip
    descargar nada. Si `confirmacion.json` ya existe, sale (0) sin descargar ni mostrar nada. Un archivo de 1 min que
    Binance aún no publica: espera (código 3) hasta 14 días después del 2027-01-19; después, error. Un fallo de red
    también espera (3). Nunca se escribe nada con descargas a medias.
+   *Precisión del mismo día (revisión independiente, antes de ver ningún dato y sin cambiar criterios):* un zip
+   descargado corrupto o cortado cuenta como fallo de red (espera, 3), no como error.
 
 ## Estudio 13 — selector multimoneda: cada minuto, la moneda con mayor ganancia esperada (pre-registro, 2026-10-25, ANTES de descargar los datos de las monedas nuevas)
 
