@@ -64,7 +64,7 @@ DAILY = "https://data.binance.vision/data/spot/daily/klines/{s}/{i}/{s}-{i}-{p}.
 CACHE = Path("data/processed/estudio12")
 SALIDA = Path("results/estudio12/confirmacion.json")
 REF_DESARROLLO = {"mejora_logloss": 0.00026, "acierto_politica_eth": 0.570, "acierto_politica_base": 0.558}
-ERRORES_RED = (RuntimeError, ConnectionError, OSError, requests.RequestException)
+ERRORES_RED = (RuntimeError, ConnectionError, OSError, requests.RequestException, zipfile.BadZipFile)
 
 
 def ahora() -> pd.Timestamp:

@@ -262,7 +262,8 @@ def test_1m_sin_publicar_espera_14_dias_y_luego_error(monkeypatch):
     assert not isinstance(e.value, SinEvaluar)
 
 
-@pytest.mark.parametrize("exc", [RuntimeError("HTTP 503"), ConnectionError("x"), OSError("x")])
+@pytest.mark.parametrize("exc", [RuntimeError("HTTP 503"), ConnectionError("x"), OSError("x"),
+                                 zipfile.BadZipFile("x")])
 def test_fallo_de_red_espera_con_3(monkeypatch, exc):
     monkeypatch.setattr(s12, "_archivo", _falla_en("2026-03", exc))
     with pytest.raises(SinEvaluar) as e:
@@ -421,7 +422,6 @@ def test_cli_codigos_de_salida_y_run_sin_argumentos(tmp_path, monkeypatch, corta
     monkeypatch.setattr(s12, "cargar_1s", lambda: None)
     assert cli.main(["research", "study12"]) == 3
     monkeypatch.setattr(s12, "cargar_1m", lambda hoy: corta)
-    monkeypatch.setattr(s12, "N_BOOT", 200)
     assert cli.main(["research", "study12"]) == 0 and (tmp_path / "c.json").exists()
     monkeypatch.setattr(s12, "cargar_1m", _prohibido)
     assert cli.main(["research", "study12"]) == 0  # ya evaluado: no descarga
@@ -430,3 +430,17 @@ def test_cli_codigos_de_salida_y_run_sin_argumentos(tmp_path, monkeypatch, corta
     with pytest.raises(SystemExit) as e:  # puerta de fecha: error (mensaje → el proceso sale con 1)
         cli.main(["research", "study12"])
     assert isinstance(e.value.code, str) and not isinstance(e.value, SinEvaluar)
+
+
+def test_tabla_etiqueta_de_make_labels_y_eth_del_marco_de_eth(corta):
+    from tradingbot.research.labels import make_labels
+    from tradingbot.research.study3 import spot_bars
+
+    t = s12.tabla(corta)
+    lab = make_labels(spot_bars(corta["BTCUSDT"]), 1, 1, 0.01)
+    np.testing.assert_array_equal(t["dir"].to_numpy(), lab["dir"].to_numpy())
+    assert t["label_end"].equals(lab["label_end"])
+    e = s12.eth_vars(t.index, spot_bars(corta["ETHUSDT"]))
+    np.testing.assert_allclose(t["eth_r1"].to_numpy(), e["eth_r1"].to_numpy(), equal_nan=True)
+    b = s12.eth_vars(t.index, spot_bars(corta["BTCUSDT"]))
+    assert not np.allclose(t["eth_r1"].dropna(), b["eth_r1"].reindex(t["eth_r1"].dropna().index))
