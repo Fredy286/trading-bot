@@ -426,11 +426,19 @@ Estado hoy:
      el estudio de desarrollo del que sale. Se le da el código, no la conclusión, y se le pide que intente encontrar
      una diferencia. Anotar aquí el resultado; si no se pudo revisar, dejarlo como «pendiente de revisión».
 - **SIN comando de evaluación todavía (escribir uno por día hábil de rutina, siguiendo su pre-registro al pie de la
-  letra, con pruebas sintéticas y sin abrir el registro):** 12, 14 y 15 (velas de Binance posteriores al 2026-10-25,
+  letra, con pruebas sintéticas y sin abrir el registro):** 14 y 15 (velas de Binance posteriores al 2026-10-25,
   por la cola de GitHub). (El 68 quedó hecho el 2026-12-14; 44 y 46, el 2026-12-15; 43, el 2026-12-16; 40, el
-  2026-12-17: `tbot research study40`, velas de Deriv por día desde GitHub, integridad de lunes a jueves con ≥ 30 velas a
+  2026-12-17: `tbot research study40`; 12, el 2026-12-18: `tbot research study12`, entrena una vez en la corrida con
+  velas ≤ 2026-10-25 y evalúa con velas de 1 min de Binance; revisión independiente sin diferencias de criterio; velas de Deriv por día desde GitHub, integridad de lunes a jueves con ≥ 30 velas a
   las 22 h; revisión independiente sin diferencias de criterio, docs/04 ítem 72.) Plazo: antes del 2027-01-18. Prioridad: los de registro sellado (ya tienen sus datos guardados), luego
   los que dependen de descargas.
+
+Nota del 2026-12-18 (viernes): evaluador del 12 escrito (`tbot research study12`: GBM de BTC 1 min con y sin
+`eth_r1`/`eth_r5`, entrenado una sola vez en la corrida con velas hasta el 2026-10-25; criterio 1 = cuantil 5 % del
+remuestreo por días de la mejora de log-loss > 0; criterio 2 = EV de la política B con ETH ≥ sin ETH). 37 pruebas; 31
+errores sembrados, todos detectados; revisión independiente: sin diferencias de criterio (anotó que el diseño del 12,
+ETH DENTRO del GBM, no es el del Estudio 7, que usó un combinador logístico: lo fija el pre-registro). Quedan 2 (14 y
+15) y H16a, con 4,5 semanas. Canales: t.me sigue bloqueado desde la nube; ningún canal nuevo; tabla sin cambios de fondo.
 
 Nota del 2026-12-17 (jueves): evaluador del 40 escrito (reversión en Deriv a las 22 UTC, 15 min; solo medida
 científica). Quedan 3 (12, 14, 15) y H16a, con 4,5 semanas: siguiente, 12 (ETH → BTC 1 min, velas de Binance por la

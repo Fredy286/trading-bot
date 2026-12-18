@@ -2556,3 +2556,60 @@ el Estudio 34. **Ningún estudio nuevo.**
   invierno: lo corregí antes de ver ningún dato.
 - Faltan 3 programas de calificación, con 4 semanas y media de plazo.
 - Nada cambió en las señales ni en los modelos. No abrí ningún resultado sellado. Solo demo; no operes con dinero real.
+
+## 2026-12-18 (autónoma)
+
+**Tema del día (viernes):** canales de señales. Tarea con plazo: el **evaluador del Estudio 12** (¿ETH ayuda a predecir
+el minuto siguiente de BTC?), uno de los tres que faltaban antes del 2027-01-18.
+
+**Preparación:** sin ramas `claude/rutina-*` pendientes. Cola vacía en [pendientes]; nada nuevo en [hechas].
+`tbot registro faltantes`: código 0, 52 días en cada carpeta. `tbot okx cobertura`: código 0 (ETH 99,9 %, BTC 100 %,
+dentro 99,9 %; sin huecos de 3+ ventanas). Vigilancia de canales con archivo de hoy.
+
+**Canales:** t.me sigue bloqueado desde la nube (proxy 403). La búsqueda web solo devolvió otra vez vfxAlert (OTC y
+publicidad; https://t.me/s/vfxAlert_binarysignals/1003) y una lista de advertencia sobre grupos que llevan a brókers
+dudosos (https://brokerlistings.com/es/scams/signals-telegram). No se añadió ningún canal.
+
+Tabla descriptiva (`tbot canales tabla`, SIN veredicto hasta el 2027-01-31):
+
+| Canal | Verificadas | Acierto 1.ª entrada | Lím. inf. 95 % |
+|---|---|---|---|
+| QuotexSignalfreee | 1 068 | 51,6 % | 48,6 % |
+| PocketSignalsM1 | 861 | 48,0 % | 44,6 % |
+| PocketOptionSignalsM5 | 185 | 51,4 % | 44,2 % |
+| quotexsignals2814 | 128 | 46,1 % | 37,7 % |
+| gotraderssinaisfree | 58 | 48,3 % | 35,9 % |
+| Unidos | 5 | 20,0 % | 3,6 % |
+
+Lo que se ve: igual que hace una semana. Ningún canal tiene el límite inferior por encima del 50 %, ni se acerca al
+54,05 % de equilibrio.
+
+**Evaluador del 12** (escrito ANTES de descargar velas posteriores al 2026-10-25):
+- nota de procedimiento en docs/01 (commit propio, antes del código): datos (1 min de Binance de BTC y ETH), entrenamiento
+  una vez con velas hasta el 2025-10-26 → 2026-10-25 y purga, decisiones del 2026-10-26 al 2027-01-17, criterio 1
+  (cuantil 5 % por días de la mejora de log-loss > 0), criterio 2 (EV de la política B con ETH ≥ sin ETH),
+  informativos (+10 s con velas de 1 s, entre semana / fin de semana), puerta del 2027-01-19 y códigos de salida;
+- `tbot research study12`; 37 pruebas sintéticas; 31 errores sembrados, todos detectados (nivel 0,90, semilla, número de
+  remuestreos, «> 0», «≥», fracción y redondeo de la calibración, desplazamiento, ventana y mínimo de q̂, borde del fin,
+  signo de la mejora, «y» del veredicto, +10 s, plazo de 14 días, bloque por día, √5 de eth_r5, empates fuera del
+  log-loss y del ajuste, ETH en el modelo de prueba, puerta, 1 s ausente, margen y empate de la configuración, fin de
+  semana, inicio y fin del entrenamiento, 1 s cargado antes de entrenar);
+- revisión independiente (regla 5): **sin diferencias de criterio** y sin fugas. Anotó que el 12 mete ETH dentro del GBM,
+  mientras el 7 usó un combinador logístico (así lo dice el pre-registro; afecta solo a la potencia esperada). Ajustes
+  aplicados: un zip corrupto ahora espera (3) en vez de fallar (precisión fechada en la nota, antes del código) y 2 pruebas
+  más (etiqueta igual a `make_labels`; variables de ETH tomadas del marco de ETH).
+Quedan 2 evaluadores (14 y 15) y la decisión de H16a; plazo 2027-01-18.
+
+**Estudio nuevo:** ninguno.
+
+**Pruebas:** `python -m pytest -q` en verde antes de subir.
+
+**Próximas fechas:** antes del 2027-01-18, evaluadores 14 y 15 y H16a; 2027-01-12, horario del blitz en IQ Option (Fredy);
+2027-01-19, confirmaciones y apertura del registro; 2027-01-31, veredicto de los canales.
+
+**Para Fredy**
+- Dejé listo otro «programa de calificación» para enero: comprueba si mirar ETH ayuda a predecir el minuto de BTC.
+- Una revisión independiente no encontró errores de criterio.
+- Faltan 2 programas, con 4 semanas y media de plazo.
+- Canales de Telegram: ninguno acierta más que tirar una moneda; no encontré canales nuevos.
+- Nada cambió en las señales ni en los modelos. No abrí ningún resultado sellado. Solo demo; no operes con dinero real.
