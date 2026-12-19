@@ -2613,3 +2613,44 @@ Quedan 2 evaluadores (14 y 15) y la decisión de H16a; plazo 2027-01-18.
 - Faltan 2 programas, con 4 semanas y media de plazo.
 - Canales de Telegram: ninguno acierta más que tirar una moneda; no encontré canales nuevos.
 - Nada cambió en las señales ni en los modelos. No abrí ningún resultado sellado. Solo demo; no operes con dinero real.
+
+## 2026-12-19 (autónoma)
+
+**Tema del día (sábado):** robustez y calidad. Tarea pendiente de un sábado (docs/10, nota del 2026-12-15): buscar
+pruebas que usen el reloj real con una puerta de fecha y que, desde el 2027-01-19, fallarían y frenarían la integración
+de la rutina.
+
+**Preparación:** sin ramas `claude/rutina-*` pendientes. Cola vacía en [pendientes]; nada nuevo en [hechas].
+`tbot registro faltantes`: código 0, 53 días en cada una de las 12 carpetas. `tbot okx cobertura`: código 0 (ETH 99,8 %,
+BTC 100 %, dentro 100 %; sin huecos de 3+ ventanas). Vigilancia de canales con archivos de hoy; las corridas del registro diario
+de GitHub del 2026-10-29 al 2026-12-19 terminaron todas en «success».
+
+**1. Pruebas con el reloj movido.** En vez de leer el código, se movió el reloj de todo el proceso con `faketime` (paquete
+de Ubuntu) y se corrieron los 83 archivos de pruebas, uno por uno, con la fecha 2026-12-19 (control), 2027-01-20,
+2027-04-28 y 2027-08-01. **Ninguna prueba falla por la fecha.** Cinco archivos agotaron el tiempo al correr cuatro en
+paralelo (exceso de hilos, también en la fecha de control); repetidos uno a uno, todos en verde (p. ej.
+`test_study12.py`, con su puerta del 2027-01-19: 37 de 37 en las tres fechas).
+
+**2. Riesgo de versión de scikit-learn (docs/04, ítem 73; lección 22).** Las pruebas avisaban `InconsistentVersionWarning`:
+los 13 modelos congelados se guardaron con scikit-learn 1.9.1 y esta nube instala 1.10.0. Las bitácoras de GitHub
+muestran que el registro diario usó siempre 1.9.1 (Python 3.11), pero nada la fija. Comprobación: con 1.10.0 las
+probabilidades brutas y calibradas de los 13 modelos son **idénticas bit a bit** a las de 1.9.1 (22 000 entradas por
+modelo). Prueba nueva `tests/test_huella_modelos_congelados.py`: huella fija de 65 entradas por modelo generada con
+1.9.1; si una versión futura cambia una probabilidad, la prueba falla y la integración se detiene. Comprobado que una
+diferencia de 1e-7 la hace fallar. Los metamodelos del gran bot son coeficientes en JSON (no usan scikit-learn).
+
+**Estudio nuevo:** ninguno.
+
+**Pruebas:** `python -m pytest -q` en verde antes de subir.
+
+**Próximas fechas:** antes del 2027-01-18, evaluadores 14 y 15 y H16a; 2027-01-12, horario del blitz en IQ Option (Fredy);
+2027-01-19, confirmaciones y apertura del registro; 2027-01-31, veredicto de los canales.
+
+**Para Fredy**
+- Revisión de sábado: simulé que ya es enero, abril y agosto de 2027 y todas las pruebas siguen pasando; nada se
+  trabará cuando llegue la fecha de abrir los resultados.
+- Encontré un riesgo escondido: una librería (scikit-learn) puede cambiar de versión sola. Comprobé que la versión nueva da
+  exactamente las mismas probabilidades y dejé una alarma automática por si algún día cambian.
+- Si quieres, en tu PC: `.venv/bin/pytest -q tests/test_huella_modelos_congelados.py` (debe decir «14 passed»).
+- Los registros diarios y la grabación de OKX funcionan sin huecos.
+- Nada cambió en las señales ni en los modelos. No abrí ningún resultado sellado. Solo demo; no operes con dinero real.

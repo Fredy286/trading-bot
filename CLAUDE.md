@@ -403,6 +403,9 @@ Fase 2 y bajo condiciones estrictas, ejecutar automáticamente.
      - libro de OKX: trabajo `relevo` (según la salida `lanzada`; probado en GitHub el 2026-12-08) y
        `tbot okx cobertura` (códigos 0/1/2; alerta también si una serie se queda atrás). Hueco del 2026-12-07: 17 h
        (204 ventanas) por una máquina perdida que GitHub cerró como «cancelled» al vencer su tiempo.
+   - **Revisión del 2026-12-19 (sábado):** con el reloj movido (`faketime`) a 2027-01-20/04-28/08-01, todas las pruebas
+     pasan. Los modelos congelados son de scikit-learn 1.9.1 (GitHub la usa por Python 3.11; la nube instala 1.10.0, mismas
+     probabilidades bit a bit); `tests/test_huella_modelos_congelados.py` avisa si una versión las cambia (docs/04, ítem 73).
    - **Pendientes:** auditor de señales de terceros y gestión/diario para la demo.
 
 ## Cómo trabajar aquí

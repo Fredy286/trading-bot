@@ -433,6 +433,17 @@ Estado hoy:
   las 22 h; revisión independiente sin diferencias de criterio, docs/04 ítem 72.) Plazo: antes del 2027-01-18. Prioridad: los de registro sellado (ya tienen sus datos guardados), luego
   los que dependen de descargas.
 
+Nota del 2026-12-19 (sábado, robustez): (1) **pruebas con el reloj movido**: toda la batería corrida archivo por archivo con
+`faketime` en 2026-12-19 (control), 2027-01-20, 2027-04-28 y 2027-08-01: las 83 pasan en las 4 fechas (5 archivos
+agotaron el tiempo al correr 4 en paralelo, por exceso de hilos; repetidos uno a uno, en verde). La integración de la
+rutina no se frenará el 2027-01-19. (2) **Riesgo de versión de
+scikit-learn** (docs/04, ítem 73): los modelos congelados son de 1.9.1; GitHub la usa por tener Python 3.11; la nube ya
+instala 1.10.0. Probabilidades idénticas bit a bit con ambas; prueba nueva `tests/test_huella_modelos_congelados.py`
+(huella de 65 entradas por modelo; si falla, fijar la versión, NO regenerar la huella). Pendiente pequeño: cuando Fredy
+use su PC, `.venv/bin/pytest -q tests/test_huella_modelos_congelados.py` confirma su versión. (3) Flujos al día:
+registro diario 53 días en las 12 carpetas (código 0), libro de OKX 99,8–100 %, vigilancia de canales con archivos de
+hoy. Quedan 2 evaluadores (14 y 15) y H16a, con 4 semanas.
+
 Nota del 2026-12-18 (viernes): evaluador del 12 escrito (`tbot research study12`: GBM de BTC 1 min con y sin
 `eth_r1`/`eth_r5`, entrenado una sola vez en la corrida con velas hasta el 2026-10-25; criterio 1 = cuantil 5 % del
 remuestreo por días de la mejora de log-loss > 0; criterio 2 = EV de la política B con ETH ≥ sin ETH). 37 pruebas; 31
@@ -454,7 +465,7 @@ muestra; el 43 lo hace solo, contando, hasta la vela del 2027-07-18.
 
 Nota del 2026-12-15 (martes): evaluador de 44 y 46 escrito (un módulo, dos comandos). Quedan 5 (12, 14, 15, 40, 43) y
 H16a, con 5 semanas: siguiente, 43 (registro `btc` + velas de Bybit y OKX por la cola), luego 12, 14, 15 y 40.
-**Pendiente para un sábado:** buscar en TODAS las pruebas las que usan el reloj real con una puerta de fecha (como las
+**Pendiente para un sábado (HECHO el 2026-12-19, ver la nota de ese día):** buscar en TODAS las pruebas las que usan el reloj real con una puerta de fecha (como las
 dos del 44 que se corrigieron hoy, docs/04 ítem 70): desde el 2027-01-19 fallarían y frenarían la integración de la
 rutina. Martes: historial verificado sin nada nuevo (docs/06, 3v).
 
