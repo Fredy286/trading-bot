@@ -2654,3 +2654,51 @@ diferencia de 1e-7 la hace fallar. Los metamodelos del gran bot son coeficientes
 - Si quieres, en tu PC: `.venv/bin/pytest -q tests/test_huella_modelos_congelados.py` (debe decir «14 passed»).
 - Los registros diarios y la grabación de OKX funcionan sin huecos.
 - Nada cambió en las señales ni en los modelos. No abrí ningún resultado sellado. Solo demo; no operes con dinero real.
+
+## 2026-12-20 (autónoma)
+
+**Tema del día (domingo):** resumen semanal (2026-12-14 → 12-20) y repriorización de docs/10.
+
+**Preparación:** sin ramas `claude/rutina-*` pendientes. Cola vacía en [pendientes]; en [hechas] nada sin documentar (el
+62 se documentó el 12-14). GitHub en verde (cola, pruebas, integración y registro diario: «success»; libro de OKX y
+vigilancia de canales grabando hoy). `tbot registro faltantes`: código 0, 54 días en las 12 carpetas (2026-10-26 →
+12-18). `tbot okx cobertura`: código 0, última ventana hace 2,0 h; ETH 99,8 %, BTC 99,9 %, dentro 100 %; sin huecos de 3+
+ventanas.
+
+**Resumen de la semana**
+- **Estudio 62 (lunes, evaluación única): NO PASA.** Comprar el favorito de BTC 5 min en OKX al minuto 1 gana 70,3 %
+  pero cuesta 0,723: −0,029 por contrato. Idea cerrada.
+- **Evaluadores de las confirmaciones escritos** (antes de ver datos, con pruebas sintéticas y revisión independiente
+  sin diferencias de criterio): 68 (lunes), 44 y 46 (martes), 43 (miércoles), 40 (jueves) y 12 (viernes). Las
+  revisiones hallaron fallos latentes, todos corregidos antes de ver datos (docs/04, ítems 69–72): pruebas con el reloj
+  real, un corte de red que daba FALLÓ, festivos y domingos de invierno en la comprobación del 40.
+- **Sábado:** toda la batería de pruebas corrida con el reloj movido a enero, abril y agosto de 2027: ninguna falla.
+  scikit-learn 1.10.0 da las mismas probabilidades que 1.9.1 en los 13 modelos congelados; alarma nueva por si cambia
+  (docs/04, ítem 73).
+- **Búsquedas** (lunes literatura, martes historial verificado, miércoles BTC 1 min, jueves cambio de día de Nueva
+  York, viernes canales): solo confirmaron lo ya sabido (fuentes en sus entradas y en docs/06, 3u–3w). **Ningún estudio
+  nuevo** (sexta semana).
+- **Canales (tabla hasta el 12-18, sin veredicto):** ninguno con límite inferior sobre el 50 %; t.me sigue bloqueado
+  desde la nube.
+- **Registro (solo conteos, 54 días):** BTC 2 529 señales (212 con p ≥ 0,60; casi sin cambio en la semana: meses
+  tranquilos); ETH 87 (0 con p ≥ 0,60); blitz 479 (277 con p ≥ 0,57); gran bot frente a su base: OKX 5 min 2 401 / 1 560,
+  OKX 15 min 1 419 / 864, blitz 2 060 / 479. Aciertos sellados hasta el 2027-01-19.
+
+**Repriorización (docs/10):** sin cambios de orden. Faltan el evaluador del 14 (lunes 12-21), el del 15 (martes 12-22) y
+la decisión sobre H16a (miércoles 12-23). Nuevo: un **plan borrador para el 2027-01-19** con la lista exacta de órdenes
+para la cola (enero sin `study29`) y una pregunta abierta para la sesión local: cuándo romper el sello del registro.
+
+**Pruebas:** `python -m pytest -q` en verde antes de subir.
+
+**Próximas fechas:** 12-21 → 12-23: evaluadores 14 y 15 y H16a (plazo 2027-01-18); 2027-01-12: horario del blitz en IQ
+Option (Fredy); 2027-01-19: confirmaciones por la cola y apertura del registro; 2027-01-31: veredicto de los canales;
+febrero: `study29` cuando HistData publique enero.
+
+**Para Fredy**
+- Semana de preparación: dejé listos 6 «programas de calificación» más para las pruebas finales de enero; faltan 2.
+- La prueba de OKX «comprar al favorito» no funciona (pierde unos 3 centavos por contrato). Cerrada.
+- Simulé que ya es 2027 y todo sigue funcionando; dejé una alarma por si una librería cambia las probabilidades.
+- Todo lo automático va bien: 54 de 54 días registrados. No abrí ningún resultado sellado.
+- Dejé escrito el plan del 19 de enero. Una pregunta para tu próxima sesión: ¿abrimos los resultados apenas terminen
+  las pruebas de enero, o esperamos? Mi propuesta está en docs/10.
+- No hubo ideas nuevas que valieran una prueba. Solo demo; no operes con dinero real.

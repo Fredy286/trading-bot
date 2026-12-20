@@ -315,7 +315,7 @@ Lo detallado está en docs/01 (pre-registros y resultados), docs/06 (ideas de te
   hora de Nueva York (en invierno las 22 UTC son la reapertura del domingo y el cambio de día), festivos (24 y 31 de
   diciembre) y fines de semana. Contar solo las noches que seguro tienen mercado y exigir un mínimo de velas, no una.
 
-## Ideas pendientes (prioridad de arriba abajo; repriorizado el 2026-12-06)
+## Ideas pendientes (prioridad de arriba abajo; repriorizado el 2026-12-20)
 
 **Inventario de las confirmaciones (revisión del sábado 2026-12-05; actualizado el 2026-12-06).** Escribir el código de
 evaluación ANTES de que se abran los datos es parte de la honestidad del método (código congelado antes del resultado).
@@ -432,6 +432,27 @@ Estado hoy:
   velas ≤ 2026-10-25 y evalúa con velas de 1 min de Binance; revisión independiente sin diferencias de criterio; velas de Deriv por día desde GitHub, integridad de lunes a jueves con ≥ 30 velas a
   las 22 h; revisión independiente sin diferencias de criterio, docs/04 ítem 72.) Plazo: antes del 2027-01-18. Prioridad: los de registro sellado (ya tienen sus datos guardados), luego
   los que dependen de descargas.
+
+Repriorización del 2026-12-20 (domingo): sin cambios de orden. Arriba, con plazo fijo 2027-01-18 (4 semanas, con
+Navidad y Año Nuevo en medio): **evaluador del 14** (lunes 12-21), **evaluador del 15** (martes 12-22) y la **decisión
+sobre H16a** (miércoles 12-23: congelar un modelo con datos ≤ 2026-10-25 o declararla no evaluada, con nota en docs/01).
+Si un día falla, el siguiente hábil; el margen es de 3 semanas. Sexta semana sin estudio nuevo de estrategia: no se fuerza.
+
+**Plan para el 2027-01-19 (martes) — borrador para revisar en la sesión local; nada se pone en la cola antes.**
+Órdenes para [pendientes] de `config/cola_estudios.txt` ese día (una por línea, sin notas):
+- sin mirada: `study12`, `study16conf`, `study19conf`, `study21`, `study35`, `study40`, `study43`, `study44`, `study46`,
+  `study49`, `study52`, `study55`, `study58` y, cuando estén escritos, 14 y 15 (comando por confirmar);
+- mirada de enero: `study56 --mirada enero`, `study60 --mirada enero`, `study64 --mirada enero`,
+  `study68 --mirada enero`, `study69 --mirada enero`, `study70 --mirada enero`, `study71 --mirada enero`,
+  `study72 --mirada enero` (todas con el prefijo `tbot research`);
+- NO en enero: `study29` (solo cuando HistData publique enero de 2027, primeros días de febrero; ver arriba).
+Lo esperable: varias salen con código 3 unos días (Binance publica el 2027-01-18 al día siguiente; Gate, 1–2 días
+después; los que piden 300 operaciones amplían de 7 en 7 días o de día en día): es normal, la cola las repite. Las
+miradas de abril se ponen desde el 2027-04-27 y solo las que su código permita.
+**Pregunta abierta (decidir antes del 2027-01-19, sesión local):** cuándo romper el sello (`tbot registro resumen
+--abrir`). Propuesta prudente: solo cuando TODAS las órdenes de enero hayan terminado con 0 o con 3 por «muestra
+incompleta, ampliando»; las que siguen ampliando (p. ej. 43, 44b, 49, 52, 55) se evalúan igual de forma mecánica, pero
+quien mire el registro abierto ya no debe tocar nada de esas pruebas.
 
 Nota del 2026-12-19 (sábado, robustez): (1) **pruebas con el reloj movido**: toda la batería corrida archivo por archivo con
 `faketime` en 2026-12-19 (control), 2027-01-20, 2027-04-28 y 2027-08-01: las 83 pasan en las 4 fechas (5 archivos
