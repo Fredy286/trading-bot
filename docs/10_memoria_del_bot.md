@@ -428,7 +428,7 @@ Estado hoy:
 - **SIN comando de evaluación todavía (escribir uno por día hábil de rutina, siguiendo su pre-registro al pie de la
   letra, con pruebas sintéticas y sin abrir el registro):** 15 (velas de Binance posteriores al 2026-10-25,
   por la cola de GitHub). (El 14 quedó hecho el 2026-12-21: `tbot research study14`, entrena una vez las 7 monedas con
-  velas ≤ 2026-10-25 y evalúa H14a (selector) y H14b (XRP sola) con velas de 1 min de Binance; 50 pruebas; 34 errores
+  velas ≤ 2026-10-25 y evalúa H14a (selector) y H14b (XRP sola) con velas de 1 min de Binance; 48 pruebas; 34 errores
   sembrados: 33 detectados y 1 equivalente (Wilson con n = 0); revisión independiente sin diferencias de criterio (una
   frase de la nota corregida con precisión fechada y 3 pruebas de borde más). El 68 quedó hecho el 2026-12-14; 44 y 46, el 2026-12-15; 43, el 2026-12-16; 40, el
   2026-12-17: `tbot research study40`; 12, el 2026-12-18: `tbot research study12`, entrena una vez en la corrida con

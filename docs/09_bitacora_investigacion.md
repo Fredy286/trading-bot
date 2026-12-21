@@ -2726,7 +2726,7 @@ desarrollo. Ningún estudio nuevo.
   y desempate del Estudio 13, Wilson > 54,05 %, cuantil 2,5 % por semanas ISO (10 000 remuestreos, semilla 14), EV total
   por día con la definición del 13 (días con operaciones), informativos (+10 s con velas de 1 s, reparto, entre semana /
   fin de semana, cada moneda sola), puerta del 2027-01-19 y códigos de salida;
-- `tbot research study14`; 50 pruebas sintéticas; 34 errores sembrados: 33 detectados y 1 equivalente (Wilson con n = 0
+- `tbot research study14`; 48 pruebas sintéticas; 34 errores sembrados: 33 detectados y 1 equivalente (Wilson con n = 0
   ya da «no pasa»). Entre ellos: semilla, n.º de remuestreos, nivel, bloque ISO, «>» frente a «≥» en los tres criterios y
   en el margen, desempate, q̂, tic de cada moneda, ventana, purga, redondeo de la calibración, puerta, «ya evaluado», 1 s;
 - revisión independiente (regla 5): **sin diferencias de criterio** ni fugas. Corregí una frase de la nota (precisión
