@@ -1582,6 +1582,53 @@ Por eso **solo cuentan datos nuevos**. Ninguna cifra de 2022–2025 sirve como e
 - **Si solo H14b aprueba:** XRP se añade a BTC en demo, con la misma condición.
 - **Si no aprueba ninguna:** sigue solo BTC.
 
+**Nota de procedimiento del Estudio 14 (2026-12-21, rutina; ANTES de escribir su evaluador y sin descargar ninguna vela
+posterior al 2026-10-25):** fija lo que el pre-registro no dice, sin cambiar hipótesis, criterios, α ni periodo. Lo
+común con el Estudio 12 (misma ventana y mismo entrenamiento) se programa igual que su nota del 2026-12-18.
+1. **Datos:** contado de Binance de 1 min de las 7 monedas del Estudio 13 (BTC, ETH, SOL, BNB, XRP, DOGE y ADA, en USDT),
+   archivos públicos (data.binance.vision): mensuales de 2025-09 a 2026-12 (septiembre solo como calentamiento) y diarios
+   del 2027-01-01 al 2027-01-18 (el 18 hace falta para la etiqueta de las últimas decisiones). Cada moneda con su propio
+   tic (`instruments`).
+2. **Entrenamiento (una vez, por moneda, en la misma corrida):** velas t del 2025-10-26 00:00 al 2026-10-25 23:59 UTC
+   con un único tramo del walk-forward (`walkforward.Fold`): calibración = último 20 % (inicio redondeado al día), con
+   purga (ajuste: etiqueta resuelta antes del inicio de la calibración; calibración: a más tardar el 2026-10-26 00:00).
+   GBM `fit_predict_proba("gbm", …)` con `FEATURES`, la semilla y el tope de filas de `config/research.toml` (solo se
+   lee) y calibración isotónica (`Calibrator`), como `study13.coin_probabilities`. Filas: todas las `FEATURES` y
+   etiqueta sin empate.
+3. **Decisiones:** velas t (índice = apertura; decisión al cierre) del 2026-10-26 00:00 al 2027-01-17 23:59 UTC con todas
+   las `FEATURES`, etiqueta `make_labels(h = 1, d = 1)` y `q̂` causal del Estudio 13 (indicador de empate desplazado 2
+   velas, media móvil de 1 440 con mínimo 200; continua desde el entrenamiento). Como en el Estudio 13, un minuto sin
+   etiqueta (falta la vela siguiente) no es decisión de esa moneda; se cuenta en lo informativo.
+4. **Política y selector (los del Estudio 13):** lado = el más probable; EV estimado = `BinaryContract(0,85,
+   reembolso).ev(p_lado, q̂)`; candidata si EV estimado ≥ 0,02 (`binary_ev_margin`). Selector: en cada minuto, la
+   candidata de mayor EV estimado (empate exacto: la primera en el orden BTC, ETH, SOL, BNB, XRP, DOGE, ADA, como
+   `idxmax` del 13). Resultado: gana +0,85, pierde −1, empate 0 (cuenta como operación).
+5. **Criterio 1 (H14a y H14b):** límite inferior de Wilson (`metrics.wilson`, z = 1,96, como el 13) del acierto en las
+   operaciones sin empate > 1/1,85 = 54,05 %, estricto.
+6. **Criterio 2 (H14a y H14b):** EV por operación (empates incluidos como 0) con remuestreo de bloques por semana ISO
+   de t (`%G-%V`, como el 13): `metrics.block_bootstrap_mean`, 10 000 remuestreos, semilla 14, `level = 0,95`, cuyo
+   límite inferior es exactamente el cuantil 2,5 % que pide el pre-registro. Pasa si es > 0, estricto. (La ventana son
+   12 semanas ISO completas, del lunes 2026-10-26 al domingo 2027-01-17.)
+7. **Criterio 3 (H14a):** «EV total por día» con la definición del Estudio 13 (`study13._stats`): suma de resultados
+   dividida por los días UTC con al menos una operación de esa estrategia. Pasa si el del selector es ≥ el de BTC sola
+   (política B, mismas decisiones de BTC). Como cada minuto en que BTC opera también es candidato para el selector, los
+   días del selector incluyen siempre los de BTC: esta definición nunca es más fácil de pasar que dividir los dos por los
+   84 días del periodo. Ese segundo cálculo se informa al lado y no decide nada. Si BTC no opera nunca, su EV total por
+   día es 0.
+8. **Veredictos:** cada hipótesis por separado, «APRUEBA» solo si cumple todos sus criterios; si no, «NO APRUEBA». Sin
+   operaciones sin empate, los criterios 1 y 2 no se cumplen. Resultado en `results/estudio14/confirmacion.json`.
+9. **Informativo (no decide nada):** (a) clic a +10 s con velas de 1 s de cada moneda (entrada = último precio antes de
+   t + 70 s, salida = el de t + 130 s, hueco ≤ 5 s, medio tic; mensuales 2026-11 y 2026-12, diarias del 2026-10-26 al
+   31 y del 2027-01-01 al 18) para el selector, XRP sola y BTC sola. Si Binance no tiene algún archivo de 1 s de una
+   moneda, esa moneda queda «no disponible» y el selector solo se informa si están todas las que eligió. (b) Reparto de
+   las elecciones por moneda. (c) Selector, XRP y BTC de lunes a viernes y en sábado y domingo UTC. (d) Cada moneda sola
+   con la política B y el acierto con todos los minutos sin empate (p ≥ 0,5 = sube).
+10. **Cuándo y códigos de salida (`tbot research study14`, por la cola):** antes del 2027-01-19 sale con error (1) sin
+    descargar nada. Si `confirmacion.json` ya existe, sale (0) sin descargar ni mostrar nada. Un archivo de 1 min que
+    Binance aún no publica: espera (3) hasta 14 días después del 2027-01-19; después, error. Un fallo de red o un zip
+    corrupto también espera (3). Las velas de 1 s se descargan ANTES de entrenar, para que un fallo de red salga con 3 sin
+    haber calculado nada. Nunca se escribe nada con descargas a medias.
+
 ## Estudio 15 — presión dentro del minuto con velas de 1 segundo (mejora P1) (pre-registro, 2026-10-25, ANTES de descargar las velas de 1 s)
 
 **Origen:** según el análisis de docs/08 (sección 2), la ventaja del GBM de BTC a 1 minuto sale sobre todo de
