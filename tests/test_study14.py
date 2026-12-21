@@ -518,3 +518,27 @@ def test_moneda_sola_con_ev_estimado_exacto_en_el_margen_opera(monkeypatch):
     monkeypatch.setattr(s14, "politica", borde)
     r = s14.evaluar(_per(XRP=_dec([1, -1], 0.6)), C85, 0.02, n_boot=50)
     assert r["H14b"]["xrp_sola"]["operaciones"] == 2 and r["H14a"]["btc_sola"]["operaciones"] == 1
+
+
+@pytest.mark.parametrize("xrp_dirs,pasa", [([1, 1, 1, -1], True), ([1] * 10 + [-1] * 7, False)])
+def test_c3_justo_en_el_borde(xrp_dirs, pasa):
+    # BTC: 1 día con +1,55. Selector: ese día + otro de XRP con +1,55 (media 1,55: igual, pasa) o +1,50 (1,525: no).
+    btc = _dec([1, 1, 1, -1], 0.7, inicio="2026-11-02 10:00")
+    xrp = _dec(xrp_dirs, 0.7, inicio="2026-11-03 10:00")
+    a = s14.evaluar(_per(BTC=btc, XRP=xrp), C85, 0.02, n_boot=50)["H14a"]
+    assert a["criterios"]["c3_ev_total_por_dia_no_menor_que_btc"] is pasa
+
+
+def test_dias_utc_alrededor_de_medianoche():
+    t = pd.DatetimeIndex(["2026-11-02 23:59", "2026-11-03 00:00"], tz="UTC")
+    s = s14.estadisticas(np.array([1, 1]), np.array([1, 1]), t, C85, 50, 84)
+    assert s["dias_con_operaciones"] == 2 and s["ev_total_por_dia"] == pytest.approx(0.85)
+
+
+def test_wilson_con_z_196_valor_a_mano():
+    dirs = np.r_[np.ones(572), -np.ones(428)]
+    t = pd.date_range("2026-11-02", periods=1000, freq="min", tz="UTC")
+    s = s14.estadisticas(dirs, np.ones(1000), t, C85, 50, 84)
+    p, n, z = 0.572, 1000, 1.96
+    lo = (p + z**2 / (2 * n) - z * np.sqrt(p * (1 - p) / n + z**2 / (4 * n**2))) / (1 + z**2 / n)
+    assert s["lo95"] == pytest.approx(lo, abs=1e-12) and s["lo95"] == pytest.approx(0.541114629509388, abs=1e-12)

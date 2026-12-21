@@ -2702,3 +2702,50 @@ febrero: `study29` cuando HistData publique enero.
 - Dejé escrito el plan del 19 de enero. Una pregunta para tu próxima sesión: ¿abrimos los resultados apenas terminen
   las pruebas de enero, o esperamos? Mi propuesta está en docs/10.
 - No hubo ideas nuevas que valieran una prueba. Solo demo; no operes con dinero real.
+
+## 2026-12-21 (autónoma)
+
+**Tema del día (lunes):** literatura y microestructura. Tarea con plazo: el **evaluador del Estudio 14** (selector de 7
+monedas por ganancia diaria, H14a, y XRP sola, H14b), uno de los dos que faltaban antes del 2027-01-18.
+
+**Preparación:** sin ramas `claude/rutina-*` pendientes. Cola vacía en [pendientes]; nada nuevo en [hechas].
+`tbot registro faltantes`: código 0, 55 días en cada carpeta. `tbot okx cobertura`: ETH 99,7 %, BTC 99,9 %, dentro 99,9 %;
+sin huecos de 3+ ventanas; última ventana hace 3,0 h. Vigilancia de canales con archivos de hoy.
+
+**Literatura (solo resúmenes del buscador; docs/06, 3x):** en microestructura solo salieron trabajos ya anotados
+(https://arxiv.org/abs/2602.00776, https://arxiv.org/abs/2607.09426, https://arxiv.org/pdf/2607.26245). Lo nuevo es de
+método: la «maldición del ganador» al elegir la mejor de muchas estrategias (preprint de 2026 sin revisión de pares:
+la ganadora de 256 pasa de +432 pb a −84 pb fuera de muestra, https://www.preprints.org/manuscript/202610.1262; Hansen,
+https://www.tse-fr.eu/sites/default/files/medias/stories/SEMIN_10_11/ECONOMETRIE/hansen.pdf;
+https://arxiv.org/abs/2602.19481). Toca justo a H14b (XRP fue la mejor de 7): lo esperable es que rinda menos que en el
+desarrollo. Ningún estudio nuevo.
+
+**Evaluador del 14** (escrito ANTES de descargar velas posteriores al 2026-10-25):
+- nota de procedimiento en docs/01 (commit propio, antes del código): 7 monedas de Binance a 1 min, entrenamiento una vez
+  por moneda (2025-10-26 → 2026-10-25, 20 % de calibración, purga), decisiones del 2026-10-26 al 2027-01-17, política B
+  y desempate del Estudio 13, Wilson > 54,05 %, cuantil 2,5 % por semanas ISO (10 000 remuestreos, semilla 14), EV total
+  por día con la definición del 13 (días con operaciones), informativos (+10 s con velas de 1 s, reparto, entre semana /
+  fin de semana, cada moneda sola), puerta del 2027-01-19 y códigos de salida;
+- `tbot research study14`; 50 pruebas sintéticas; 34 errores sembrados: 33 detectados y 1 equivalente (Wilson con n = 0
+  ya da «no pasa»). Entre ellos: semilla, n.º de remuestreos, nivel, bloque ISO, «>» frente a «≥» en los tres criterios y
+  en el margen, desempate, q̂, tic de cada moneda, ventana, purga, redondeo de la calibración, puerta, «ya evaluado», 1 s;
+- revisión independiente (regla 5): **sin diferencias de criterio** ni fugas. Corregí una frase de la nota (precisión
+  fechada, antes de ver datos: «nunca más fácil» solo vale con ganancia de BTC ≥ 0; no cambia ningún veredicto) y añadí 3
+  pruebas de borde (criterio 3 justo debajo, días alrededor de medianoche, Wilson con z = 1,96 calculado a mano).
+Queda 1 evaluador (15) y la decisión de H16a; plazo 2027-01-18.
+
+**Estudio nuevo:** ninguno.
+
+**Pruebas:** `python -m pytest -q` en verde antes de subir.
+
+**Próximas fechas:** 12-22 evaluador del 15; 12-23 decisión sobre H16a; 2027-01-12, horario del blitz en IQ Option
+(Fredy); 2027-01-19, confirmaciones y apertura del registro; 2027-01-31, veredicto de los canales.
+
+**Para Fredy**
+- Dejé listo otro «programa de calificación» para enero: comprobará si vigilar 7 monedas a la vez, o XRP sola, sirve de
+  verdad con datos nuevos.
+- Una revisión independiente no encontró errores de criterio.
+- Falta 1 programa (el 15), con 4 semanas de plazo.
+- Leí trabajos que advierten que la «mejor» de muchas estrategias casi siempre rinde menos después: por eso XRP no se
+  usa hasta que lo confirme enero.
+- Todo lo automático va bien (55 de 55 días registrados). No abrí ningún resultado sellado. Solo demo; no operes con dinero real.

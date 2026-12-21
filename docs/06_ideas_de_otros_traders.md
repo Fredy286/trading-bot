@@ -642,3 +642,15 @@ Una búsqueda; las páginas no se abrieron (solo el resumen del buscador). Nada 
   reinician a las 17:00.
 - Coincide con el Estudio 34 (la ventaja vive en los minutos de diferencial 3–60 veces lo normal). Sin estudio nuevo.
 
+
+## 3x. Literatura del lunes: maldición del ganador al elegir entre muchas estrategias (2026-12-21, solo resúmenes del buscador)
+
+Tres búsquedas; las páginas no se abrieron (solo resúmenes). Lo de microestructura ya estaba anotado (2602.00776,
+2607.09426, 2607.26245). Lo nuevo es de método y toca justo al Estudio 14 (XRP fue la mejor de 7 monedas):
+- Un preprint de 2026 sobre 652 señales mecánicas en acciones grandes de EE. UU. (https://www.preprints.org/manuscript/202610.1262,
+  sin revisión de pares): la ganadora de una búsqueda de 256 estrategias daba +432 pb al año en el pasado y −84 pb
+  fuera de muestra.
+- La maldición del ganador en la elección de modelos (Hansen, https://www.tse-fr.eu/sites/default/files/medias/stories/SEMIN_10_11/ECONOMETRIE/hansen.pdf)
+  y el sesgo de elegir el máximo, que se acumula sobre todo con pocas observaciones (https://arxiv.org/abs/2602.19481).
+- Consecuencia: ninguna estrategia nueva que probar. Refuerza que H14b (XRP sola) solo cuenta con datos nuevos y que
+  lo esperable es que rinda menos que en el desarrollo (57,46 %).

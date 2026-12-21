@@ -426,12 +426,17 @@ Estado hoy:
      el estudio de desarrollo del que sale. Se le da el código, no la conclusión, y se le pide que intente encontrar
      una diferencia. Anotar aquí el resultado; si no se pudo revisar, dejarlo como «pendiente de revisión».
 - **SIN comando de evaluación todavía (escribir uno por día hábil de rutina, siguiendo su pre-registro al pie de la
-  letra, con pruebas sintéticas y sin abrir el registro):** 14 y 15 (velas de Binance posteriores al 2026-10-25,
-  por la cola de GitHub). (El 68 quedó hecho el 2026-12-14; 44 y 46, el 2026-12-15; 43, el 2026-12-16; 40, el
+  letra, con pruebas sintéticas y sin abrir el registro):** 15 (velas de Binance posteriores al 2026-10-25,
+  por la cola de GitHub). (El 14 quedó hecho el 2026-12-21: `tbot research study14`, entrena una vez las 7 monedas con
+  velas ≤ 2026-10-25 y evalúa H14a (selector) y H14b (XRP sola) con velas de 1 min de Binance; 50 pruebas; 34 errores
+  sembrados: 33 detectados y 1 equivalente (Wilson con n = 0); revisión independiente sin diferencias de criterio (una
+  frase de la nota corregida con precisión fechada y 3 pruebas de borde más). El 68 quedó hecho el 2026-12-14; 44 y 46, el 2026-12-15; 43, el 2026-12-16; 40, el
   2026-12-17: `tbot research study40`; 12, el 2026-12-18: `tbot research study12`, entrena una vez en la corrida con
   velas ≤ 2026-10-25 y evalúa con velas de 1 min de Binance; revisión independiente sin diferencias de criterio; velas de Deriv por día desde GitHub, integridad de lunes a jueves con ≥ 30 velas a
   las 22 h; revisión independiente sin diferencias de criterio, docs/04 ítem 72.) Plazo: antes del 2027-01-18. Prioridad: los de registro sellado (ya tienen sus datos guardados), luego
   los que dependen de descargas.
+
+Avance del 2026-12-21 (lunes): evaluador del 14 hecho. Quedan el del 15 (martes 12-22) y H16a (miércoles 12-23).
 
 Repriorización del 2026-12-20 (domingo): sin cambios de orden. Arriba, con plazo fijo 2027-01-18 (4 semanas, con
 Navidad y Año Nuevo en medio): **evaluador del 14** (lunes 12-21), **evaluador del 15** (martes 12-22) y la **decisión
@@ -441,7 +446,7 @@ Si un día falla, el siguiente hábil; el margen es de 3 semanas. Sexta semana s
 **Plan para el 2027-01-19 (martes) — borrador para revisar en la sesión local; nada se pone en la cola antes.**
 Órdenes para [pendientes] de `config/cola_estudios.txt` ese día (una por línea, sin notas):
 - sin mirada: `study12`, `study16conf`, `study19conf`, `study21`, `study35`, `study40`, `study43`, `study44`, `study46`,
-  `study49`, `study52`, `study55`, `study58` y, cuando estén escritos, 14 y 15 (comando por confirmar);
+  `study49`, `study52`, `study55`, `study58`, `study14` y, cuando esté escrito, 15 (comando por confirmar);
 - mirada de enero: `study56 --mirada enero`, `study60 --mirada enero`, `study64 --mirada enero`,
   `study68 --mirada enero`, `study69 --mirada enero`, `study70 --mirada enero`, `study71 --mirada enero`,
   `study72 --mirada enero` (todas con el prefijo `tbot research`);

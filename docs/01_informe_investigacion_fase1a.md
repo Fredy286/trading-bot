@@ -1628,6 +1628,13 @@ común con el Estudio 12 (misma ventana y mismo entrenamiento) se programa igual
     Binance aún no publica: espera (3) hasta 14 días después del 2027-01-19; después, error. Un fallo de red o un zip
     corrupto también espera (3). Las velas de 1 s se descargan ANTES de entrenar, para que un fallo de red salga con 3 sin
     haber calculado nada. Nunca se escribe nada con descargas a medias.
+   *Precisión del mismo día (revisión independiente, antes de ver ningún dato y sin cambiar criterios):* la frase del
+   punto 7 («nunca es más fácil de pasar») solo vale si la suma de BTC es ≥ 0. Con suma negativa, dividir por los días
+   con operaciones sí puede ser más fácil, pero no cambia ningún veredicto de H14a: si el selector pasa así el criterio 3
+   con suma negativa, su EV por operación es negativo y el criterio 2 ya falla. Se mantiene la
+   definición del Estudio 13 y el cálculo con 84 días sigue en lo informativo. «Sin haber calculado nada» (punto 10)
+   significa sin entrenar ni escribir: las variables de 1 min sí se calculan antes de bajar las de 1 s. «Ya evaluado»
+   escribe una sola línea de aviso, sin ningún resultado (como el 12).
 
 ## Estudio 15 — presión dentro del minuto con velas de 1 segundo (mejora P1) (pre-registro, 2026-10-25, ANTES de descargar las velas de 1 s)
 
