@@ -1777,6 +1777,9 @@ bloque, mismas filas, dos criterios); solo cambia el bloque y que las velas de 1
    1 s** que Binance aún no publica: espera (código 3) hasta 14 días después del 2027-01-19; después, error (decidir en
    una nota nueva). Un fallo de red o un zip corrupto: espera (3). Todo se descarga antes de entrenar; nunca se escribe
    nada con descargas a medias.
+   *Precisión del mismo día (revisión independiente, antes de ver ningún dato y sin cambiar criterios):* «zip corrupto»
+   incluye un flujo comprimido cortado y un CSV ilegible (espera, 3); el punto 8(d) se informa en tres conteos: minutos
+   con más de 10 segundos sin vela, minutos sin ningún resumen de 1 s y minutos sin variables por otra causa.
 
 ## Estudio 16 — señal anticipada para que el clic manual caiga al cierre (propuesta P8) (pre-registro, 2026-10-25, ANTES de calcular nada)
 

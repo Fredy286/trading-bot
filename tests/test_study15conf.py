@@ -231,7 +231,8 @@ def test_1m_y_1s_sin_publicar_esperan_14_dias_y_luego_error(monkeypatch):
 
 
 @pytest.mark.parametrize("exc", [RuntimeError("HTTP 503"), ConnectionError("x"), OSError("x"),
-                                 zipfile.BadZipFile("x")])
+                                 zipfile.BadZipFile("x"), __import__("zlib").error("x"),
+                                 pd.errors.ParserError("x"), pd.errors.EmptyDataError("x")])
 def test_fallo_de_red_espera_con_3(monkeypatch, exc):
     monkeypatch.setattr(s15, "_archivo", _falla_en("2026-03", exc))
     with pytest.raises(SinEvaluar) as e:
@@ -360,7 +361,9 @@ def test_entrenar_purga_mismas_filas_y_columnas(monkeypatch, corta):
     assert ref["cal"].min() >= cal_ini and ref["cal"].max() + pd.Timedelta(minutes=2) <= s15.INICIO
     assert ref["ev"].min() == s15.INICIO and ref["ev"].max() == s15.FIN - pd.Timedelta(minutes=1)
     assert hueco not in d.index and len(d) == 2 * 1440 - 1
-    assert d.attrs["filas"]["minutos_sin_bloque_mas_de_10_s"] == 1 and d.attrs["filas"]["minutos_del_periodo"] == 2880
+    f = d.attrs["filas"]
+    assert f["minutos_sin_bloque_mas_de_10_s"] == 1 and f["minutos_del_periodo"] == 2880
+    assert f["minutos_sin_resumen_de_1_s"] == 0 and f["minutos_sin_variables_otra_causa"] == 0
 
 
 def test_control_item_39_modelos_iguales_es_error(monkeypatch, corta):
@@ -442,3 +445,55 @@ def test_la_cola_acepta_la_orden():
     cola = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(cola)
     assert cola.ORDEN.match("tbot research study15conf")
+
+
+def test_cache_incompleta_sin_crudo_vuelve_a_descargar_y_borde_del_recorte(tmp_path, monkeypatch):
+    urls = []
+    csv = _csv_1s("2026-10-25 23:59", 120, us=True)
+
+    def get(_s, url, timeout=30):
+        urls.append(url)
+        return _zip(csv)
+
+    monkeypatch.setattr(s15, "get_bytes", get)
+    r, c = s15._archivo_1s(None, "2026-10", tmp_path)
+    assert c.index.min() == pd.Timestamp("2026-10-26", tz="UTC") and len(c) == 60  # 23:59:59 queda fuera
+    (tmp_path / "BTCUSDT" / "1s" / "2026-10.parquet").unlink()
+    s15._archivo_1s(None, "2026-10", tmp_path)
+    assert len(urls) == 2
+
+
+def test_de_punta_a_punta_zip_en_microsegundos_cierre_del_segundo_59_es_el_de_la_vela(tmp_path, monkeypatch):
+    """Archivo mensual + diario contiguos: el resumen de 1 s alinea con la vela t de 1 min (verificación «100 %»)."""
+    rng = np.random.default_rng(3)
+    t0 = pd.Timestamp("2026-12-31 22:00", tz="UTC")
+    n = 4 * 3600
+    precios = 90_000 + np.cumsum(rng.normal(0, 1, n))
+    seg = pd.date_range(t0, periods=n, freq="s", tz="UTC")
+    falta = rng.random(n) < 0.05
+    falta[:3] = True  # el primer minuto del archivo empieza sin sus primeros segundos
+
+    def csv(desde, hasta):
+        m = (seg >= desde) & (seg < hasta) & ~falta
+        us = (seg[m].as_unit("us").asi8).astype(np.int64)
+        return "".join(f"{u},{p},{p + 1},{p - 1},{p},2,{u + 999_999},0,3,1,0,0\n" for u, p in zip(us, precios[m]))
+
+    corte = pd.Timestamp("2027-01-01", tz="UTC")
+    archivos = {"2026-12": csv(t0, corte), "2027-01-01": csv(corte, t0 + pd.Timedelta(seconds=n))}
+    monkeypatch.setattr(s15, "get_bytes", lambda _s, url, timeout=30: _zip(archivos[url.rsplit("-1s-", 1)[1][:-4]]))
+    monkeypatch.setattr(s15, "MESES_1S", ["2026-12"])
+    monkeypatch.setattr(s15, "DIAS_ENERO", ["2027-01-01"])
+    res, cr = s15.cargar_1s(DESPUES, cache=tmp_path, session=object())
+    # el mismo resumen que con un solo archivo continuo
+    from tradingbot.research.study3 import _read_klines
+
+    junto = s15dev.minute_summary(_read_klines((archivos["2026-12"] + archivos["2027-01-01"]).encode()))
+    pd.testing.assert_frame_equal(res, junto, check_freq=False)
+    assert res["faltan"].iloc[0] >= 3
+    # cierre del segundo 59 = cierre de la vela de 1 min construida con los mismos segundos
+    s = pd.Series(precios, index=seg)[~falta]
+    cierre_min = s.groupby(s.index.floor("min")).last()
+    lr10 = np.log(cierre_min) - np.log(s.reindex(pd.date_range(t0, periods=n, freq="s", tz="UTC")).ffill()
+                                         .groupby(lambda x: x.floor("min")).nth(49).to_numpy())
+    np.testing.assert_allclose(res["lr10"].iloc[1:].to_numpy(), lr10.iloc[1:].to_numpy(), rtol=0, atol=1e-12)
+    assert cr.index.min() >= s15.CRUDO_DESDE and len(cr) == (~falta).sum()

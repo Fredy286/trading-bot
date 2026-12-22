@@ -18,6 +18,7 @@ from __future__ import annotations
 import io
 import json
 import zipfile
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -57,6 +58,8 @@ CRUDO_DESDE = INICIO  # velas de 1 s sin resumir, solo para el clic a +10 s (pun
 DAILY = "https://data.binance.vision/data/spot/daily/klines/{s}/{i}/{s}-{i}-{p}.zip"
 MONTHLY = "https://data.binance.vision/data/spot/monthly/klines/{s}/{i}/{s}-{i}-{p}.zip"
 CACHE = Path("data/processed/estudio15conf")
+# zip o CSV corrupto/cortado = fallo de red (nota, punto 9; revisión independiente del 2026-12-22)
+ERRORES_DESCARGA = ERRORES_RED + (zlib.error, pd.errors.ParserError, pd.errors.EmptyDataError)
 SALIDA = Path("results/estudio15/confirmacion.json")
 REF_DESARROLLO = {"mejora_logloss": 0.00206, "politica_b_referencia": {"acierto": 0.5689, "ev": 0.048},
                   "politica_b_prueba": {"acierto": 0.5856, "ev": 0.079},
@@ -86,7 +89,7 @@ def cargar_1m(hoy: pd.Timestamp, cache: Path = CACHE, session=None) -> pd.DataFr
             partes.append(_archivo(session, SIMBOLO, "1m", p, cache))
         except NotFound as exc:
             raise _espera_o_error(hoy, f"{SIMBOLO} 1m {p}", exc) from exc
-        except ERRORES_RED as exc:
+        except ERRORES_DESCARGA as exc:
             raise SinEvaluar(f"Estudio 15: falló la descarga de {SIMBOLO} 1m {p} ({exc}); no se evaluó nada, la cola "
                              "lo repite.") from exc
     df = pd.concat(partes).sort_index()
@@ -126,7 +129,7 @@ def cargar_1s(hoy: pd.Timestamp, cache: Path = CACHE, session=None) -> tuple[pd.
             r, c = _archivo_1s(session, p, cache)
         except NotFound as exc:
             raise _espera_o_error(hoy, f"{SIMBOLO} 1s {p}", exc) from exc
-        except ERRORES_RED as exc:
+        except ERRORES_DESCARGA as exc:
             raise SinEvaluar(f"Estudio 15: falló la descarga de {SIMBOLO} 1s {p} ({exc}); no se evaluó nada, la cola "
                              "lo repite.") from exc
         resumenes.append(r)
@@ -179,11 +182,13 @@ def entrenar(t: pd.DataFrame, cfg: dict, ent_inicio: pd.Timestamp, inicio: pd.Ti
     if len(out) and np.allclose(out["p_ref"].to_numpy(), out["p_prueba"].to_numpy()):
         raise RuntimeError("Estudio 15: los dos modelos predicen igual; el bloque de 1 s no llegó al ajuste (ítem 39). "
                            "No se escribió nada.")
-    falt = t["faltan"].to_numpy()
+    falt = t["faltan"].to_numpy(dtype=float)
     out.attrs["filas"] = {"ajuste": int(fit_nt.sum()), "calibracion": int(cal_nt.sum()),
                           "calibracion_desde": str(cal_ini), "decisiones": int(ev.sum()),
                           "minutos_del_periodo": int(periodo.sum()),
-                          "minutos_sin_bloque_mas_de_10_s": int((periodo & ~(falt <= 10)).sum())}
+                          "minutos_sin_bloque_mas_de_10_s": int((periodo & (falt > 10)).sum()),
+                          "minutos_sin_resumen_de_1_s": int((periodo & np.isnan(falt)).sum()),
+                          "minutos_sin_variables_otra_causa": int((periodo & (falt <= 10) & ~ok).sum())}
     return out
 
 
