@@ -1733,6 +1733,51 @@ Con un desfase de un minuto coincidiría solo el 2,7 %.
 - **Implicación:** el camino a 57–60 % pasa por **entrar en 1–2 segundos**, lo que en la práctica exige
   automatizar.
 
+**Nota de procedimiento de la confirmación del Estudio 15 (2026-12-22, rutina; ANTES de escribir su evaluador y sin
+descargar ninguna vela posterior al 2026-10-25):** fija lo que el pre-registro no dice, sin cambiar hipótesis, criterios
+ni periodo. Sigue punto por punto la nota del Estudio 12 (2026-12-18), que tiene el mismo diseño (GBM con y sin un
+bloque, mismas filas, dos criterios); solo cambia el bloque y que las velas de 1 s ya no son opcionales.
+1. **Datos:** contado de Binance de BTC/USDT (data.binance.vision). Velas de 1 min: mensuales de 2025-09 a 2026-12
+   (septiembre solo como calentamiento) y diarias del 2027-01-01 al 2027-01-18 (el 18, para la etiqueta de las últimas
+   decisiones). Velas de 1 s: mensuales de 2025-10 a 2026-12 y diarias del 2027-01-01 al 2027-01-18. Cada archivo de
+   1 s se resume por minuto con la MISMA función del desarrollo (`study15.minute_summary`: cada segundo sin vela toma
+   el cierre anterior y volumen 0, dentro del archivo). Solo se guardan sin resumir las velas de 1 s desde el
+   2026-10-26, para el punto 8.
+2. **Variables:** el bloque fijo del pre-registro con la MISMA función del desarrollo (`study15.sec_features`):
+   `s_r5`, `s_r10`, `s_r20` (divididos por `vol60 · √(k/60)`, con `vol60 = exp(lvol60)` de `compute_features`),
+   `s_tib10`, `s_vol10`, `s_n10`; un minuto con más de 10 segundos sin vela, o sin resumen, no tiene bloque y no es
+   decisión en ninguno de los dos modelos.
+3. **Entrenamiento (una vez, en la misma corrida):** como la nota del 12, punto 2: velas t del 2025-10-26 00:00 al
+   2026-10-25 23:59 UTC; un único tramo (`walkforward.Fold`) con calibración = último 20 % (inicio redondeado al día),
+   purga (ajuste: etiqueta resuelta antes del inicio de la calibración; calibración: etiqueta resuelta a más tardar el
+   2026-10-26 00:00); GBM `fit_predict_proba("gbm", …)` con la semilla y el tope de filas de `config/research.toml`
+   (solo se lee) y calibración isotónica. Referencia = `FEATURES`; prueba = `FEATURES` + el bloque. «Mismas filas»: una
+   fila entra si tiene todas las `FEATURES`, las 6 del bloque y etiqueta sin empate.
+4. **Decisiones evaluadas:** velas t del 2026-10-26 00:00 al 2027-01-17 23:59 UTC con todas las variables de los dos
+   modelos, etiqueta `make_labels(h = 1, d = 1)` (entrada a la apertura de t+1, salida a su cierre; medio tic) y `q̂`
+   causal (indicador de empate desplazado 2 velas, media móvil de 1 440 con mínimo 200, como el desarrollo). Las mismas
+   decisiones para los dos.
+5. **Control obligatorio (ítem 39):** si las probabilidades de los dos modelos en las decisiones son iguales
+   (`np.allclose`), la corrida termina con error y no escribe nada.
+6. **Criterio 1:** media de (log-loss de referencia − log-loss de prueba) en las decisiones sin empate; remuestreo de
+   bloques por día UTC de t (`metrics.block_bootstrap_mean`, 10 000 remuestreos, semilla 15, `level = 0,90`: el límite
+   inferior es el cuantil 5 % que pide el pre-registro). Pasa si ese límite es > 0.
+   **Criterio 2:** política B (`study7._policy`, la misma regla del desarrollo): lado = el más probable; opera si
+   `contrato.ev(p_lado, q̂) ≥ 0,02`, pago 0,85, empate reembolsado; EV = media por operación (+0,85 / −1 / 0). Pasa si EV
+   de prueba ≥ EV de referencia. Si un modelo no opera nunca, su EV no existe y el criterio no se cumple.
+7. **Veredicto:** CONFIRMA solo si se cumplen los dos; si no, NO CONFIRMA. Resultado en
+   `results/estudio15/confirmacion.json` (no toca `dev.json` ni `verificacion.json`). Aunque confirme, el bloque NO
+   entra en ningún modo en vivo: el pre-registro exige antes una reproducción pre-registrada con entrada manual.
+8. **Informativo (no decide nada):** (a) política B de los dos con clic a +10 s (entrada = último precio de 1 s antes de
+   t + 70 s, salida = el de t + 130 s, hueco ≤ 5 s, medio tic, misma `q̂`; la regla del Estudio 12, punto 7);
+   (b) política B por tipo de día UTC; (c) acierto con todas las decisiones sin empate y log-loss medio de cada uno;
+   (d) minutos del periodo sin bloque por más de 10 segundos sin vela; (e) valores del desarrollo como referencia.
+9. **Cuándo y códigos de salida (`tbot research study15conf`, por la cola):** antes del 2027-01-19 sale con error sin
+   descargar nada. Si `confirmacion.json` ya existe, sale (0) sin descargar ni mostrar nada. Un archivo de 1 min **o de
+   1 s** que Binance aún no publica: espera (código 3) hasta 14 días después del 2027-01-19; después, error (decidir en
+   una nota nueva). Un fallo de red o un zip corrupto: espera (3). Todo se descarga antes de entrenar; nunca se escribe
+   nada con descargas a medias.
+
 ## Estudio 16 — señal anticipada para que el clic manual caiga al cierre (propuesta P8) (pre-registro, 2026-10-25, ANTES de calcular nada)
 
 **Origen:**
