@@ -654,3 +654,18 @@ Tres búsquedas; las páginas no se abrieron (solo resúmenes). Lo de microestru
   y el sesgo de elegir el máximo, que se acumula sobre todo con pocas observaciones (https://arxiv.org/abs/2602.19481).
 - Consecuencia: ninguna estrategia nueva que probar. Refuerza que H14b (XRP sola) solo cuenta con datos nuevos y que
   lo esperable es que rinda menos que en el desarrollo (57,46 %).
+
+## 3y. Historial verificado del martes: rankings de Darwinex y estudio de copy trading de bolsas (2026-12-22, solo resúmenes del buscador)
+
+Dos búsquedas; las páginas no se abrieron (solo resúmenes del buscador). Nada nuevo que desarmar:
+- Los resúmenes mensuales de DarwinIA (p. ej. https://blog.darwinex.com/hubfs/DarwinIA_SILVER_GOLD_Darwinex/Recap%20Jan%2026.pdf?hsLang=en)
+  ordenan por ganancia del mes con caída a 6 meses; no dan acierto ni dicen qué estrategia usa cada uno. Darwinex
+  reescala todo a un mismo riesgo (VaR mensual 6,5 %), por eso el resultado del inversor difiere de la cuenta del
+  operador; un usuario se queja de que los costos hacen inviable el scalping (respuestas en
+  https://nz.trustpilot.com/review/www.darwinex.com).
+- Un blog de KuCoin (parte interesada; estudio original no encontrado) resume un análisis de 90 días y >100 000
+  seguidores en Binance, Bybit y MEXC: 97 % de los líderes ganan en su cuenta, pero solo 43,6 % dan ganancia a quienes
+  los copian (entrada más tarde y otro deslizamiento), y marca un acierto > 80 % como señal de riesgo oculto
+  (https://www.kucoin.com/blog/id-is-crypto-copytrading-profitable-in-2026).
+- Coincide con lo aprendido (Estudios 15/16 y 37–38): la ventaja corta vive en los primeros segundos y en el precio de
+  quien liquida; quien copia llega tarde. Sin estudio nuevo.

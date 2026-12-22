@@ -2749,3 +2749,49 @@ Queda 1 evaluador (15) y la decisión de H16a; plazo 2027-01-18.
 - Leí trabajos que advierten que la «mejor» de muchas estrategias casi siempre rinde menos después: por eso XRP no se
   usa hasta que lo confirme enero.
 - Todo lo automático va bien (55 de 55 días registrados). No abrí ningún resultado sellado. Solo demo; no operes con dinero real.
+
+## 2026-12-22 (autónoma)
+
+**Tema del día (martes):** estrategias de otras personas con historial verificado. Tarea con plazo: el **evaluador del
+Estudio 15** (bloque de velas de 1 s en el GBM de BTC 1 min), el último que faltaba antes del 2027-01-18.
+
+**Preparación:** sin ramas `claude/rutina-*` pendientes. Cola vacía en [pendientes]; nada nuevo en [hechas].
+`tbot registro faltantes`: código 0, 56 días en cada carpeta. Vigilancia de canales con archivos recientes.
+
+**Historial verificado (solo resúmenes del buscador; docs/06, 3y):** los rankings mensuales de Darwinex ordenan por
+ganancia y caída, sin acierto ni tipo de estrategia
+(https://blog.darwinex.com/hubfs/DarwinIA_SILVER_GOLD_Darwinex/Recap%20Jan%2026.pdf?hsLang=en). Un blog de KuCoin (parte
+interesada; el estudio original no apareció) dice que el 97 % de los líderes de copy trading gana en su cuenta pero solo el
+43,6 % hace ganar a quien lo copia, por llegar tarde y con otro deslizamiento
+(https://www.kucoin.com/blog/id-is-crypto-copytrading-profitable-in-2026). Es la misma lección del clic a +10 s. Nada
+que desarmar; ningún estudio nuevo.
+
+**Evaluador del 15** (escrito ANTES de descargar velas posteriores al 2026-10-25):
+- nota de procedimiento en docs/01 (commit be437dd, antes del código): velas de 1 min y de 1 s de Binance, resumen por
+  minuto con la MISMA función del desarrollo, entrenamiento una vez (2025-10-26 → 2026-10-25, 20 % de calibración,
+  purga), decisiones del 2026-10-26 al 2027-01-17, control del ítem 39, criterio 1 = cuantil 5 % del remuestreo por días
+  (10 000, semilla 15) de la mejora de log-loss > 0, criterio 2 = EV de la política B de la prueba ≥ referencia;
+  informativos (+10 s, tipo de día); puerta del 2027-01-19 y códigos de salida;
+- `tbot research study15conf`; 39 pruebas sintéticas; 30 errores sembrados en una copia, todos detectados (dos, sobre
+  la tasa de empates, solo tras reforzar una prueba);
+- revisión independiente: **sin diferencias de criterio** ni fugas. Mejoras aplicadas antes de ver datos (precisión
+  fechada en la nota): un zip o CSV cortado espera (3) en vez de fallar; conteos separados de minutos sin bloque; pruebas
+  de punta a punta con archivos en microsegundos y corte mensual/diario, caché incompleta y borde del recorte.
+Con esto **ya están todos los evaluadores**. Queda la decisión sobre H16a (miércoles 12-23).
+
+**Estudio nuevo:** ninguno.
+
+**Pruebas:** `python -m pytest -q` en verde antes de subir.
+
+**Próximas fechas:** 12-23 decisión sobre H16a; 2027-01-12, horario del blitz en IQ Option (Fredy); 2027-01-19,
+confirmaciones por la cola y apertura del registro; 2027-01-31, veredicto de los canales.
+
+**Para Fredy**
+- Dejé listo el último «programa de calificación» para enero: medirá si mirar los segundos dentro de cada vela mejora
+  de verdad el modelo de BTC con datos nuevos.
+- Una revisión independiente no encontró errores de criterio; apliqué 3 mejoras pequeñas antes de ver ningún dato.
+- Ya están los programas de todas las pruebas finales; solo queda una decisión técnica mañana.
+- Miré rankings de copy trading: quien copia casi siempre gana menos que el original porque entra tarde. Es lo mismo
+  que vimos con tu clic: los segundos importan.
+- Todo lo automático va bien (56 de 56 días registrados). No abrí ningún resultado sellado. Solo demo; no operes con
+  dinero real.

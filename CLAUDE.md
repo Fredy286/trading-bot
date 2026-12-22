@@ -374,14 +374,14 @@ Fase 2 y bajo condiciones estrictas, ejecutar automáticamente.
      piezas para pulir el modelo propio. Añadir ahí cada idea nueva.
    - **Evaluadores de las confirmaciones (2026-12-09):** con comando listo 16 (H16b, `study16conf`), 19 (`study19conf`,
      R = 1), 21, 29 (`study29`, ticks de HistData; espera a que HistData publique enero), 35, 49, 52, 55, 56, 58, 60, 62,
-     64, 68 (2026-12-14), 69 (2026-12-12), 70, 71, 72, 44 y 46 (2026-12-15), 43 (2026-12-16), 40 (2026-12-17), 12 (2026-12-18), 14 (2026-12-21); falta 15
-     (escribirlos antes del 2027-01-18; inventario y REGLAS en docs/10). H16a no tiene modelo congelado: decidir antes
+     64, 68 (2026-12-14), 69 (2026-12-12), 70, 71, 72, 44 y 46 (2026-12-15), 43 (2026-12-16), 40 (2026-12-17), 12 (2026-12-18), 14 (2026-12-21), 15 (2026-12-22, `study15conf`)
+     (todos escritos antes del 2027-01-18; inventario y REGLAS en docs/10). H16a no tiene modelo congelado: decidir antes
      del 2027-01-18. El 19 recalcula con Binance y compara con el registro llamando al MISMO `btc_day` con su filtro,
      nunca con los valores redondeados que el registro guarda (docs/04, ítem 67; precisión en docs/01). Revisión
      independiente (2026-12-09 → 12-12; docs/04, ítem 68): sin errores de criterio; pruebas reforzadas en 19, 29, 69, 72
      y en los días perdidos de todos (bordes a mano, «pasa» con un solo criterio en contra, `run()` como la cola).
    - **Estudio 62 (2026-12-13, evaluación única): NO PASA.** 3 924 operaciones; el favorito gana 70,3 % pagando 0,723:
-     −0,029 por contrato (OKX bien calibrado al minuto 1). Idea del favorito en OKX cerrada. Falta 1 evaluador (15; el 12 quedó el 2026-12-18: `tbot research study12`; el 14, el 2026-12-21: `tbot research study14`) y la decisión sobre H16a antes del 2027-01-18 (44 y 46: `tbot research
+     −0,029 por contrato (OKX bien calibrado al minuto 1). Idea del favorito en OKX cerrada. Ya están todos los evaluadores (el 12 quedó el 2026-12-18: `tbot research study12`; el 14, el 2026-12-21: `tbot research study14`; el 15, el 2026-12-22: `tbot research study15conf`); falta la decisión sobre H16a antes del 2027-01-18 (44 y 46: `tbot research
      study44` / `study46`, 2026-12-15; 43: `tbot research study43`, 2026-12-16; 40: `tbot research study40`, 2026-12-17).
    - **Revisiones adversarias del 2026-12-05 → 12-08 (docs/04, ítems 62–66; notas comunes al final de docs/01):**
      - el evaluador del 55 se corrigió antes de abrir el registro: intervalo BILATERAL de 97,5 %, como el 54;
