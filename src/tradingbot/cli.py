@@ -797,6 +797,13 @@ def cmd_research_study12(a) -> int:
     return _cumplida(study12.SALIDA)
 
 
+def cmd_research_study15conf(a) -> int:
+    from .research import study15conf
+
+    study15conf.run()  # «todavía no» (Binance sin publicar o red) sale con SinEvaluar → 3
+    return _cumplida(study15conf.SALIDA)
+
+
 def cmd_research_study14(a) -> int:
     from .research import study14
 
@@ -1382,6 +1389,9 @@ def build_parser() -> argparse.ArgumentParser:
     x = r.add_parser("study14", help="Estudio 14: confirmación del selector de 7 monedas (H14a) y de XRP sola (H14b) "
                                       "con decisiones 2026-10-26 → 2027-01-17; una sola vez, desde el 2027-01-19")
     x.set_defaults(func=cmd_research_study14)
+    x = r.add_parser("study15conf", help="Estudio 15: confirmación del bloque de velas de 1 s en el GBM de BTC 1 min "
+                                          "con decisiones 2026-10-26 → 2027-01-17; una sola vez, desde el 2027-01-19")
+    x.set_defaults(func=cmd_research_study15conf)
     x = r.add_parser("study40", help="Estudio 40: confirmación de la reversión en Deriv a las 22 UTC (15 min) con "
                                       "velas 2026-10-26 → 2027-01-18; una sola vez, desde el 2027-01-19")
     x.set_defaults(func=cmd_research_study40)
