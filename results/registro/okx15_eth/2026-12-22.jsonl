@@ -1,0 +1,2 @@
+{"ventana": "2026-12-22T03:15:00+00:00", "instrumento": "ETH-UPDOWN-15MIN-261222-1115-1130", "lado": "Down", "p": 0.5525, "ev_accion": 0.0212, "horario_usuario": true, "resultado": "gana", "fuente": "oficial", "partida": 1512.26, "liquidacion": 1507.121, "modelo": "ETHUSDT-okx15-6a2d32"}
+{"ventana": "2026-12-22T22:15:00+00:00", "instrumento": "ETH-UPDOWN-15MIN-261223-0615-0630", "lado": "Down", "p": 0.5513, "ev_accion": 0.0201, "horario_usuario": false, "resultado": "pierde", "fuente": "oficial", "partida": 1566.08, "liquidacion": 1567.0712, "modelo": "ETHUSDT-okx15-6a2d32"}
