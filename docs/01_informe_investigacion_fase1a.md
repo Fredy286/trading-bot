@@ -1900,6 +1900,39 @@ en la demo, medir la latencia real del clic del usuario.
   antes del 2027-01-18, si se congela uno entrenado SOLO con datos hasta el 2026-10-25 y se evalúa con velas nuevas por
   la cola de GitHub, o si H16a se declara no evaluada. Mientras tanto, nada de H16a se calcula con datos nuevos.
 
+**Nota de procedimiento — decisión sobre H16a (2026-12-23, rutina diaria; escrita ANTES del código y sin descargar ni
+calcular nada posterior al 2026-10-25; el registro de H16b sigue sellado y no se abrió):**
+1. **Decisión: H16a SÍ se evalúa** (no se declara no evaluada). El pre-registro (dc5ff77) pedía confirmar toda hipótesis
+   que pasara el desarrollo, y H16a pasó. Las dos conservan su α = 0,025 (familia de 2 del desarrollo): evaluar H16a no
+   cambia nada de H16b.
+2. **Modelo (receta congelada hoy en el código, sin archivo en `config/modelos/`):** la MISMA receta con la que se congeló
+   H16b (`live/anticipada.train_frozen`), cambiando solo k = 55 y L = 5:
+   - velas de contado de Binance, de 1 min y de 1 s: archivos mensuales 2025-10 → 2026-09 y diarios 2026-10-01 →
+     2026-10-25 (ningún archivo posterior se descarga para entrenar); variables desde las velas ≥ 2025-10-23;
+   - filas: velas de 2025-10-26 00:00 a 2026-10-25 23:59 cuyo resultado se conoce antes del 2026-10-26 00:00 (vela + 3 min),
+     con todas las variables y etiqueta;
+   - corte de calibración en la fila del 80 % redondeado al día; ajuste antes del corte − 3 min (purga) y sin empates;
+     calibración isotónica desde el corte, sin empates; GBM con semilla 2024; q = tasa de empates del tramo de
+     calibración;
+   - se entrena UNA vez dentro del evaluador; una prueba comprueba que, con k = 50 y L = 10, la función da exactamente las
+     mismas probabilidades que `train_frozen` sobre los mismos datos.
+3. **Decisiones:** cada día UTC del 2026-10-26 al 2027-01-18 (85 días, la ventana de H16b) con `registro.btc_day(día,
+   modelo H16a)`, el MISMO código del registro diario de H16b: variables con 3 días de velas previas, bloque parcial hasta
+   el segundo 55, lado = p ≥ 0,5, señal si EV ≥ 0,02 con pago 85 %, empate reembolsado y q fija; entrada = último precio
+   antes de t + 60 s, vencimiento = último precio antes de t + 120 s (velas de 1 s). Sin precio → fila sin resultado,
+   excluida y contada (como en H16b).
+4. **Criterios (los de H16b, `confirmacion_btc.evaluar` con la configuración del Estudio 16):** binomial unilateral
+   p < 0,025 frente a 54,05 %; Wilson 95 % > 54,05 %; cuantil 2,5 % del EV medio remuestreando semanas ISO (10 000
+   veces, semilla 16) > 0. Los tres → CONFIRMA. El criterio 1 (≥ 300) no se exige, como en H16b. Informativos: p ≥ 0,60
+   (marca exacta) y cuarto de hora con pago 87 %.
+5. **Una sola vez, desde el 2027-01-19:** `tbot research study16aconf` → `results/estudio16/confirmacion_h16a.json`.
+   Antes de la puerta: error. Ya evaluado: 0 sin descargar. Un archivo de Binance aún no publicado: espera (3) hasta el
+   2027-02-02; después, error. Fallo de red o archivo cortado: espera (3). La cola admite ahora una letra tras el número
+   (`studyNNa`, `studyNNaconf`).
+6. **Expectativa declarada:** sin cifra. Desarrollo 57,33 %; los Estudios 37–38 y los meses tranquilos del registro
+   (solo conteos) hacen esperar menos. H16a no cambia la demo: el aviso de la demo es el del segundo 50 (H16b), y un
+   clic a +5 s exigiría medir antes la latencia real de Fredy.
+
 ## Estudio 17 — Fibonacci («zona dorada») e ICT, desarmados (pre-registro, 2026-10-26, ANTES de calcular nada)
 
 **Origen:** dos transcripciones de videos de redes que trajo el usuario:
