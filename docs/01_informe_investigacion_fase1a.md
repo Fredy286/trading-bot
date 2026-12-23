@@ -1933,6 +1933,16 @@ calcular nada posterior al 2026-10-25; el registro de H16b sigue sellado y no se
    (solo conteos) hacen esperar menos. H16a no cambia la demo: el aviso de la demo es el del segundo 50 (H16b), y un
    clic a +5 s exigiría medir antes la latencia real de Fredy.
 
+**Precisión (2026-12-23, el mismo día, tras la revisión independiente del código; antes de descargar nada posterior al
+2026-10-25 y sin cambiar ningún criterio):** la revisión no halló diferencias de criterio ni fugas. Cambios de
+procedimiento: (a) antes de descargar el año de entrenamiento se comprueba que Binance ya publicó el 1 min y el 1 s del
+2027-01-18; si no, espera (3) sin más trabajo; (b) la carpeta de meses de 1 s debe tener exactamente 2025-10 → 2026-09
+(la receta lee todos los archivos de la carpeta); si no, error; (c) un fallo de red o de E/S espera (3) solo hasta el
+2027-02-02, después es error. Queda anotado, como en H16b: si la evaluación corre antes de que Binance publique el
+2027-01-19, las 1–2 últimas velas del 2027-01-18 quedan sin resultado (excluidas y contadas). No se puede probar sin
+datos que las velas mensuales de 1 min de los archivos públicos sean idénticas a las que usó el modelo de H16b
+(`data/raw/estudio3`); la receta y la fuente son las mismas.
+
 ## Estudio 17 — Fibonacci («zona dorada») e ICT, desarmados (pre-registro, 2026-10-26, ANTES de calcular nada)
 
 **Origen:** dos transcripciones de videos de redes que trajo el usuario:

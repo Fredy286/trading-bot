@@ -350,8 +350,15 @@ Estado hoy:
   del 2026-12-12; docs/04, ítem 68): sin errores; 5 pruebas más (puerta antes de descargar, constantes, cobertura con
   varios meses, error tras el plazo y una corrida completa por la CLI); de 20 errores sembrados en 29 y 69, ninguno
   sigue en verde. La cola acepta ahora también órdenes `tbot research studyNNconf`.
-- **Decisión pendiente (antes del 2027-01-18): H16a** no tiene modelo congelado (solo se congeló H16b). Congelar uno
-  con datos ≤ 2026-10-25 y evaluarlo con velas nuevas por la cola, o declararla no evaluada (nota en docs/01).
+- **H16a: decidido (2026-12-23) — SÍ se evalúa.** Nota de procedimiento en docs/01 (927f51e, antes del código):
+  `tbot research study16aconf` entrena una vez la receta EXACTA del modelo congelado de H16b (`train_frozen`) con k = 55
+  y L = 5 y velas ≤ 2026-10-25, decide cada día del 2026-10-26 al 2027-01-18 con el MISMO `registro.btc_day` y aplica
+  los criterios de H16b (`confirmacion_btc.evaluar`, «16»). Salida `results/estudio16/confirmacion_h16a.json`. La cola
+  admite ahora una «a» tras el número. 26 pruebas (una compara bit a bit con `train_frozen`); 19 errores sembrados,
+  todos detectados (uno, la purga de 3 min, solo tras añadir una prueba con segundos posteriores). Revisión independiente
+  (regla 5): sin diferencias de criterio ni fugas; 3 mejoras aplicadas antes de ver datos (comprueba el último día antes
+  de descargar el año, carpeta de meses exacta, fallos de red con plazo hasta el 2027-02-02; precisión en docs/01). Detalle: H16a y H16b
+  tienen la MISMA etiqueta (entrada al segundo 60 = cierre); solo cambia cuándo se decide (s 55 frente a s 50).
 - **Revisiones adversarias del 2026-12-05/06 (sesión local; docs/04, ítems 62–65):**
   - el evaluador del 55 usaba el cuantil 2,5 % donde el Estudio 54, con las mismas palabras, usó el intervalo BILATERAL
     de 97,5 % (corregido antes de abrir el registro);
@@ -444,6 +451,10 @@ Avance del 2026-12-22 (martes): evaluador del 15 hecho (`study15conf`). Ya no fa
 decisión sobre H16a (miércoles 12-23). Martes (historial verificado, docs/06 3y): nada nuevo; quien copia llega tarde,
 lo mismo que vimos con el clic a +10 s.
 
+Avance del 2026-12-23 (miércoles): decisión sobre H16a tomada (se evalúa; `study16aconf`). **Ya no queda nada por
+preparar antes del 2027-01-18**: solo esperar, vigilar que los flujos sigan corriendo y el plan del 19 de enero.
+Miércoles (BTC 1 min, docs/06 3z): ningún trabajo nuevo con variables de segundos; ningún estudio nuevo.
+
 Repriorización del 2026-12-20 (domingo): sin cambios de orden. Arriba, con plazo fijo 2027-01-18 (4 semanas, con
 Navidad y Año Nuevo en medio): **evaluador del 14** (lunes 12-21), **evaluador del 15** (martes 12-22) y la **decisión
 sobre H16a** (miércoles 12-23: congelar un modelo con datos ≤ 2026-10-25 o declararla no evaluada, con nota en docs/01).
@@ -451,7 +462,7 @@ Si un día falla, el siguiente hábil; el margen es de 3 semanas. Sexta semana s
 
 **Plan para el 2027-01-19 (martes) — borrador para revisar en la sesión local; nada se pone en la cola antes.**
 Órdenes para [pendientes] de `config/cola_estudios.txt` ese día (una por línea, sin notas):
-- sin mirada: `study12`, `study16conf`, `study19conf`, `study21`, `study35`, `study40`, `study43`, `study44`, `study46`,
+- sin mirada: `study12`, `study16conf`, `study16aconf`, `study19conf`, `study21`, `study35`, `study40`, `study43`, `study44`, `study46`,
   `study49`, `study52`, `study55`, `study58`, `study14` y `study15conf`;
 - mirada de enero: `study56 --mirada enero`, `study60 --mirada enero`, `study64 --mirada enero`,
   `study68 --mirada enero`, `study69 --mirada enero`, `study70 --mirada enero`, `study71 --mirada enero`,

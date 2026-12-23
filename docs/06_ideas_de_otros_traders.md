@@ -669,3 +669,15 @@ Dos búsquedas; las páginas no se abrieron (solo resúmenes del buscador). Nada
   (https://www.kucoin.com/blog/id-is-crypto-copytrading-profitable-in-2026).
 - Coincide con lo aprendido (Estudios 15/16 y 37–38): la ventaja corta vive en los primeros segundos y en el precio de
   quien liquida; quien copia llega tarde. Sin estudio nuevo.
+
+## 3z. BTC 1 min del miércoles: literatura con datos de segundos (2026-12-23, solo resúmenes del buscador)
+
+- Una búsqueda (predicción de la dirección de BTC a 1 min con variables de segundos, fuera de muestra) no dio ningún
+  trabajo nuevo con ese diseño. Lo más cercano ya estaba anotado (velas de 1 s de los perpetuos de Binance,
+  https://arxiv.org/pdf/2602.00776).
+- Avisos de método: un trabajo de predicción por minutos insiste en la fuga temporal cuando el objetivo dura más que el
+  paso entre predicciones (https://www.atlantis-press.com/article/126029298.pdf), algo que ya cubrimos con la purga. Un
+  preprint de diciembre de 2026 prueba 20 modelos para la dirección del día siguiente y ninguno supera a un pronóstico
+  constante en log-loss (https://arxiv.org/abs/2612.18797, citado por https://www.mql5.com/en/blogs/post/785394). A
+  15 min, AUC de 0,57–0,61, insuficiente según sus autores (https://www.mdpi.com/2571-9394/8/3/40). Nada que desarmar y
+  ningún estudio nuevo.

@@ -2795,3 +2795,44 @@ confirmaciones por la cola y apertura del registro; 2027-01-31, veredicto de los
   que vimos con tu clic: los segundos importan.
 - Todo lo automático va bien (56 de 56 días registrados). No abrí ningún resultado sellado. Solo demo; no operes con
   dinero real.
+
+## 2026-12-23 (autónoma)
+
+**Tema del día (miércoles):** mejorar el modelo de BTC 1 min. Tarea con plazo: la **decisión sobre H16a** (aviso en el
+segundo 55 con clic a +5 s), la única hipótesis pre-registrada que aún no tenía con qué evaluarse.
+
+**Preparación:** sin ramas `claude/rutina-*` pendientes. Cola vacía en [pendientes]; nada nuevo en [hechas].
+`tbot registro faltantes`: 57 días en cada carpeta. Vigilancia de canales y libro de OKX con archivos del 12-22/23.
+
+**Búsqueda (solo resúmenes del buscador; docs/06, 3z):** ningún trabajo nuevo que prediga BTC a 1 min con datos de
+segundos. Solo avisos de método: fuga temporal en predicción por minutos
+(https://www.atlantis-press.com/article/126029298.pdf), 20 modelos sin superar a un pronóstico constante a un día
+(https://arxiv.org/abs/2612.18797) y AUC de 0,57–0,61 a 15 min, insuficiente según sus autores
+(https://www.mdpi.com/2571-9394/8/3/40). Ningún estudio nuevo.
+
+**Decisión sobre H16a: se evalúa** (nota de procedimiento 927f51e, antes del código; el pre-registro pedía confirmar
+toda hipótesis que pasara, y H16a pasó con 57,33 %):
+- `tbot research study16aconf` entrena UNA vez la receta exacta del modelo congelado de H16b (`train_frozen`) con k = 55
+  y L = 5 y velas ≤ 2026-10-25, decide los 85 días del 2026-10-26 al 2027-01-18 con el mismo `registro.btc_day` y aplica
+  los criterios de H16b (α 0,025, Wilson, EV por semanas). Salida `results/estudio16/confirmacion_h16a.json`;
+- 26 pruebas; una comprueba que da lo mismo, bit a bit, que `train_frozen`; 19 errores sembrados, todos detectados;
+- revisión independiente: sin diferencias de criterio ni fugas; 3 mejoras aplicadas antes de ver datos (precisión en
+  docs/01). Dato curioso: H16a y H16b usan la MISMA etiqueta (entrada al cierre de la vela); solo cambia cuándo se decide;
+- la cola acepta ahora órdenes con una «a» (`study16aconf`); añadida al plan del 2027-01-19 (docs/10).
+**Con esto ya no queda nada por preparar antes del 2027-01-18.**
+
+**Estudio nuevo:** ninguno.
+
+**Pruebas:** `python -m pytest -q` en verde antes de subir.
+
+**Próximas fechas:** 2027-01-12, horario del blitz en IQ Option (Fredy); 2027-01-19, confirmaciones por la cola y
+apertura del registro (decidir antes cuándo romper el sello); 2027-01-31, veredicto de los canales; febrero, `study29`.
+
+**Para Fredy**
+- Quedaba una decisión técnica: una de las dos variantes del aviso de BTC (avisar 5 s antes del cierre) no tenía
+  programa para su prueba final. Ya lo tiene: se probará en enero, igual que la otra.
+- Esa variante pide hacer clic en 5 segundos; la demo seguirá usando el aviso 10 s antes del cierre.
+- Una revisión independiente no encontró errores; apliqué 3 mejoras antes de mirar ningún dato.
+- Ya está TODO preparado para las pruebas del 19 de enero. Hasta entonces, solo vigilar que lo automático siga bien.
+- Todo lo automático va bien (57 de 57 días registrados). No abrí ningún resultado sellado. Solo demo; no operes con
+  dinero real.
