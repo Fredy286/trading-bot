@@ -804,6 +804,13 @@ def cmd_research_study15conf(a) -> int:
     return _cumplida(study15conf.SALIDA)
 
 
+def cmd_research_study16aconf(a) -> int:
+    from .research import study16aconf
+
+    study16aconf.run()  # «todavía no» (Binance sin publicar o red) sale con SinEvaluar → 3
+    return _cumplida(study16aconf.SALIDA)
+
+
 def cmd_research_study14(a) -> int:
     from .research import study14
 
@@ -1377,6 +1384,9 @@ def build_parser() -> argparse.ArgumentParser:
     x.set_defaults(func=cmd_research_study26)
     x = r.add_parser("study16conf", help="Estudio 16: confirmación de H16b con el registro (solo después del 2027-01-19)")
     x.set_defaults(func=cmd_research_confirmacion_btc, estudio="16")
+    x = r.add_parser("study16aconf", help="Estudio 16: confirmación de H16a (s 55, clic +5 s) con la receta del modelo "
+                                           "H16b y velas 2026-10-26 → 2027-01-18; una sola vez, desde el 2027-01-19")
+    x.set_defaults(func=cmd_research_study16aconf)
     x = r.add_parser("study19conf", help="Estudio 19: confirmación de R = 1 (cuarto de hora, pago 87 %%); recalcula con "
                                          "Binance; una sola vez, desde el 2027-01-19")
     x.set_defaults(func=cmd_research_study19conf)

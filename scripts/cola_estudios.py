@@ -41,9 +41,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 COLA = Path("config/cola_estudios.txt")
-# «studyNNconf»: confirmación cuyo «studyNN» ya existía; «--mirada …»: evaluadores con varias miradas, que salen con 0
+# «studyNNconf»: confirmación cuyo «studyNN» ya existía; una «a» tras el número es una sola hipótesis (study16aconf = H16a,
+# nota del 2026-12-23 en docs/01); «--mirada …»: evaluadores con varias miradas, que salen con 0
 # (hecha), 3 (días que faltan o mirada previa: se repite) o 1 (fecha o «ya se evaluó»: FALLÓ con el motivo).
-ORDEN = re.compile(r"^tbot research study\d{1,3}(conf)?( --mirada (enero|abril|julio))?$")
+ORDEN = re.compile(r"^tbot research study\d{1,3}a?(conf)?( --mirada (enero|abril|julio))?$")
 NADA_EVALUADO = 3
 SEP = "  # "  # separa la orden de su estado en [hechas]
 MAX_MIN = 240  # tiempo máximo de UNA orden; el paso de GitHub tiene 320 min (una orden colgada no frena a las demás)

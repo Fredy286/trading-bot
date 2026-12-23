@@ -12,6 +12,7 @@ spec.loader.exec_module(cola)
 def test_only_research_commands_are_allowed():
     assert cola.ORDEN.match("tbot research study32")
     assert cola.ORDEN.match("tbot research study16conf")  # confirmación cuyo «study16» ya existía
+    assert cola.ORDEN.match("tbot research study16aconf")  # solo H16a (nota del 2026-12-23)
     for m in ("enero", "abril", "julio"):  # evaluadores con miradas (56, 60, 64, 70, 71 y 72; revisión del 2026-12-08)
         assert cola.ORDEN.match(f"tbot research study70 --mirada {m}")
     for bad in ("tbot research study32; rm -rf /", "bash x.sh", "tbot registro resumen --abrir",
@@ -19,7 +20,9 @@ def test_only_research_commands_are_allowed():
                 "tbot research study62  # desde el 13", "tbot research study1234", "tbot research study70 --mirada",
                 "tbot research study70 --mirada marzo", "tbot research study70 --desarrollo",
                 "tbot research study70 --mirada enero --desarrollo", "tbot research study70 --mirada enero; x",
-                "tbot research study70  --mirada enero", "tbot research study70 --mirada=enero"):
+                "tbot research study70  --mirada enero", "tbot research study70 --mirada=enero",
+                "tbot research study16bconf", "tbot research study16aaconf", "tbot research study16Aconf",
+                "tbot research studyaconf"):
         assert not cola.ORDEN.match(bad)
 
 
