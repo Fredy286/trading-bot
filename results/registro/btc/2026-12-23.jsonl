@@ -1,0 +1,14 @@
+{"vela": "2026-12-23T00:11:00+00:00", "lado": "PUT", "p": 0.556, "ev85": 0.0271, "ev87": 0.0376, "umbral_060": false, "cuarto_hora": false, "resultado": "pierde", "modelo": "BTCUSDT-anticipada-k50-L10-35b764"}
+{"vela": "2026-12-23T06:25:00+00:00", "lado": "PUT", "p": 0.5553, "ev85": 0.026, "ev87": 0.0365, "umbral_060": false, "cuarto_hora": false, "resultado": "pierde", "modelo": "BTCUSDT-anticipada-k50-L10-35b764"}
+{"vela": "2026-12-23T07:22:00+00:00", "lado": "PUT", "p": 0.5553, "ev85": 0.026, "ev87": 0.0365, "umbral_060": false, "cuarto_hora": false, "resultado": "gana", "modelo": "BTCUSDT-anticipada-k50-L10-35b764"}
+{"vela": "2026-12-23T10:00:00+00:00", "lado": "CALL", "p": 0.5715, "ev85": 0.0544, "ev87": 0.0652, "umbral_060": false, "cuarto_hora": false, "resultado": "gana", "modelo": "BTCUSDT-anticipada-k50-L10-35b764"}
+{"vela": "2026-12-23T10:01:00+00:00", "lado": "PUT", "p": 0.565, "ev85": 0.0429, "ev87": 0.0536, "umbral_060": false, "cuarto_hora": false, "resultado": "pierde", "modelo": "BTCUSDT-anticipada-k50-L10-35b764"}
+{"vela": "2026-12-23T13:11:00+00:00", "lado": "CALL", "p": 0.5842, "ev85": 0.0767, "ev87": 0.0878, "umbral_060": false, "cuarto_hora": false, "resultado": "pierde", "modelo": "BTCUSDT-anticipada-k50-L10-35b764"}
+{"vela": "2026-12-23T13:33:00+00:00", "lado": "PUT", "p": 0.5616, "ev85": 0.0369, "ev87": 0.0475, "umbral_060": false, "cuarto_hora": false, "resultado": "gana", "modelo": "BTCUSDT-anticipada-k50-L10-35b764"}
+{"vela": "2026-12-23T15:17:00+00:00", "lado": "CALL", "p": 0.5715, "ev85": 0.0544, "ev87": 0.0652, "umbral_060": false, "cuarto_hora": false, "resultado": "pierde", "modelo": "BTCUSDT-anticipada-k50-L10-35b764"}
+{"vela": "2026-12-23T15:52:00+00:00", "lado": "PUT", "p": 0.5538, "ev85": 0.0232, "ev87": 0.0337, "umbral_060": false, "cuarto_hora": false, "resultado": "pierde", "modelo": "BTCUSDT-anticipada-k50-L10-35b764"}
+{"vela": "2026-12-23T17:16:00+00:00", "lado": "PUT", "p": 0.5691, "ev85": 0.0502, "ev87": 0.061, "umbral_060": false, "cuarto_hora": false, "resultado": "gana", "modelo": "BTCUSDT-anticipada-k50-L10-35b764"}
+{"vela": "2026-12-23T17:30:00+00:00", "lado": "PUT", "p": 0.5553, "ev85": 0.026, "ev87": 0.0365, "umbral_060": false, "cuarto_hora": false, "resultado": "gana", "modelo": "BTCUSDT-anticipada-k50-L10-35b764"}
+{"vela": "2026-12-23T19:06:00+00:00", "lado": "PUT", "p": 0.5561, "ev85": 0.0274, "ev87": 0.0379, "umbral_060": false, "cuarto_hora": false, "resultado": "gana", "modelo": "BTCUSDT-anticipada-k50-L10-35b764"}
+{"vela": "2026-12-23T20:46:00+00:00", "lado": "PUT", "p": 0.5553, "ev85": 0.026, "ev87": 0.0365, "umbral_060": false, "cuarto_hora": false, "resultado": "gana", "modelo": "BTCUSDT-anticipada-k50-L10-35b764"}
+{"vela": "2026-12-23T21:06:00+00:00", "lado": "CALL", "p": 0.5715, "ev85": 0.0544, "ev87": 0.0652, "umbral_060": false, "cuarto_hora": false, "resultado": "gana", "modelo": "BTCUSDT-anticipada-k50-L10-35b764"}

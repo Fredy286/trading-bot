@@ -1,0 +1,2 @@
+{"ventana": "2026-12-23T12:05:00+00:00", "instrumento": "ETH-UPDOWN-5MIN-261223-2005-2010", "lado": "Down", "p": 0.5647, "ev_accion": 0.0335, "horario_usuario": false, "resultado": "pierde", "fuente": "oficial", "partida": 1520.88, "liquidacion": 1521.4853, "modelo": "ETHUSDT-okx5-2fffa5"}
+{"ventana": "2026-12-23T22:05:00+00:00", "instrumento": "ETH-UPDOWN-5MIN-261224-0605-0610", "lado": "Down", "p": 0.5892, "ev_accion": 0.058, "horario_usuario": false, "resultado": "gana", "fuente": "oficial", "partida": 1533.83, "liquidacion": 1532.733, "modelo": "ETHUSDT-okx5-2fffa5"}
