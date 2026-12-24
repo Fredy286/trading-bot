@@ -494,6 +494,10 @@ errores sembrados, todos detectados; revisión independiente: sin diferencias de
 ETH DENTRO del GBM, no es el del Estudio 7, que usó un combinador logístico: lo fija el pre-registro). Quedan 2 (14 y
 15) y H16a, con 4,5 semanas. Canales: t.me sigue bloqueado desde la nube; ningún canal nuevo; tabla sin cambios de fondo.
 
+Nota del 2026-12-24 (jueves): búsqueda de la reversión nocturna (docs/06, 3aa): solo una pista nueva, «más fuerte con
+volatilidad esperada alta» (resumen de un trabajo de congreso de 2020), ya medida en el Estudio 28 (alta 55,1 %, baja
+55,6 %: nada). Sin estudio nuevo. Registro: 58 días en cada carpeta, código 0. Nada que preparar antes del 2027-01-18.
+
 Nota del 2026-12-17 (jueves): evaluador del 40 escrito (reversión en Deriv a las 22 UTC, 15 min; solo medida
 científica). Quedan 3 (12, 14, 15) y H16a, con 4,5 semanas: siguiente, 12 (ETH → BTC 1 min, velas de Binance por la
 cola), luego 14 y 15. Búsqueda del jueves (cambio de día de NY, docs/06 3w): nada nuevo que probar. Conteo del registro:

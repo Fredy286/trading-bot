@@ -681,3 +681,15 @@ Dos búsquedas; las páginas no se abrieron (solo resúmenes del buscador). Nada
   constante en log-loss (https://arxiv.org/abs/2612.18797, citado por https://www.mql5.com/en/blogs/post/785394). A
   15 min, AUC de 0,57–0,61, insuficiente según sus autores (https://www.mdpi.com/2571-9394/8/3/40). Nada que desarmar y
   ningún estudio nuevo.
+
+## 3aa. Reversión nocturna del jueves: liquidez al cierre de Nueva York, 4.ª pasada (2026-12-24, solo resúmenes del buscador)
+
+- Dos búsquedas (reversión y liquidez a las 17:00 de Nueva York; reversión de fin de día en divisas con datos de alta
+  frecuencia) devolvieron lo ya anotado: CME sobre la pausa de los futuros
+  (https://www.cmegroup.com/articles/2026/when-fx-futures-pause.html), BidFX (https://www.globaltrading.net/?p=27059) y
+  Krohn, Mueller y Whelan (https://www.bankofcanada.ca/wp-content/uploads/2021/10/swp2021-48.pdf).
+- Única pista nueva, del resumen de un trabajo de congreso de 2020 con datos de 5 min de nueve monedas
+  (https://benny.aeaweb.org/conference/2020/preliminary/paper/2dedYfDH, no se leyó el texto): el patrón de deriva y
+  reversión sería más fuerte con volatilidad esperada alta (opciones o VIX). **Ya medido en lo nuestro:** en el Estudio 28
+  (informativo), con la volatilidad del día anterior alta 55,1 % y baja 55,6 %: no cambia nada. Y el Estudio 34 mostró
+  que la ventaja vive en los minutos de diferencial abierto, no en los días agitados. Sin estudio nuevo.

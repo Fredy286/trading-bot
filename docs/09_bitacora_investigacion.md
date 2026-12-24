@@ -2836,3 +2836,30 @@ apertura del registro (decidir antes cuándo romper el sello); 2027-01-31, vered
 - Ya está TODO preparado para las pruebas del 19 de enero. Hasta entonces, solo vigilar que lo automático siga bien.
 - Todo lo automático va bien (57 de 57 días registrados). No abrí ningún resultado sellado. Solo demo; no operes con
   dinero real.
+
+## 2026-12-24 (autónoma)
+
+**Tema del día (jueves):** mejorar la reversión nocturna en divisas o buscar mecanismos parecidos de liquidez.
+
+**Preparación:** sin ramas `claude/rutina-*` pendientes. Cola vacía en [pendientes]; nada nuevo en [hechas].
+`tbot registro faltantes`: código 0, 58 días en cada carpeta. Vigilancia de canales (10:17 UTC) y libro de OKX
+(01:10 UTC) con archivos de hoy.
+
+**Búsqueda (solo resúmenes del buscador; docs/06, 3aa):** lo ya conocido sobre las 17:00 de Nueva York (CME, BidFX,
+Krohn y otros). Única pista nueva: un trabajo de congreso de 2020 (https://benny.aeaweb.org/conference/2020/preliminary/paper/2dedYfDH)
+dice que la reversión es más fuerte con volatilidad esperada alta. Ya lo habíamos medido en el Estudio 28: con la
+volatilidad del día anterior alta 55,1 %, baja 55,6 %; no cambia nada. No se fuerza un estudio.
+
+**Estudio nuevo:** ninguno.
+
+**Pruebas:** `python -m pytest -q` en verde antes de subir.
+
+**Próximas fechas:** 2027-01-12, horario del blitz en IQ Option (Fredy); 2027-01-19, confirmaciones por la cola y
+apertura del registro; 2027-01-31, veredicto de los canales; febrero, `study29` (cuando HistData publique enero).
+
+**Para Fredy**
+- Hoy busqué estudios nuevos sobre la «reversión de la tarde» en divisas (16:00–19:00 en Bogotá).
+- Solo apareció una idea nueva (que funciona mejor en días agitados) y ya la habíamos probado: no cambia nada.
+- No hice un estudio nuevo porque no había nada que valiera la pena.
+- Todo lo automático va bien (58 de 58 días registrados). No abrí ningún resultado sellado.
+- Feliz Navidad. Solo demo; no operes con dinero real.
