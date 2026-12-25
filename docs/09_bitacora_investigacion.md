@@ -2863,3 +2863,45 @@ apertura del registro; 2027-01-31, veredicto de los canales; febrero, `study29` 
 - No hice un estudio nuevo porque no había nada que valiera la pena.
 - Todo lo automático va bien (58 de 58 días registrados). No abrí ningún resultado sellado.
 - Feliz Navidad. Solo demo; no operes con dinero real.
+
+## 2026-12-25 (autónoma)
+
+**Tema del día (viernes):** canales de señales.
+
+**Preparación:** sin ramas `claude/rutina-*` pendientes. Cola vacía en [pendientes]; nada nuevo en [hechas].
+`tbot registro faltantes`: código 0, 59 días en cada carpeta. `tbot okx cobertura`: código 0 (ETH 99,8 %, BTC 99,9 %,
+dentro 100 %; sin huecos de 3+ ventanas). Vigilancia de canales y libro de OKX con archivos de hoy.
+
+**Canales:** t.me sigue bloqueado desde la nube (proxy 403). La búsqueda web solo devolvió páginas comerciales con
+cifras propias sin auditar (p. ej. https://www.fxpremiere.com/es/best-forex-signals-telegram/,
+https://www.dailyforex.com/press-release/2026/06/9-best-forex-signals-telegram-channels-in-2026-top-9-and-ranked/246382),
+un canal de forex con niveles de objetivo y sin vencimiento (https://t.me/s/forexlifeup/3446; no sirve para nuestro
+auditor de binarias) y otra vez vfxAlert (publicidad; https://t.me/s/vfxAlert_binarysignals/1003). No se añadió ningún canal.
+
+Tabla descriptiva (`tbot canales tabla`, SIN veredicto hasta el 2027-01-31):
+
+| Canal | Verificadas | Acierto 1.ª entrada | Lím. inf. 95 % |
+|---|---|---|---|
+| QuotexSignalfreee | 1 290 | 51,1 % | 48,4 % |
+| PocketSignalsM1 | 992 | 48,1 % | 45,0 % |
+| PocketOptionSignalsM5 | 397 | 46,6 % | 41,7 % |
+| quotexsignals2814 | 156 | 46,8 % | 39,1 % |
+| gotraderssinaisfree | 58 | 48,3 % | 35,9 % |
+| Unidos | 5 | 20,0 % | 3,6 % |
+
+Lo que se ve: igual que la semana pasada. Ningún canal tiene el límite inferior por encima del 50 %; PocketOptionSignalsM5
+bajó de 51,4 % a 46,6 % al pasar de 185 a 397 señales (lo esperable si es azar).
+
+**Estudio nuevo:** ninguno (nada que valiera la pena).
+
+**Pruebas:** `python -m pytest -q` en verde antes de subir.
+
+**Próximas fechas:** 2027-01-12, horario del blitz en IQ Option (Fredy); 2027-01-19, confirmaciones por la cola y
+apertura del registro; 2027-01-31, veredicto de los canales; febrero, `study29`.
+
+**Para Fredy**
+- Hoy revisé los canales de señales de Telegram que el bot vigila cada hora.
+- Con casi 2 900 señales comprobadas, ninguno acierta más que tirar una moneda (46–51 %); hace falta 54 % para ganar.
+- No encontré canales nuevos que valgan la pena: solo publicidad.
+- Todo lo automático va bien (59 de 59 días registrados). No abrí ningún resultado sellado.
+- Solo demo; no operes con dinero real.
