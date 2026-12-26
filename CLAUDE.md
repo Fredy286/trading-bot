@@ -440,6 +440,13 @@ Fase 2 y bajo condiciones estrictas, ejecutar automáticamente.
        resumen` da solo conteos siempre; los aciertos, con `--abrir` (queda anotado). La rutina y GitHub nunca lo usan;
      - Gate dañado o sin responder 10 días: el blitz se registra sin `resultado_iq` (ítem 79);
      - el plan del 2027-01-19 (docs/10, 24 órdenes) está revisado: las pone la rutina ese día, sin esperar a Fredy.
+   - **Estudio 73 (2026-12-26, pregunta de Fredy: «el largo plazo es más fácil de predecir»; descriptivo, pre-registro
+     9d21f12, `tbot research study73`, docs/06 3ab):** cierto a medias. Una bolsa entera sin multiplicador termina arriba
+     el 52 % de las compras a 1 día, el 70 % a 1 año y el 89 % a 10 (S&P 500); las divisas, 48–52 % a 1 año. Con
+     multiplicador, esperar no salva (BTC ×10: 69 % llega a 0 antes de un año). Dos reglas conocidas no aciertan el mes
+     siguiente más que «siempre sube» en 7 de 8 mercados (sin divisas). Ninguna señal.
+   - **Cuándo se abre el registro sellado (decisión de Fredy, 2026-12-26): al terminar enero**, en una sesión local con
+     Fredy y con TODAS las órdenes de enero terminadas (docs/10). Antes, nadie usa `--abrir`.
    - **Pendientes:** auditor de señales de terceros y gestión/diario para la demo.
 
 ## Cómo trabajar aquí

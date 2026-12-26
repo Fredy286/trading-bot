@@ -6266,6 +6266,121 @@ traen precios falsos: solo cierres.
 **Consecuencia.** Ninguna señal ni operación. Sirve para responderle a Fredy con cifras y, solo si lo pide, para llevar
 una cartera simulada. No es una recomendación de inversión. Se añadirá a docs/06 y docs/10.
 
+### Resultado del Estudio 73 (2026-12-26; código dd1c98a, una sola corrida, `results/estudio73/resultado.json`; aplicado mecánicamente): se cumplen L1, L2, L3 y L4
+
+**1. ¿Termina arriba?** Porcentaje de los días de compra; entre corchetes, el intervalo del 95 %.
+
+| Activo (desde) | 1 día | 1 mes | 1 año | 5 años | 10 años | caben 10 años |
+|---|---|---|---|---|---|---|
+| S&P 500 (1927) | 52 | 60 | 70 [60–76] | 80 | 89 [61–99] | 9 |
+| Nasdaq Composite (1971) | 56 | 62 | 76 [62–84] | 87 | 95 [64–100] | 5 |
+| Nikkei 225 (Japón) (1965) | 52 | 58 | 65 [53–75] | 69 | 69 [53–100] | 6 |
+| FTSE 100 (Reino Unido) (1984) | 53 | 59 | 72 [58–83] | 79 | 91 [56–100] | 4 |
+| DAX (Alemania) (1987) | 53 | 60 | 70 [57–84] | 83 | 94 [55–100] | 3 |
+| S&P 500 con dividendos (1988) | 54 | 65 | 83 [69–92] | 87 | 93 [78–100] | 3 |
+| Oro (2000) | 53 | 57 | 76 [57–88] | 82 | — | — |
+| EUR/USD (2003) | 50 | 49 | 51 [33–69] | 34 | — | — |
+| GBP/USD (2003) | 50 | 51 | 48 [34–66] | 19 | — | — |
+| USD/JPY (1996) | 51 | 53 | 52 [38–69] | 54 | — | — |
+| Bitcoin (2014) | 52 | 57 | 72 [42–90] | — | — | — |
+| Ethereum (2017) | 51 | 52 | 55 [32–85] | — | — | — |
+
+- **L1 se cumple** (5 de 5 índices). En Japón casi no mejora después de los 3 años (72 %, 69 % y 69 % a 3, 5 y 10 años).
+- **L2 se cumple:** a 1 año, las divisas terminan arriba el 48–52 % de las veces. A 5 años, EUR/USD terminó
+  arriba una de cada tres veces (34 % [7–89]) y GBP/USD, una de cada cinco (19 % [4–84]), pero solo caben 4 periodos: es
+  una sola racha larga del dólar, no una regla.
+
+**2. ¿Qué pasa con los 100?** Mediana (percentiles 10–90) y peor caso.
+
+| Activo | 100, un año después | 100, diez años después | Mayor caída | Más tiempo sin recuperar un máximo |
+|---|---|---|---|---|
+| S&P 500 | 110 (84–131); peor 30 | 207 (98–323); peor 35 | −86 % | 25,0 años (1929–1954) |
+| Nasdaq Composite | 115 (80–140); peor 37 | 295 (154–487); peor 46 | −78 % | 15,1 años (2000–2015) |
+| Nikkei 225 (Japón) | 109 (81–136); peor 46 | 191 (55–380); peor 37 | −82 % | 34,1 años (1989–2024) |
+| FTSE 100 (Reino Unido) | 108 (87–123); peor 58 | 143 (101–278); peor 57 | −53 % | 15,2 años (1999–2015) |
+| DAX (Alemania) | 114 (83–135); peor 42 | 208 (118–363); peor 71 | −73 % | 7,3 años (2000–2007) |
+| S&P 500 con dividendos | 114 (90–131); peor 53 | 269 (131–495); peor 63 | −55 % | 6,1 años (2000–2006) |
+| Oro | 111 (93–136); peor 71 | — | −44 % | 8,9 años (2011–2020) |
+| EUR/USD | 100 (88–111); peor 76 | — | −40 % | 18,5 años (2008–2026, aún no) |
+| GBP/USD | 100 (88–109); peor 69 | — | −49 % | 19,0 años (2007–2026, aún no) |
+| USD/JPY | 100 (89–116); peor 77 | — | −49 % | 24,2 años (1998–2022) |
+| Bitcoin | 171 (57–484); peor 17 | — | −83 % | 3,0 años (2017–2020) |
+| Ethereum | 113 (41–732); peor 8 | — | −94 % | 3,8 años (2021–2025) |
+
+**3. ¿Cuándo llegan a 0?** Porcentaje de compras cuyos 100 llegan a 0 antes de un año, según el multiplicador.
+
+| Activo | ×2 | ×5 | ×10 | ×20 | ×50 | ×100 |
+|---|---|---|---|---|---|---|
+| S&P 500 | 1 | 19 | 39 | 60 | 79 | 87 |
+| Nasdaq Composite | 2 | 21 | 42 | 63 | 80 | 87 |
+| Nikkei 225 (Japón) | 1 | 23 | 47 | 64 | 80 | 87 |
+| FTSE 100 (Reino Unido) | 0 | 14 | 35 | 62 | 82 | 90 |
+| DAX (Alemania) | 1 | 25 | 44 | 66 | 84 | 90 |
+| S&P 500 con dividendos | 0 | 13 | 30 | 48 | 72 | 82 |
+| Oro | 0 | 6 | 28 | 51 | 75 | 86 |
+| EUR/USD | 0 | 4 | 23 | 48 | 76 | 86 |
+| GBP/USD | 0 | 6 | 27 | 53 | 80 | 89 |
+| USD/JPY | 0 | 2 | 26 | 52 | 74 | 84 |
+| Bitcoin | 24 | 54 | 69 | 77 | 87 | 92 |
+| Ethereum | 42 | 67 | 82 | 89 | 95 | 97 |
+
+- **L3 se cumple:** BTC ×10, 69,3 %; S&P 500 ×20, 59,9 %. Sin multiplicador, ninguno.
+- Son cifras mínimas: no cuentan el costo de mantener la posición y, en los años viejos, la fuente solo trae el cierre
+  como mínimo del día (S&P 500, casi siempre hasta 1962; Nasdaq, 1984; Nikkei, 1988; DAX, 1994; S&P 500 con dividendos,
+  2009; oro, cerca de la mitad de los días hasta 2007). Por eso la fila «con dividendos» no se compara con la del S&P
+  500: desde 1988, con ×20, el S&P 500 da 54 % con los mínimos y 48 % solo con cierres.
+
+**4. ¿Se puede predecir el mes siguiente?** Porcentaje de aciertos.
+
+| Activo (meses) | Siempre «sube» | Media de 10 meses | 12 meses atrás | Mayor caída: mantener / 10 meses / 12 meses |
+|---|---|---|---|---|
+| S&P 500 (1173) | 59,4 | 57,4 | 56,1 | −86 % / −52 % / −52 % |
+| Nasdaq Composite (655) | 60,0 | 58,3 | 59,2 | −75 % / −47 % / −50 % |
+| Nikkei 225 (Japón) (728) | 57,0 | 53,6 | 55,4 | −81 % / −52 % / −44 % |
+| FTSE 100 (Reino Unido) (500) | 59,0 | 54,4 | 55,6 | −49 % / −41 % / −33 % |
+| DAX (Alemania) (453) | 59,4 | 57,0 | 56,5 | −68 % / −30 % / −40 % |
+| S&P 500 con dividendos (452) | 65,7 | 61,7 | 63,9 | −51 % / −23 % / −20 % |
+| Oro (301) | 56,1 | 52,2 | 55,1 | −42 % / −40 % / −28 % |
+| EUR/USD (261) | 49,0 | 55,2 | 47,5 | −38 % / −16 % / −41 % |
+| GBP/USD (261) | 48,7 | 49,0 | 48,7 | −46 % / −19 % / −32 % |
+| USD/JPY (347) | 50,7 | 51,6 | 55,6 | −48 % / −38 % / −20 % |
+| Bitcoin (132) | 57,6 | 61,4 | 53,8 | −76 % / −60 % / −67 % |
+| Ethereum (94) | 55,3 | 46,8 | 50,0 | −77 % / −67 % / −54 % |
+
+- **L4 se cumple** (7 de 8). La excepción es BTC con la media de 10 meses: 5 aciertos más en 132 meses.
+- En las divisas, fuera de L4 por el pre-registro, alguna regla acertó algo más: EUR/USD, 144 aciertos frente a 128 en
+  261 meses; USD/JPY, 193 frente a 176 en 347; GBP/USD, 128 frente a 127. No se distingue del azar (prueba pareada de
+  una cola, calculada después: p = 0,09, 0,11 y 0,50).
+- Lo que sí hacen las reglas, salvo la de 12 meses en EUR/USD, es caer menos (S&P 500: de −86 % a −52 %), con una
+  ganancia anual parecida o menor en 5 de los 6 mercados de acciones y oro. Evitan parte de las caídas; no adivinan.
+
+**5. ¿Cuánto se tarda en comprobar a un predictor?** BTC a 1 min (57,6 % frente a 54,05 %): 1 212 apuestas,
+unos 23 días. Uno a 1 año que acierte 80 % frente a decir siempre «sube» en el S&P 500: 117 años. Con dividendos,
+decir siempre «sube» ya acierta 83 % (1988–2026): ese experto del 80 % sería peor que no predecir nada.
+
+**Recálculo independiente.** Otro agente, solo con el texto del pre-registro y con código propio. De 1 010 cifras
+comparadas (margen de 0,2–0,5 puntos; 3 en los intervalos), 29 distintas y ninguna cambia una lectura: 27 porque contó
+octubre de 2026, que no había terminado, y 2 porque en EUR/USD y GBP/USD contó solo las caídas ya recuperadas. Con otras
+fuentes diarias (FRED, BCE y Binance: Nasdaq, Nikkei, S&P 500 desde 2016, divisas y cripto), el porcentaje a 1 año
+cambia 0,2 puntos o menos. FTSE, DAX, oro y el S&P 500 antiguo solo se pudieron comparar con promedios mensuales: 0,4
+puntos o menos, salvo el DAX (2,9; esa serie no coincide del todo con él).
+
+**Datos dudosos (no cambian ninguna lectura).** En 2008 Yahoo trae varios cierres falsos de divisas; la regla de
+limpieza solo quitó dos. Por eso el peor caso a 1 día, 1 semana y 1 mes de EUR/USD y a 1 día de USD/JPY no es real; a 1
+año o más, casi igual que con FRED.
+
+**Informativo (añadido después de ver las cifras; `informativo.json`):**
+- **Acertar no basta con multiplicador.** De las compras de BTC que un año después estaban arriba, el 57 % ya había
+  llegado a 0 por el camino con ×10 (S&P 500: 20 % con ×10 y 44 % con ×20).
+- **El último año entero.** 100 en BTC el 2025-10-25: 72 un año después; con ×10, 0 el 2025-11-04. 100 en el S&P 500 el
+  2025-10-23: 113; con ×10, 231, y con ×20, 0 el 2026-03-27. 100 en EUR/USD: 97; con ×50, 0 el 2026-06-25.
+
+**Límites.** Índices sin dividendos (salvo el DAX y el informativo). Sin descontar inflación, comisiones, impuestos ni
+el cambio a pesos. Son mercados que hoy conocemos porque sobrevivieron: con 39 países, la literatura da un 12 % de
+probabilidad de perder poder de compra a 30 años (docs/06, 3ab). A 10 y 20 años caben entre 3 y 9 periodos distintos.
+
+**Consecuencia.** Ninguna señal y nada cambia en las confirmaciones. Resumen y fuentes en docs/06 (3ab) y docs/10.
+
 ## Notas de procedimiento comunes a las confirmaciones (2026-12-08, sesión local; ANTES de abrir el registro sellado y sin cambiar ningún criterio de aprobación)
 
 Tercera revisión independiente del código de evaluación (registro de errores 66). Nada de esto cambia qué se mide ni con

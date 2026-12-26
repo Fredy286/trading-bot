@@ -321,6 +321,19 @@ Lo detallado está en docs/01 (pre-registros y resultados), docs/06 (ideas de te
   hora de Nueva York (en invierno las 22 UTC son la reapertura del domingo y el cambio de día), festivos (24 y 31 de
   diciembre) y fines de semana. Contar solo las noches que seguro tienen mercado y exigir un mínimo de velas, no una.
 
+- **El largo plazo tiene tendencia, no predicción (Estudio 73, 2026-12-26; pregunta de Fredy; docs/06, 3ab):**
+  - una bolsa entera sin multiplicador termina arriba el 52 % de las compras al día siguiente, el 70 % a 1 año y el 89 %
+    a 10 años (S&P 500; solo 9 periodos distintos). Japón tardó 34 años en volver a su máximo. Las divisas, 48–52 % a 1
+    año;
+  - con multiplicador, esperar no salva: BTC ×10 llega a 0 antes de un año en el 69 % de las compras (y en el 57 % de
+    las que al año estaban arriba; informativo). «Pongo 100 y bajan hasta 0» describe un multiplicador, no una
+    inversión;
+  - la media de 10 meses y los 12 meses atrás no aciertan el mes siguiente más que decir siempre «sube» en 7 de 8
+    mercados de bolsa, oro y cripto (en divisas, algo más, sin distinguirse del azar): suelen reducir las caídas, no
+    adivinan;
+  - a 1 minuto, saber si un modelo acierta toma semanas; a 1 año, demostrar un 80 % cuando la bolsa ya sube el 70 % toma
+    más de un siglo. No buscar señales de largo plazo.
+
 ## Ideas pendientes (prioridad de arriba abajo; repriorizado el 2026-12-20)
 
 **Inventario de las confirmaciones (revisión del sábado 2026-12-05; actualizado el 2026-12-06).** Escribir el código de
@@ -728,6 +741,7 @@ siguen, pero dependen de anotaciones del usuario. Los números de las ideas no c
 | Réplica de la reversión nocturna + filtro de diferencial normal | Estudio 34: se replica, pero vive en el diferencial abierto (60–66 %); con diferencial normal 53 % |
 | Confirmación de ETH con umbral | Pre-registrada y con modelo congelado (Estudio 35); se evalúa tras el 2027-01-18 |
 | Estrategias de «ChatGPT» elegidas por su prueba sobre el pasado | Estudio 45: no destacan después |
+| Reglas de largo plazo para adivinar el mes siguiente (media de 10 meses, 12 meses atrás) | Estudio 73: en 7 de 8 mercados no aciertan más que «siempre sube»; a 1 año no se podría comprobar en una vida |
 | Blitz de Solana (receta del 42) | Estudio 53: NO PASA (2026-11-07) |
 | Solana en los contratos de OKX (5 y 15 min) | Estudio 61: NO PASA (2026-11-11) |
 | Blitz de ETH en IQ Option | Allí solo hay ETH/USD (OTC), precio propio de la plataforma; el Estudio 51 pasa con el precio real pero no aplica |

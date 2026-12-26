@@ -3072,3 +3072,42 @@ errores sembrados a propósito en el código nuevo: 11 pasaban sin que las prueb
 - Los aciertos se habrían empezado a mostrar solos el 19 de enero, antes de terminar algunas pruebas. Ahora solo se ven
   si tú decides abrirlos.
 - No abrí ningún resultado sellado. Solo demo; no operes con dinero real.
+
+## 2026-12-26 — sesión local, tarde (con Fredy: «me dijeron que a largo plazo es más predecible»): Estudio 73
+
+**Pedido.** A Fredy le recomendaron el largo plazo por ser «más fácil de predecir»: se ponen 100, suben si el mercado
+sube y, si baja, el monto va bajando «hasta que quede en 0». Pide analizarlo. De paso decidió **cuándo abrir el registro
+sellado: al terminar enero** (docs/10).
+
+**Hecho.** Estudio 73, descriptivo: pre-registro (9d21f12) y código (dd1c98a) subidos antes de descargar los precios;
+una sola corrida; precios diarios de 11 mercados (12 series: el S&P 500, también con dividendos) hasta el 2026-10-25. Se
+cumplen las cuatro lecturas (docs/01):
+- a más plazo, más veces arriba en los 5 índices de acciones (S&P 500: 52 % a 1 día, 70 % a 1 año, 89 % a 10);
+- en divisas, no (48–52 % a 1 año);
+- con multiplicador, esperar no salva (BTC ×10: 69 % llega a 0 antes de un año);
+- dos reglas conocidas no aciertan el mes siguiente más que decir siempre «sube» (7 de 8 mercados, sin contar divisas).
+
+Después de ver el resultado se añadió un cálculo informativo (cuántas de las que acertaron el rumbo ya estaban en 0, y
+el último año entero); no decide nada.
+
+**Comprobado por otros.** Un agente recalculó todo a ciegas, solo con el pre-registro: 1 010 cifras, 29 distintas, todas
+explicadas, y ninguna cambia una lectura. Dos buscaron fuentes y un cuarto las abrió una por una: 42 de 50 afirmaciones
+confirmadas, 7 corregidas y 1 descartada. La corrección que más importa: la frase de la Superfinanciera «no hay ninguna
+plataforma autorizada» es de 2021 y ya no es cierta. Más de 90 errores sembrados en el código: 22 pasaban sin que las
+pruebas los vieran (casi todos en los intervalos y las reglas); con las pruebas nuevas, ninguno. Dos revisores finales
+leyeron los textos y la respuesta a Fredy: 24 hallazgos, todos aplicados. El grave: la respuesta le decía que le
+preguntara si la empresa está vigilada **a la misma persona que le ofrece el negocio**; ahora le dice que lo compruebe
+por su cuenta.
+
+**Lección.** «Más plazo» sube el porcentaje de veces arriba, pero eso es tendencia, no predicción. Y a 1 año casi no se
+puede comprobar: con una bolsa que ya sube 7 de cada 10 veces, demostrar 8 de cada 10 toma más de un siglo.
+
+**Para Fredy**
+- Es verdad a medias. En la bolsa de EE. UU., comprada entera y sin multiplicador, quien esperó 1 año ganó 70 de cada
+  100 veces y quien esperó 10 años, 89 (casi 100 años de precios). Es el pasado, no una promesa: en el peor año, 100
+  quedaron en 30; Japón tardó 34 años en recuperarse, y en divisas esperar un año es como lanzar una moneda.
+- «Baja hasta quedar en 0» suena a operación con multiplicador. Ahí esperar no salva: con ×10 en Bitcoin, 7 de cada 10
+  compras quedaron en 0 antes de un año.
+- Antes de decidir nada: el nombre exacto de la empresa y del producto, y si tiene multiplicador, margen o cobro por
+  noche. Compruébalo tú en la lista de la Superintendencia Financiera (01 8000 120 100), no con quien te lo ofrece.
+- Esto es información general; no soy asesor financiero. Solo demo; no operes con dinero real.

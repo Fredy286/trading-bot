@@ -693,3 +693,77 @@ Dos búsquedas; las páginas no se abrieron (solo resúmenes del buscador). Nada
   reversión sería más fuerte con volatilidad esperada alta (opciones o VIX). **Ya medido en lo nuestro:** en el Estudio 28
   (informativo), con la volatilidad del día anterior alta 55,1 % y baja 55,6 %: no cambia nada. Y el Estudio 34 mostró
   que la ventaja vive en los minutos de diferencial abierto, no en los días agitados. Sin estudio nuevo.
+
+## 3ab. «El largo plazo es más fácil de predecir» y «pongo 100 y bajan hasta quedar en 0» (2026-12-26, idea que le dieron a Fredy; Estudio 73)
+
+**Veredicto: cierto a medias.** Una bolsa entera, comprada sin multiplicador y aguantada 10 años, terminó arriba el
+89–95 % de las veces en 4 de las 5 medidas; en Japón, el 69 %. Eso es la tendencia histórica de mercados que crecieron,
+no saber a dónde irá el precio, y no vale para divisas ni para una acción suelta. Además, «el monto baja hasta quedar en
+0» describe un producto **con multiplicador**, donde esperar no salva.
+
+**Lo medido (Estudio 73, docs/01; precios diarios hasta el 2026-10-25):**
+- termina arriba, S&P 500: 52 % al día siguiente, 60 % al mes, 70 % al año y 89 % a los 10 años (con solo 9 periodos
+  distintos). Japón, 65 % al año y 69 % a los 10; tardó 34 años en volver a su máximo de 1989. Divisas, 48–52 % al año;
+- con multiplicador, los 100 llegaron a 0 antes de un año en el 69 % de las compras de BTC con ×10 y en el 60 % de las
+  del S&P 500 con ×20. De las compras de BTC que al año estaban arriba, el 57 % ya había quedado en 0 por el camino
+  (informativo, calculado después);
+- dos reglas conocidas (media de 10 meses, 12 meses atrás) no aciertan el mes siguiente más que decir siempre «sube» en
+  7 de 8 mercados de bolsa, oro y cripto; en divisas alguna acertó algo más, sin distinguirse del azar;
+- la bolsa de EE. UU. ya sube a 1 año 7 de cada 10 veces: demostrar que alguien acierta 8 de cada 10 tomaría más de un
+  siglo. A 1 minuto, comprobar un modelo toma unas semanas.
+
+**Lo que dicen los estudios** (cada cifra, comprobada en su fuente por un segundo agente):
+- En 39 países desarrollados, quien invierte en bolsa a 30 años pierde poder de compra con una probabilidad del 12 %
+  (solo con datos de EE. UU., 1 %). Japón, de 1989 a 2019: −21 % contando la inflación
+  (https://corpgov.law.harvard.edu/2021/12/13/stocks-for-the-long-run-evidence-from-a-broad-sample-of-developed-markets/).
+- De 1900 a 2025, sobre la inflación: 6,6 % anual en EE. UU. y 4,5 % en el resto del mundo
+  (https://rpc.cfainstitute.org/sites/default/files/docs/research-reports/rf_ibbotson_2026_exponentialwealth_section-3_online.pdf).
+- Predecir la bolsa es otra cosa: los modelos llevaban 30 años fallando (Welch y Goyal, 2008,
+  https://econpapers.repec.org/RePEc:oup:rfinst:v:21:y:2008:i:4:p:1455-1508). Con las variables usuales, que cambian muy
+  despacio, la predicción **parece** mejorar con el plazo aunque no haya ninguna (Boudoukh, Richardson y Whitelaw, 2008,
+  https://econpapers.repec.org/RePEc:oup:rfinst:v:21:y:2008:i:4:p:1577-1605).
+- Divisas: de 1 a 12 meses, ningún modelo superó a suponer que el precio se queda igual (Meese y Rogoff, 1983,
+  https://users.ssc.wisc.edu/~behansen/390/MeeseRogoff.pdf); ningún plazo se predice mejor de forma sistemática (Rossi,
+  2013, https://econ-papers.upf.edu/papers/1369.pdf).
+- Acciones sueltas: el 58 % de las de EE. UU. rindió, en toda su vida, menos que las letras del Tesoro (Bessembinder,
+  https://wpcarey.asu.edu/sites/default/files/2021-10/do-stocks-outperform-treasury-bills.pdf).
+- Profesionales: a diciembre de 2025, el 79 % de los fondos de grandes empresas de EE. UU. rindió menos que el S&P 500
+  en 1 año y el 93 % en 20 (SPIVA, en fuente secundaria:
+  https://walnutinvest.com/stats/active-fund-underperformance-spiva).
+- Reglas de tendencia: ganaron en 58 de 58 futuros (Moskowitz, Ooi y Pedersen, 2012,
+  https://fairmodel.econ.yale.edu/ec439/jpde.pdf), pero una revisión halló poca evidencia de predicción (Huang y otros,
+  2020, https://econpapers.repec.org/RePEc:eee:jfinec:v:135:y:2020:i:3:p:774-794) y otra, resultados publicados muy
+  exagerados (Zakamulin, 2014, https://ideas.repec.org/a/pal/assmgt/v15y2014i4d10.1057_jam.2014.25.html).
+
+**Cómo saber qué producto es:**
+
+| | Comprar y esperar | Con multiplicador, margen o CFD |
+|---|---|---|
+| La pantalla muestra | cuántas acciones, partes de un fondo o monedas son tuyas | ×5, ×30, 1:20, margen, precio de liquidación, «stop out», swap o tarifa nocturna |
+| Los 100 llegan a 0 | si el activo cae 100 % | si cae 100 ÷ multiplicador: con ×10, 10 %; con ×100, 1 % |
+| Si luego se recupera | sigues dentro | ya cerraron tu operación |
+| Costo de esperar | el de administración o custodia, si lo hay | por noche y sobre el total, no sobre los 100 (los multiplicadores de Deriv, una comisión al abrir) |
+
+- Lo más parecido a lo que cuenta Fredy son los multiplicadores de Deriv: como mucho se pierde lo puesto y se cierran
+  solos. Su documento oficial (el europeo, de divisas) los pone en riesgo 7 de 7 y dice que, en general, **no son para
+  inversiones a largo plazo** (https://docs.deriv.com/regulatory/kid/kid_deriv_multipliers_forex.pdf).
+- En divisas con margen de IQ Option, las posiciones se cierran solas cuando el nivel de margen baja al 50 %
+  (https://blog.iqoption.com/en/margin-trading-how-does-it-work/). Deducción nuestra, no de la página: una operación puede
+  perder más que lo puesto en ella y gastar el saldo de la cuenta.
+- Costo por noche: IG cobra (3 % + tasa SOFR) ÷ 360 sobre el total de la posición
+  (https://www.ig.com/en/help-and-support/articles/865613-what-is-overnight-funding-how-is-it-charged-and-how-is-it-calculated).
+  Con la SOFR en 4,19 % (2026-12-23), 100 con ×5 pagan unos 36 al año aunque el precio no se mueva (cálculo propio).
+- Entre el 74 % y el 89 % de las cuentas de particulares con CFD perdía dinero (ESMA, 2018,
+  https://www.esma.europa.eu/press-news/esma-news/esma-agrees-prohibit-binary-options-and-restrict-cfds-protect-retail-investors);
+  hoy XTB declara 78 % y CMC Markets 69 %.
+
+**Colombia.** Promocionar forex necesita autorización de la Superintendencia Financiera, y una persona natural no puede
+hacerlo (https://www.superfinanciera.gov.co/publicaciones/10115325/de-que-se-trata-el-mercado-forex/). La lista oficial
+de entidades vigiladas (https://www.superfinanciera.gov.co/publicaciones/13067/) o la línea 01 8000 120 100 dicen si una
+empresa lo está. Su frase de 2021 «no hay ninguna plataforma autorizada» quedó vieja (la prensa informó de una en 2024):
+mirar siempre la lista, uno mismo y con el nombre exacto (hay quien usa nombres parecidos), nunca preguntarle a quien
+ofrece el negocio. Y «autorizada» no quiere decir «segura». Nunca con dinero prestado ni con el que se necesita para
+vivir.
+
+**Qué queda para el bot:** nada que añadir. El largo plazo no necesita señales y no se puede comprobar en poco tiempo.
+Información general, no una recomendación de inversión.

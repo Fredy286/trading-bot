@@ -25,6 +25,7 @@ from .experiment import git_sha, jsonable, versiones
 
 HASTA = pd.Timestamp("2026-10-25")  # incluido; lo posterior está reservado para las confirmaciones
 SALIDA = Path("results/estudio73/resultado.json")
+INFORMATIVO = Path("results/estudio73/informativo.json")
 SEMILLA, REPETICIONES = 73, 1000
 ACTIVOS = {"^GSPC": ("S&P 500", "acciones"), "^IXIC": ("Nasdaq Composite", "acciones"),
            "^N225": ("Nikkei 225 (Japón)", "acciones"), "^FTSE": ("FTSE 100 (Reino Unido)", "acciones"),
@@ -214,6 +215,41 @@ def lecturas(act: dict) -> dict:
             "L2": {"se_cumple": len(en_medio) == len(grupo["divisas"]), "entre_35_y_65": en_medio},
             "L3": {"se_cumple": btc > 0.5 and sp > 0.5, "BTC x10 a 1 año": btc, "S&P 500 x20 a 1 año": sp},
             "L4": {"se_cumple": len(no_mejoran) >= 6, "ninguna_regla_mejora": no_mejoran, "de": len(otros)}}
+
+
+# ------------------------------------------------------------- informativo (añadido después de ver las cifras)
+def acertar_y_perder(df: pd.DataFrame) -> dict:
+    """De las compras que un año después estaban arriba, porcentaje que antes había dejado los 100 en 0."""
+    c, l = df["c"].to_numpy(float), df["l"].to_numpy(float)
+    j = ventas(df.index, "1a")
+    m = minimo_despues(l, j)
+    i = np.flatnonzero(j >= 0)
+    i = i[c[j[i]] > c[i]]
+    return {mult: float(np.mean(m[i] / c[i] <= 1 - 1 / mult + 1e-12)) for mult in MULTIPLICADORES}
+
+
+def ultimo_ano(df: pd.DataFrame) -> dict:
+    """Los 100 puestos el último día que ya cumple un año entero: en qué quedan, o qué día llegan a 0."""
+    j = ventas(df.index, "1a")
+    i = int(np.flatnonzero(j >= 0)[-1])
+    c, tramo = df["c"].iloc[i], df["l"].iloc[i + 1:j[i] + 1]
+    out = {"compra": f"{df.index[i]:%Y-%m-%d}", "venta": f"{df.index[j[i]]:%Y-%m-%d}"}
+    for mult in MULTIPLICADORES:
+        cero = tramo[tramo <= c * (1 - 1 / mult + 1e-12)]
+        out[mult] = ({"quedan": 0.0, "llega_a_0": f"{cero.index[0]:%Y-%m-%d}"} if len(cero) else
+                     {"quedan": float(max(100 * (1 + mult * (df["c"].iloc[j[i]] / c - 1)), 0)), "llega_a_0": None})
+    return out
+
+
+def informativo(cargar=descargar, salida: Path | None = INFORMATIVO) -> dict:
+    rep = {"nota": "añadido el 2026-12-26, después de ver el resultado: no decide nada; sin contar costos", "activos": {}}
+    for s, (nombre, grupo) in ACTIVOS.items():
+        df, _ = limpiar(cargar(s, HASTA), grupo == "divisas")
+        rep["activos"][s] = {"nombre": nombre, "arriba_al_ano_pero_antes_en_0": acertar_y_perder(df),
+                             "ultimo_ano_completo": ultimo_ano(df)}
+    if salida is not None:
+        Path(salida).write_text(json.dumps(jsonable(rep), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    return rep
 
 
 def medir(df: pd.DataFrame, divisa: bool) -> dict:

@@ -360,6 +360,10 @@ def cmd_research_study47(a) -> int:
 def cmd_research_study73(a) -> int:
     from .research import study73
 
+    if a.informativo:
+        for r in study73.informativo()["activos"].values():
+            print(r["nombre"], r["arriba_al_ano_pero_antes_en_0"], r["ultimo_ano_completo"])
+        return 0
     rep = study73.run()
     for s, r in rep["activos"].items():
         arriba = ", ".join(f"{k} {100 * v['arriba']:.0f} %" for k, v in r["plazos"].items())
@@ -1391,6 +1395,7 @@ def build_parser() -> argparse.ArgumentParser:
     x.add_argument("--latencia", action="store_true", help="nota del blitz: acierto según la demora del clic")
     x.set_defaults(func=cmd_research_study47)
     x = r.add_parser("study73", help="Estudio 73: ¿es más predecible el largo plazo? (descriptivo, precios diarios)")
+    x.add_argument("--informativo", action="store_true", help="cifras añadidas después; no decide nada")
     x.set_defaults(func=cmd_research_study73)
     x = r.add_parser("study45", help="Estudio 45: las 5 estrategias típicas de ChatGPT para BTC; elegir 2 y medir después")
     x.set_defaults(func=cmd_research_study45)
