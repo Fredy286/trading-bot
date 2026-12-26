@@ -60,6 +60,25 @@ def git_sha() -> str:
     return os.environ.get("GITHUB_SHA") or "desconocido"
 
 
+LIBRERIAS = ("numpy", "pandas", "scipy", "scikit-learn", "pyarrow")
+
+
+def versiones() -> dict:
+    """Versiones de Python y de las librerías que deciden un modelo entrenado al evaluar (12, 14, 15 y H16a). Se guardan
+    en el informe para poder repetir la cifra (revisión del 2026-12-25, docs/04 ítem 74): la huella de
+    `tests/test_huella_modelos_congelados.py` solo protege los modelos ya congelados."""
+    import platform
+    from importlib.metadata import PackageNotFoundError, version
+
+    out = {"python": platform.python_version()}
+    for paquete in LIBRERIAS:
+        try:
+            out[paquete] = version(paquete)
+        except PackageNotFoundError:  # pragma: no cover
+            out[paquete] = None
+    return out
+
+
 def jsonable(obj):
     """Convierte tipos numpy/pandas a JSON (NaN/inf → None)."""
     if isinstance(obj, dict):
