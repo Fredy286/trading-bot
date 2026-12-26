@@ -12,6 +12,9 @@ ANTES de este código y sin descargar velas posteriores al 2026-10-25).
 
 UNA sola vez, desde el 2027-01-19 (`tbot research study14`, por la cola de GitHub). Códigos: puerta de fecha → error;
 ya evaluado → 0 sin descargar; archivo de 1 min aún sin publicar (≤ 14 días) o fallo de red → `SinEvaluar` (3).
+Un zip o un CSV dañado o cortado cuenta como fallo de red (`study12.ERRORES_DESCARGA`); esa espera lleva `::error::` y
+el tipo de error, para que se vea en GitHub (revisión independiente del 2026-12-25). El informe guarda las versiones de
+Python y de las librerías.
 
 El EV estimado se guarda en float64 (el Estudio 13 lo guardaba en float32 para ahorrar disco; la diferencia solo
 podría mover casos a menos de 1e-7 del margen o del empate entre monedas).
@@ -29,14 +32,14 @@ from ..data.http import NotFound, make_session
 from ..instruments import get_instrument
 from .calibration import Calibrator
 from .contracts import BinaryContract
-from .experiment import git_sha, jsonable, load_config
+from .experiment import git_sha, jsonable, load_config, versiones
 from .features import FEATURES, compute_features
 from .labels import make_labels
 from .metrics import block_bootstrap_mean, wilson
 from .models import fit_predict_proba
 from .sin_evaluar import SinEvaluar
 from .study3 import spot_bars
-from .study12 import DIAS_1M, DIAS_1S, ERRORES_RED, MESES_1M, MESES_1S, _archivo
+from .study12 import DIAS_1M, DIAS_1S, ERRORES_DESCARGA, MESES_1M, MESES_1S, _archivo
 from .study13 import UNIVERSE
 from .study26 import last_before
 from .study26 import label as label_sec
@@ -69,7 +72,7 @@ def ahora() -> pd.Timestamp:
 
 def cargar_1m(hoy: pd.Timestamp, cache: Path = CACHE, session=None) -> dict[str, pd.DataFrame]:
     """Velas de 1 min (formato de `study3._read_klines`) de las 7 monedas. Sin publicar: espera (3) hasta 14 días
-    después de la puerta; luego error. Fallo de red o zip corrupto: espera (3)."""
+    después de la puerta; luego error. Fallo de red o zip/CSV dañado: espera (3) con `::error::` visible."""
     session = session or make_session()
     out = {}
     for s in UNIVERSE:
@@ -83,16 +86,17 @@ def cargar_1m(hoy: pd.Timestamp, cache: Path = CACHE, session=None) -> dict[str,
                                      f"{PUERTA + pd.Timedelta(days=PLAZO_DIAS):%Y-%m-%d}.") from exc
                 raise SystemExit(f"Estudio 14: Binance no tiene {s} 1m {p} pasados {PLAZO_DIAS} días. No se evaluó "
                                  "nada: decidir en una nota nueva de docs/01 y anotar en docs/04.") from exc
-            except ERRORES_RED as exc:
-                raise SinEvaluar(f"Estudio 14: falló la descarga de {s} 1m {p} ({exc}); no se evaluó nada, la cola "
-                                 "lo repite.") from exc
+            except ERRORES_DESCARGA as exc:
+                raise SinEvaluar(f"::error::Estudio 14: falló la descarga de {s} 1m {p} ({type(exc).__name__}: "
+                                 f"{exc}); no se evaluó nada, la cola lo repite.") from exc
         df = pd.concat(partes).sort_index()
         out[s] = df[~df.index.duplicated(keep="last")]
     return out
 
 
 def cargar_1s(simbolo: str, cache: Path = CACHE, session=None) -> pd.DataFrame | None:
-    """Velas de 1 s de una moneda para lo informativo (+10 s). Si falta un archivo → None. Red: espera (3)."""
+    """Velas de 1 s de una moneda para lo informativo (+10 s). Si falta un archivo → None. Red o zip/CSV dañado:
+    espera (3) con `::error::` visible."""
     session = session or make_session()
     partes = []
     for p in MESES_1S + DIAS_1S:
@@ -100,8 +104,9 @@ def cargar_1s(simbolo: str, cache: Path = CACHE, session=None) -> pd.DataFrame |
             partes.append(_archivo(session, simbolo, "1s", p, cache))
         except NotFound:
             return None
-        except ERRORES_RED as exc:
-            raise SinEvaluar(f"Estudio 14: falló la descarga de {simbolo} 1s {p} ({exc}); no se evaluó nada.") from exc
+        except ERRORES_DESCARGA as exc:
+            raise SinEvaluar(f"::error::Estudio 14: falló la descarga de {simbolo} 1s {p} ({type(exc).__name__}: "
+                             f"{exc}); no se evaluó nada, la cola lo repite.") from exc
     df = pd.concat(partes).sort_index()
     return df[~df.index.duplicated(keep="last")]
 
@@ -334,7 +339,7 @@ def run(salida: Path | None = None, hoy: pd.Timestamp | None = None, cargar=None
            "entrenamiento": {"velas": [str(ENT_INICIO), str(INICIO)], "filas": filas},
            "decisiones_periodo": [str(INICIO), str(FIN)], "universo": list(UNIVERSE), "pago": cc["binary_payout"],
            "empate": cc["binary_tie_rule"], "margen_ev": cc["binary_ev_margin"], "alfa_por_hipotesis": 0.025,
-           "git_sha": git_sha(), "evaluado": str(hoy)}
+           "git_sha": git_sha(), "versiones": versiones(), "evaluado": str(hoy)}
     salida.parent.mkdir(parents=True, exist_ok=True)
     salida.write_text(json.dumps(jsonable(rep), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     a, b = r["H14a"], r["H14b"]

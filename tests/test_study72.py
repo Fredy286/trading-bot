@@ -766,3 +766,46 @@ def test_la_primera_ventana_de_okx_de_la_muestra_cuenta(tmp_path):
             "p_gran": 0.4, "senal_gran": True, "resultado": -1}
     (reg / "2026-10-26.jsonl").write_text(json.dumps(fila) + "\n")
     assert list(s72.cargar_gran15(reg, T("2027-01-19")).index) == [T("2026-10-25 23:59")]
+
+
+# --- revisión del 2026-12-25 (docs/01, notas comunes, 9): el horario de IQ congelado se lee con su huella -------------
+
+REAL_HORARIO = Path(__file__).resolve().parents[1] / "config" / "horario_iq_blitz.json"
+
+
+@pytest.mark.parametrize("caso", ["ausente", "alterado"])
+def test_horario_alterado_o_ausente_es_error_antes_de_leer_y_sin_escribir(tmp_path, monkeypatch, caso):
+    """Sin `horario`, run lee config/horario_iq_blitz.json con su huella; si falta o no coincide, error (SystemExit con
+    mensaje: código 1, FALLÓ en la cola) sin leer los registros ni escribir el informe. Con el real, evalúa (la señal
+    del sábado queda fuera del horario de IQ)."""
+    rb = _escribir(tmp_path / "blitz", {"2026-11-03": [_fila_blitz(T("2026-11-03 12:00"), "CALL", "gana")],
+                                         "2026-11-07": [_fila_blitz(T("2026-11-07 12:00"), "CALL", "gana")]})
+    r15 = _escribir(tmp_path / "gran15", {"2026-11-03": [_fila15(T("2026-11-03 12:00"), "BTCUSDT", 0.6, 1)]})
+    monkeypatch.chdir(tmp_path)
+    real = REAL_HORARIO.read_bytes()
+    if caso == "alterado":
+        (tmp_path / "config").mkdir()
+        (tmp_path / "config" / "horario_iq_blitz.json").write_bytes(real.replace(b'"dia": 4', b'"dia": 5'))
+    kw = dict(hoy=T("2027-01-20"), n_boot=20, cierres=lambda s: PLANO, log=NADA)
+    with monkeypatch.context() as m:
+        m.setattr(s72, "cargar_blitz", _no_cargar)
+        m.setattr(s72, "cargar_gran15", _no_cargar)
+        with pytest.raises(SystemExit) as e:
+            s72.run("enero", rb, r15, tmp_path / "out", **kw)
+    assert isinstance(e.value.code, str) and not isinstance(e.value, SinEvaluar)
+    assert ("falta" if caso == "ausente" else "no es el congelado") in e.value.code
+    assert not (tmp_path / "out").exists()
+    (tmp_path / "config").mkdir(exist_ok=True)
+    (tmp_path / "config" / "horario_iq_blitz.json").write_bytes(real)
+    rep = s72.run("enero", rb, r15, tmp_path / "out", **kw)
+    assert rep["hipotesis"]["H72a"]["horario_iq"] == json.loads(real) and (tmp_path / "out" / "enero.json").exists()
+    assert rep["hipotesis"]["H72a"]["senales"]["operaciones"] == 1
+
+
+def test_un_horario_explicito_no_valido_es_error_antes_de_escribir(tmp_path):
+    """Un horario recibido como argumento también se valida: con apertura en domingo UTC, error y sin informe."""
+    rb, r15 = _escribir(tmp_path / "blitz"), _escribir(tmp_path / "gran15")
+    domingo = {**SIEMPRE, "abre": {"dia": 6, "hora": "22:00"}, "cierra": {"dia": 4, "hora": "22:00"}}
+    with pytest.raises(ValueError, match="domingo UTC"):
+        _correr(rb, r15, tmp_path, horario=domingo)
+    assert not (tmp_path / "out").exists()

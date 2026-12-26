@@ -1,11 +1,11 @@
 """Huella de los modelos congelados: mismas probabilidades con cualquier versión de las librerías.
 
 Los modelos de `config/modelos/*.pkl` se guardaron con scikit-learn 1.9.1. GitHub (Python 3.11) instala 1.9.1, pero
-`pyproject.toml` no fija la versión: en la nube de la rutina (Python 3.13) se instala 1.10.0 (el PC de Fredy, Python 3.14, sin comprobar), y
-una versión futura podría cambiar en silencio las probabilidades. Si eso pasara, el registro diario, los modos de
-práctica y los evaluadores de las confirmaciones dejarían de medir el modelo congelado (el SHA-256 solo protege el
-archivo, no la librería que lo lee). Revisión del sábado 2026-12-19: con 1.10.0 las probabilidades de los 13 modelos
-salen idénticas bit a bit a las de 1.9.1 (docs/04, ítem 73).
+`pyproject.toml` no fija la versión: en la nube de la rutina (Python 3.13) se instala 1.10.0 (en el PC de Fredy,
+Python 3.14, 1.9.1: comprobado el 2026-12-25), y una versión futura podría cambiar en silencio las probabilidades. Si
+eso pasara, el registro diario, los modos de práctica y los evaluadores de las confirmaciones dejarían de medir el
+modelo congelado (el SHA-256 solo protege el archivo, no la librería que lo lee). Revisión del sábado 2026-12-19: con
+1.10.0 las probabilidades de los 13 modelos salen idénticas bit a bit a las de 1.9.1 (docs/04, ítem 73).
 
 Entradas deterministas, sin generador aleatorio: valores EXACTOS en los umbrales de los cortes del propio modelo,
 puntos medios entre umbrales, valores fuera de rango por abajo y por arriba, y una fila vacía (NaN). La huella se

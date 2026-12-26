@@ -406,6 +406,18 @@ Fase 2 y bajo condiciones estrictas, ejecutar automáticamente.
    - **Revisión del 2026-12-19 (sábado):** con el reloj movido (`faketime`) a 2027-01-20/04-28/08-01, todas las pruebas
      pasan. Los modelos congelados son de scikit-learn 1.9.1 (GitHub la usa por Python 3.11; la nube instala 1.10.0, mismas
      probabilidades bit a bit); `tests/test_huella_modelos_congelados.py` avisa si una versión las cambia (docs/04, ítem 73).
+   - **Revisión independiente del 2026-12-25 (sesión local; docs/04, ítem 74; nota común 9 de docs/01):** 8
+     verificadores (707 errores sembrados) y un juez revisaron los evaluadores de la rutina (12, 14, 15, H16a, 40, 43,
+     44/46 y 68): sin errores de criterio. Precisiones fechadas ANTES del código (9f152b0, c51d97b):
+     - horario de IQ con huella SHA-256 (`horario_iq.HUELLA_CONGELADA`); si Fredy lo confirma antes del 2027-01-12, el
+       mismo commit fechado cambia el archivo y la huella;
+     - 43: tope en la vela del 2027-04-26 (antes, 2027-07-18) y final contado con operaciones con precio compuesto;
+     - H16a: tras el 2027-02-02, un día sin publicar = día sin decisiones (2 reintentos; con más de 3 días, error);
+     - 40: reintentos de los días vacíos de Deriv.
+     `tests/test_huella_configs_congeladas.py` fija el SHA-256 de `config/gran_bot_*.json` y `config/senal_*.json`.
+     Regla 6 de docs/10 y lección 23 (datos que faltan: reintentos y tope; entradas congeladas con huella).
+     Revisión final: `data.binance.velas_del_zip` (zip o CSV de Binance cortado nunca pasa como datos: 12, 14, 15, H16a
+     y 43 esperan; el registro diario lo deja pendiente sin detenerse) y huella de `config/research.toml`.
    - **Pendientes:** auditor de señales de terceros y gestión/diario para la demo.
 
 ## Cómo trabajar aquí

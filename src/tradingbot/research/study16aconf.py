@@ -13,13 +13,31 @@ H16a no tenía modelo congelado (el 2026-10-27 solo se congeló H16b, el de la d
   y cuantil 2,5 % del EV medio por semanas ISO (10 000, semilla 16) > 0.
 
 UNA sola vez, desde el 2027-01-19 (`tbot research study16aconf`, por la cola de GitHub). Códigos: antes de la puerta →
-error; ya evaluado → 0 sin descargar; archivo de Binance aún sin publicar (hasta el 2027-02-02) o fallo de red →
-`SinEvaluar` (3); después del 2027-02-02, error. Antes de descargar un año, comprueba que existe el último día.
+error; ya evaluado → 0 sin descargar; archivo de Binance aún sin publicar (hasta el 2027-02-02), fallo de red o archivo
+cortado → `SinEvaluar` (3). Después del 2027-02-02, un archivo del entrenamiento que falte o un fallo de red es error, y
+un día de decisión sin publicar cuenta como día sin decisiones hasta 3 días (desde el cuarto, error; ver las precisiones
+de abajo). Antes de descargar un año, comprueba que existe el último día.
+
+Precisión de H16a del 2026-12-25 (docs/01, escrita ANTES de este cambio y con el registro de H16b sellado):
+- un DÍA DE DECISIÓN cuyo archivo Binance sigue sin publicar (404) desde el 2027-02-02 00:00 UTC ya no detiene la
+  evaluación: cuenta como día sin decisiones (no aporta filas) y el informe lo lista en `dias_sin_publicar` (siempre
+  presente; vacía si no hay). Vale también para el 2027-01-18 en la comprobación previa. Solo mira si el archivo
+  existe, nunca un resultado. Antes del plazo se espera (3), como antes;
+- sin cambio: un archivo del ENTRENAMIENTO que falte, o un fallo de red o de E/S, pasado el plazo es error;
+- los mensajes de fallo de red empiezan con «::error::» y dicen el tipo de error, para que un error del propio código
+  que caiga ahí no pase por un corte de red; el informe guarda las versiones de Python y de las librerías
+  (`experiment.versiones`), porque el modelo se entrena el día de la evaluación.
+
+Segunda precisión de H16a del 2026-12-25 (docs/01, también ANTES de este cambio): pasado el plazo, un día de decisión
+con 404 se vuelve a pedir 2 veces más (pausas de 10 y 30 s) antes de contarlo como sin publicar; con MÁS de 3 días de
+decisión sin publicar no se escribe nada y es error (código 1, «::error::» y la lista de días), al cuarto día y sin
+pedir más. Antes del plazo nada cambia: un 404 espera (3) sin reintentos.
 """
 
 from __future__ import annotations
 
 import json
+import time
 import zlib
 from pathlib import Path
 
@@ -29,7 +47,7 @@ import pandas as pd
 from ..data.http import NotFound, make_session
 from .calibration import Calibrator
 from .confirmacion_btc import evaluar
-from .experiment import git_sha, jsonable
+from .experiment import git_sha, jsonable, versiones
 from .features import FEATURES, compute_features
 from .models import fit_predict_proba
 from .sin_evaluar import SinEvaluar
@@ -55,33 +73,51 @@ MODELO_ID = "BTCUSDT-anticipada-k55-L5-receta16a"
 CACHE = Path("data/processed/estudio16aconf")
 SALIDA = Path("results/estudio16/confirmacion_h16a.json")
 ERRORES_DESCARGA = ERRORES_RED + (zlib.error, pd.errors.ParserError, pd.errors.EmptyDataError)
+PAUSAS_REINTENTO = (10.0, 30.0)  # segunda precisión del 2026-12-25: 2 reintentos de un 404 pasado el plazo
+MAX_SIN_PUBLICAR = 3  # con MÁS días de decisión sin publicar, error (código 1) sin escribir nada
 
 
 def ahora() -> pd.Timestamp:
     return pd.Timestamp.now(tz="UTC")
 
 
+def _dormir(segundos: float) -> None:
+    time.sleep(segundos)
+
+
 def dias() -> list[str]:
     return [f"{d:%Y-%m-%d}" for d in pd.date_range(INICIO, FIN, freq="D", inclusive="left")]
 
 
+def _limite() -> pd.Timestamp:
+    """Fin de la espera: 14 días después de la puerta, el 2027-02-02 00:00 UTC."""
+    return PUERTA + pd.Timedelta(days=PLAZO_DIAS)
+
+
+def _en_plazo(hoy: pd.Timestamp) -> bool:
+    """¿Todavía se espera (3)? Es la MISMA comparación para todo lo que espera: archivos sin publicar, fallos de red y
+    días de decisión (precisión del 2026-12-25). Desde el 2027-02-02 00:00 UTC exacto, ya no."""
+    return hoy < _limite()
+
+
 def _espera_o_error(hoy: pd.Timestamp, que: str, exc: Exception) -> SystemExit:
-    limite = PUERTA + pd.Timedelta(days=PLAZO_DIAS)
-    if hoy < limite:
+    if _en_plazo(hoy):
         return SinEvaluar(f"Estudio 16 (H16a): Binance aún no publica {que} ({exc}); se espera hasta el "
-                          f"{limite:%Y-%m-%d}.")
+                          f"{_limite():%Y-%m-%d}.")
     return SystemExit(f"Estudio 16 (H16a): Binance no tiene {que} pasados {PLAZO_DIAS} días. No se evaluó nada: decidir "
                       "en una nota nueva de docs/01 y anotar en docs/04.")
 
 
 def _red(hoy: pd.Timestamp, que: str, exc: Exception) -> SystemExit:
     """Fallo de red, archivo cortado u otro error de E/S: espera (3) hasta el plazo; después, error (revisión
-    independiente del 2026-12-23: un fallo permanente no debe repetirse en la cola sin fin)."""
-    limite = PUERTA + pd.Timedelta(days=PLAZO_DIAS)
-    if hoy < limite:
-        return SinEvaluar(f"Estudio 16 (H16a): falló {que} ({exc}); no se evaluó nada, la cola lo repite.")
-    return SystemExit(f"Estudio 16 (H16a): sigue fallando {que} ({exc}) pasado el {limite:%Y-%m-%d}. No se evaluó "
-                      "nada: revisar y anotar en docs/04.")
+    independiente del 2026-12-23: un fallo permanente no debe repetirse en la cola sin fin). El mensaje empieza con
+    «::error::» (en GitHub se ve como error) y dice el tipo de error: así, un error del propio código que caiga aquí
+    (p. ej., un RuntimeError de una librería) no pasa por un corte de red (revisión del 2026-12-25)."""
+    detalle = f"{type(exc).__name__}: {exc}"
+    if _en_plazo(hoy):
+        return SinEvaluar(f"::error::Estudio 16 (H16a): falló {que} ({detalle}); no se evaluó nada, la cola lo repite.")
+    return SystemExit(f"::error::Estudio 16 (H16a): sigue fallando {que} ({detalle}) pasado el {_limite():%Y-%m-%d}. "
+                      "No se evaluó nada: revisar y anotar en docs/04.")
 
 
 # ------------------------------------------------------------------------------------------------- entrenamiento ------
@@ -146,9 +182,13 @@ def cargar_entrenamiento(hoy: pd.Timestamp, cache: Path = CACHE, session=None) -
     return spot, carpeta, sec_dia[~sec_dia.index.duplicated(keep="last")]
 
 
-def comprobar_ultimo_dia(hoy: pd.Timestamp, cache: Path = CACHE / "registro", session=None) -> None:
+def comprobar_ultimo_dia(hoy: pd.Timestamp, cache: Path = CACHE / "registro", session=None, log=print) -> None:
     """Antes de descargar un año y entrenar: ¿ya publicó Binance el 1 min y el 1 s del último día (2027-01-18)? Si no,
-    espera (3) sin más trabajo (revisión independiente del 2026-12-23). Mismo formato y caché que `btc_day`."""
+    espera (3) sin más trabajo (revisión independiente del 2026-12-23). Mismo formato y caché que `btc_day`.
+
+    Pasado el plazo (desde el 2027-02-02 00:00 UTC), que siga sin publicarse ya no detiene la corrida: ese día se trata
+    en el bucle de decisiones, como cualquier otro (precisión del 2026-12-25). Un fallo de red o de E/S sigue igual:
+    espera hasta el plazo y después es error."""
     from ..live.anticipada import download_daily
 
     ultimo = dias()[-1]
@@ -156,7 +196,11 @@ def comprobar_ultimo_dia(hoy: pd.Timestamp, cache: Path = CACHE / "registro", se
     try:
         for intervalo in ("1m", "1s"):
             download_daily(intervalo, ultimo, fin, Path(cache), SIMBOLO)
-    except FileNotFoundError as exc:
+    except (FileNotFoundError, NotFound) as exc:
+        if not _en_plazo(hoy):
+            log(f"Estudio 16 (H16a): Binance sigue sin publicar el {ultimo} ({exc}) pasado el {_limite():%Y-%m-%d}; "
+                "se sigue y ese día se trata al decidir (precisión del 2026-12-25).")
+            return
         raise _espera_o_error(hoy, f"el {ultimo}", exc) from exc
     except ERRORES_DESCARGA as exc:
         raise _red(hoy, f"la descarga del {ultimo}", exc) from exc
@@ -168,6 +212,19 @@ def decisiones_del_dia(dia: str, bundle: dict, cache: Path = CACHE / "registro")
     from ..live import registro
 
     return registro.btc_day(dia, cache=cache, bundle=bundle)
+
+
+def _decidir_con_reintentos(dia: str, bundle: dict, decidir, hoy: pd.Timestamp, dormir) -> list[dict]:
+    """Segunda precisión del 2026-12-25: pasado el plazo, un 404 (`FileNotFoundError` de `download_daily` o `NotFound`)
+    se vuelve a pedir 2 veces más, con pausas de 10 y 30 s, antes de contar el día como sin publicar. Antes del plazo,
+    una sola vez (espera 3, como siempre). Un fallo de red o de E/S no se reintenta aquí (lo trata `_red`). Los archivos
+    ya descargados quedan en la caché de `download_daily`: cada reintento solo vuelve a pedir el que faltaba."""
+    for pausa in () if _en_plazo(hoy) else PAUSAS_REINTENTO:
+        try:
+            return decidir(dia, bundle)
+        except (FileNotFoundError, NotFound):
+            dormir(pausa)
+    return decidir(dia, bundle)
 
 
 def tabla(filas: list[dict]) -> pd.DataFrame:
@@ -184,8 +241,9 @@ def tabla(filas: list[dict]) -> pd.DataFrame:
 
 def run(salida: Path | None = None, hoy: pd.Timestamp | None = None, cargar=cargar_entrenamiento,
         decidir=decisiones_del_dia, entrenar=ajustar, comprobar=comprobar_ultimo_dia, n_boot: int = 10_000,
-        log=print) -> dict | None:
+        log=print, dormir=None) -> dict | None:
     hoy = hoy or ahora()
+    dormir = dormir or _dormir
     if hoy < PUERTA:
         raise SystemExit(f"Estudio 16 (H16a): las velas posteriores al 2026-10-25 están reservadas; se evalúa desde el "
                          f"{PUERTA:%Y-%m-%d}.")
@@ -201,22 +259,35 @@ def run(salida: Path | None = None, hoy: pd.Timestamp | None = None, cargar=carg
     del spot, sec_dia
     if bundle["k"] != K or bundle["latencia"] != LAT:
         raise SystemExit("Estudio 16 (H16a): el modelo no es k = 55, L = 5. No se evaluó nada.")
-    filas = []
+    filas, sin_publicar = [], []
     for dia in dias():
         try:
-            filas.extend(decidir(dia, bundle))
-        except FileNotFoundError as exc:
-            raise _espera_o_error(hoy, f"el {dia}", exc) from exc
+            filas.extend(_decidir_con_reintentos(dia, bundle, decidir, hoy, dormir))
+        except (FileNotFoundError, NotFound) as exc:
+            if _en_plazo(hoy):
+                raise _espera_o_error(hoy, f"el {dia}", exc) from exc
+            # pasado el plazo: día sin decisiones, como un día perdido del registro (precisión del 2026-12-25)
+            sin_publicar.append(dia)
+            if len(sin_publicar) > MAX_SIN_PUBLICAR:  # segunda precisión: ya no son días sueltos
+                raise SystemExit(
+                    f"::error::Estudio 16 (H16a): pasado el {_limite():%Y-%m-%d}, Binance sigue sin publicar archivos "
+                    f"de más de {MAX_SIN_PUBLICAR} días de decisión ({', '.join(sin_publicar)}). No se evaluó nada: "
+                    "ya no son días sueltos sino un cambio o una caída de la fuente; decidir en una nota nueva de "
+                    "docs/01 y anotar en docs/04 (segunda precisión del 2026-12-25).") from exc
+            log(f"::warning::Estudio 16 (H16a): Binance sigue sin publicar un archivo del {dia} ({exc}) pasado el "
+                f"{_limite():%Y-%m-%d}, también tras 2 reintentos: cuenta como día sin decisiones.")
         except ERRORES_DESCARGA as exc:
             raise _red(hoy, f"la descarga del {dia}", exc) from exc
     rep = evaluar(tabla(filas), "16", n_boot)
     rep["veredicto"] = "CONFIRMA" if rep["pasa"] else "NO CONFIRMA"
     meta = {k: v for k, v in bundle.items() if k not in ("model", "calibrator")}
-    rep.update({"estudio": "Estudio 16 — confirmación de H16a (aviso en el s 55, clic a +5 s); pre-registro dc5ff77 y "
-                           "nota de procedimiento del 2026-12-23",
+    rep.update({"estudio": "Estudio 16 — confirmación de H16a (aviso en el s 55, clic a +5 s); pre-registro dc5ff77, "
+                           "nota de procedimiento del 2026-12-23 y precisiones del 2026-12-25",
                 "modelo": meta, "equilibrio": 1 / (1 + PAGO), "alfa": 0.025,
-                "velas_periodo": [dias()[0], dias()[-1]], "git_sha": git_sha(), "evaluado": str(hoy)})
+                "velas_periodo": [dias()[0], dias()[-1]], "dias_sin_publicar": sorted(sin_publicar),
+                "versiones": versiones(), "git_sha": git_sha(), "evaluado": str(hoy)})
     salida.parent.mkdir(parents=True, exist_ok=True)
     salida.write_text(json.dumps(jsonable(rep), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    log(f"Estudio 16 (H16a): {rep['veredicto']} | {rep['criterios']}")
+    extra = f" | días sin publicar: {', '.join(rep['dias_sin_publicar'])}" if sin_publicar else ""
+    log(f"Estudio 16 (H16a): {rep['veredicto']} | {rep['criterios']}{extra}")
     return rep

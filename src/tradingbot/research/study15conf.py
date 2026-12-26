@@ -11,24 +11,27 @@ ANTES de este código y sin descargar velas posteriores al 2026-10-25): ¿el blo
 
 UNA sola vez, desde el 2027-01-19 (`tbot research study15conf`, por la cola de GitHub). Códigos: puerta de fecha → error;
 ya evaluado → 0 sin descargar; archivo de 1 min o de 1 s aún sin publicar (≤ 14 días) o fallo de red → `SinEvaluar` (3).
+
+Revisión independiente del 2026-12-25 (docs/01, notas comunes, 9; ningún criterio cambia): antes de bajar el año de
+velas se comprueba que Binance ya publicó el 1 min y el 1 s del 2027-01-18 (`comprobar_ultimo_dia`); la espera por un
+fallo de red lleva «::error::» y el tipo de error; el informe guarda las versiones de Python y de las librerías.
 """
 
 from __future__ import annotations
 
-import io
 import json
-import zipfile
 import zlib
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
+from ..data.binance import velas_del_zip
 from ..data.http import NotFound, get_bytes, make_session
 from ..instruments import get_instrument
 from .calibration import Calibrator
 from .contracts import BinaryContract
-from .experiment import git_sha, jsonable, load_config
+from .experiment import git_sha, jsonable, load_config, versiones
 from .features import FEATURES, compute_features
 from .labels import make_labels
 from .metrics import block_bootstrap_mean
@@ -80,6 +83,14 @@ def _espera_o_error(hoy: pd.Timestamp, que: str, exc: Exception):
                       "una nota nueva de docs/01 y anotar en docs/04.")
 
 
+def _red(que: str, exc: Exception) -> SinEvaluar:
+    """Fallo de red, zip o CSV dañado (o de E/S): se espera (3) y la cola repite, como dice la nota (punto 9). El aviso
+    empieza con «::error::» y nombra el tipo de error, como en el 43, para que en GitHub salga en rojo y un fallo que
+    se repite no pase inadvertido (revisión del 2026-12-25). La espera normal por un 404 no lo lleva."""
+    return SinEvaluar(f"::error::Estudio 15: falló la descarga de {que} ({type(exc).__name__}: {exc}); no se evaluó "
+                      "nada, la cola lo repite.")
+
+
 def cargar_1m(hoy: pd.Timestamp, cache: Path = CACHE, session=None) -> pd.DataFrame:
     """Velas de 1 min de BTC (formato de `study3._read_klines`)."""
     session = session or make_session()
@@ -90,14 +101,17 @@ def cargar_1m(hoy: pd.Timestamp, cache: Path = CACHE, session=None) -> pd.DataFr
         except NotFound as exc:
             raise _espera_o_error(hoy, f"{SIMBOLO} 1m {p}", exc) from exc
         except ERRORES_DESCARGA as exc:
-            raise SinEvaluar(f"Estudio 15: falló la descarga de {SIMBOLO} 1m {p} ({exc}); no se evaluó nada, la cola "
-                             "lo repite.") from exc
+            raise _red(f"{SIMBOLO} 1m {p}", exc) from exc
     df = pd.concat(partes).sort_index()
     return df[~df.index.duplicated(keep="last")]
 
 
 def _archivo_1s(session, periodo: str, cache: Path) -> tuple[pd.DataFrame, pd.DataFrame | None]:
-    """(resumen por minuto, velas de 1 s desde `CRUDO_DESDE` o None) de un archivo de 1 s, con caché."""
+    """(resumen por minuto, velas de 1 s desde `CRUDO_DESDE` o None) de un archivo de 1 s, con caché. Un zip sin
+    archivos (`BadZipFile`), un CSV vacío o sin ninguna vela (`EmptyDataError`) o ilegible o con una fila incompleta
+    (`ParserError`) es un archivo cortado, como en `study12._archivo` (`data.binance.velas_del_zip`): espera (3) como
+    un «zip corrupto» (punto 9 de la nota del 15 y su precisión: «un CSV ilegible») y no se guarda nada en la caché.
+    Antes daba IndexError o ValueError, un error (1) que la cola no repite (revisiones del 2026-12-25)."""
     fr = Path(cache) / SIMBOLO / "1s_resumen" / f"{periodo}.parquet"
     fc = Path(cache) / SIMBOLO / "1s" / f"{periodo}.parquet"
     fin_periodo = (pd.Period(periodo, freq="M").end_time if len(periodo) == 7
@@ -106,9 +120,7 @@ def _archivo_1s(session, periodo: str, cache: Path) -> tuple[pd.DataFrame, pd.Da
     if fr.exists() and (not crudo or fc.exists()):
         return pd.read_parquet(fr), (pd.read_parquet(fc) if crudo else None)
     url = (MONTHLY if len(periodo) == 7 else DAILY).format(s=SIMBOLO, i="1s", p=periodo)
-    raw = get_bytes(session, url, timeout=600)
-    with zipfile.ZipFile(io.BytesIO(raw)) as zf:
-        sec = _read_klines(zf.read(zf.namelist()[0]))  # el mismo lector que `study15.download_month`
+    sec = velas_del_zip(get_bytes(session, url, timeout=600), url, _read_klines)  # lector de `study15.download_month`
     res = minute_summary(sec)
     fr.parent.mkdir(parents=True, exist_ok=True)
     res.to_parquet(fr)
@@ -130,14 +142,32 @@ def cargar_1s(hoy: pd.Timestamp, cache: Path = CACHE, session=None) -> tuple[pd.
         except NotFound as exc:
             raise _espera_o_error(hoy, f"{SIMBOLO} 1s {p}", exc) from exc
         except ERRORES_DESCARGA as exc:
-            raise SinEvaluar(f"Estudio 15: falló la descarga de {SIMBOLO} 1s {p} ({exc}); no se evaluó nada, la cola "
-                             "lo repite.") from exc
+            raise _red(f"{SIMBOLO} 1s {p}", exc) from exc
         resumenes.append(r)
         if c is not None:
             crudos.append(c)
     res = pd.concat(resumenes).sort_index()
     cr = pd.concat(crudos).sort_index()
     return res[~res.index.duplicated(keep="last")], cr[~cr.index.duplicated(keep="last")]
+
+
+def comprobar_ultimo_dia(hoy: pd.Timestamp, cache: Path = CACHE, session=None) -> None:
+    """Antes de cualquier descarga grande: ¿ya publicó Binance el 1 min y el 1 s del último día que se necesita
+    (2027-01-18)? Si no (404), la misma espera o error de `_espera_o_error`, sin bajar nada más; un fallo de red espera
+    con «::error::» (revisión independiente del 2026-12-25; como `study16aconf.comprobar_ultimo_dia`). Usa las MISMAS
+    funciones y la MISMA caché que `cargar_1m` y `cargar_1s`: lo que baja aquí no se vuelve a bajar."""
+    session = session or make_session()
+    ultimo = DIAS_ENERO[-1]
+    for intervalo in ("1m", "1s"):
+        try:
+            if intervalo == "1m":
+                _archivo(session, SIMBOLO, "1m", ultimo, cache)
+            else:
+                _archivo_1s(session, ultimo, cache)
+        except NotFound as exc:
+            raise _espera_o_error(hoy, f"{SIMBOLO} {intervalo} {ultimo}", exc) from exc
+        except ERRORES_DESCARGA as exc:
+            raise _red(f"{SIMBOLO} {intervalo} {ultimo}", exc) from exc
 
 
 # ---------------------------------------------------------------- tabla ----------------------------------------------
@@ -242,8 +272,10 @@ def veredicto(r: dict) -> str:
     return "CONFIRMA" if r["pasa"] else "NO CONFIRMA"
 
 
-def run(salida: Path | None = None, hoy: pd.Timestamp | None = None, cargar=None, cargar_seg=None,
+def run(salida: Path | None = None, hoy: pd.Timestamp | None = None, cargar=None, cargar_seg=None, comprobar=None,
         n_boot: int = N_BOOT, log=print) -> dict | None:
+    """`cargar`, `cargar_seg` y `comprobar` se pueden cambiar en las pruebas; sin ellos (la CLI y la cola) se usan
+    `cargar_1m`, `cargar_1s` y `comprobar_ultimo_dia`."""
     hoy = hoy or ahora()
     if hoy < PUERTA:
         raise SystemExit(f"Estudio 15: las velas posteriores al 2026-10-25 están reservadas; se evalúa desde el "
@@ -252,6 +284,7 @@ def run(salida: Path | None = None, hoy: pd.Timestamp | None = None, cargar=None
     if salida.exists():
         log(f"Estudio 15: ya se evaluó ({salida}); no se repite.")
         return None
+    (comprobar or comprobar_ultimo_dia)(hoy)  # sin el 2027-01-18 publicado no se baja el año (revisión 2026-12-25)
     cfg = load_config("config/research.toml")  # solo se lee
     cc = cfg["contracts"]
     contract = BinaryContract(cc["binary_payout"], cc["binary_tie_rule"])
@@ -266,7 +299,8 @@ def run(salida: Path | None = None, hoy: pd.Timestamp | None = None, cargar=None
            "entrenamiento": {"velas": [str(ENT_INICIO), str(INICIO)], **d.attrs.get("filas", {})},
            "decisiones_periodo": [str(INICIO), str(FIN)], "pago": cc["binary_payout"],
            "empate": cc["binary_tie_rule"], "margen_ev": cc["binary_ev_margin"],
-           "git_sha": git_sha(), "evaluado": str(hoy)}
+           "git_sha": git_sha(), "versiones": versiones(),  # el modelo se entrena al evaluar (revisión 2026-12-25)
+           "evaluado": str(hoy)}
     salida.parent.mkdir(parents=True, exist_ok=True)
     salida.write_text(json.dumps(jsonable(rep), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     log(f"Estudio 15: {rep['veredicto']} | mejora {r['mejora_logloss']:.6f} [cuantil 5 % {r['cuantil_5']:.6f}]"

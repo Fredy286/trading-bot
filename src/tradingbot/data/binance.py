@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import io
 import zipfile
+import zlib
 from datetime import date
 
 import numpy as np
@@ -59,6 +60,36 @@ def parse_klines_csv(raw_csv: bytes, inst: Instrument) -> pd.DataFrame:
     canon["ask_v"] = 0.0
     canon["trades"] = out["trades"]
     return canon
+
+
+# Un archivo cortado o dañado de data.binance.vision (revisión del 2026-12-25; docs/04, ítem 74). Los evaluadores lo
+# tratan como un fallo de red (espera, 3) y el registro diario lo deja pendiente para el día siguiente.
+ARCHIVO_CORTADO = (zipfile.BadZipFile, zlib.error, pd.errors.EmptyDataError, pd.errors.ParserError)
+
+
+def velas_del_zip(raw: bytes, url: str, lector) -> pd.DataFrame:
+    """Velas de un zip de data.binance.vision leídas con `lector` (`study3._read_klines` o `study16._read_sec`). Un
+    archivo cortado nunca pasa como datos: un zip sin archivos da `zipfile.BadZipFile`; un CSV vacío o sin ninguna vela,
+    `pd.errors.EmptyDataError`; un CSV ilegible (bytes que no son texto, un campo que no es un número) o con una fila
+    incompleta, `pd.errors.ParserError`; un flujo comprimido dañado, `zlib.error` o `BadZipFile` desde `zipfile`. Quien
+    llama decide si espera; aquí no se guarda nada en ninguna caché."""
+    with zipfile.ZipFile(io.BytesIO(raw)) as zf:
+        if not zf.namelist():
+            raise zipfile.BadZipFile(f"{url}: el zip no trae ningún archivo (archivo cortado)")
+        csv = zf.read(zf.namelist()[0])
+    if not csv or csv.isspace():  # sin esto, los lectores fallan con IndexError (un error que no espera)
+        raise pd.errors.EmptyDataError(f"{url}: el CSV dentro del zip está vacío (archivo cortado)")
+    try:
+        df = lector(csv)
+    except ValueError as exc:  # incluye UnicodeDecodeError, los errores de `pd.to_numeric` y los de `pd.read_csv`
+        raise pd.errors.ParserError(f"{url}: el CSV dentro del zip es ilegible ({type(exc).__name__}: {exc}) "
+                                    "(archivo cortado)") from exc
+    del csv  # un mes de velas de 1 s ocupa cientos de MB
+    if df.empty:  # solo la cabecera
+        raise pd.errors.EmptyDataError(f"{url}: el CSV dentro del zip no trae ninguna vela (archivo cortado)")
+    if df.isna().to_numpy().any():  # una fila cortada a la mitad deja huecos que se guardarían en la caché
+        raise pd.errors.ParserError(f"{url}: el CSV dentro del zip tiene filas incompletas (archivo cortado)")
+    return df
 
 
 DAILY_URL = "https://data.binance.vision/data/spot/daily/klines"

@@ -2905,3 +2905,59 @@ apertura del registro; 2027-01-31, veredicto de los canales; febrero, `study29`.
 - No encontré canales nuevos que valgan la pena: solo publicidad.
 - Todo lo automático va bien (59 de 59 días registrados). No abrí ningún resultado sellado.
 - Solo demo; no operes con dinero real.
+
+## 2026-12-25 — sesión local (con Fredy: «como vamos»): revisión independiente de los evaluadores de la rutina
+
+**Desde el 2026-12-12:** GitHub en verde (cola, registro diario, libro de OKX, vigilancia de canales e integración de
+las rutinas); la cola sin [pendientes]; `tbot registro faltantes` con código 0 (12 carpetas, 60 días cada una, ningún
+día perdido); `tbot okx cobertura` con código 0. El Estudio 62 (evaluación única del 2026-12-13) NO PASA: el favorito
+gana 70,26 % pagando 0,7227, −0,029 por contrato. Las 24 órdenes del plan del 2027-01-19 son válidas para la cola.
+
+**Revisión (regla 5 de docs/10; docs/04, ítem 74):** 8 verificadores, uno por evaluador escrito por la rutina del
+2026-12-13 al 2026-12-23 (12, 14, 15, H16a, 40, 43, 44/46 y 68), sembraron 707 errores en copias y un juez comprobó sus
+26 hallazgos: 23 confirmados y 3 descartados (ya anotados en sus notas). Ninguno cambia un criterio ni un resultado
+visto. Lo más serio: el horario de IQ no tenía protección ni validación; el tope del 43 se leía distinto que en 44, 46,
+49, 52 y 55 con la misma frase, y su final contaba señales en vez de operaciones; H16a no tenía regla para un día que
+Binance no publicara tras el plazo; el 40 no reintentaba un día vacío pasajero de Deriv.
+
+**Precisiones fechadas ANTES del código** (docs/01; 9f152b0 y, tras revisar los parches, c51d97b):
+- horario de IQ congelado con huella SHA-256 (`horario_iq.HUELLA_CONGELADA`, `cargar_congelado`) y validado al leerlo;
+- 43: tope en la vela del 2027-04-26, final de la muestra contado con operaciones con precio compuesto, 2 reintentos de
+  días viejos sin datos y, con más de 3 días sin datos en una bolsa, espera con `::error::`;
+- H16a: pasado el 2027-02-02, un día sin publicar cuenta como día sin decisiones, tras 2 reintentos (10 y 30 s) y con un
+  tope de 3 días (con más, error y no se escribe nada);
+- 40: 2 reintentos de un día vacío de Deriv (salvo el sábado) y lista informativa de domingos sin velas a las 22 h.
+
+**Código (6 correctores en copias aisladas, 2 revisores de sus parches y 2 más de los últimos arreglos):** además de lo
+anterior, 12 y 14 esperan (3) con un zip o un CSV dañado; el 1 s vacío del 15 también; las esperas por red llevan
+`::error::` y el tipo de error; el 15 comprueba el 2027-01-18 antes de bajar el año; 44 y 46 dicen cuántas operaciones
+llevan (nunca aciertos); los informes de 12, 14, 15 y H16a guardan las versiones de Python y de las librerías
+(`experiment.versiones()`); `tests/test_huella_configs_congeladas.py` fija el SHA-256 de los archivos congelados del
+gran bot y de las señales. La validación nueva del horario rompía 2 pruebas del panel (un horario «nunca» con apertura =
+cierre): ahora usan 23:57 → 23:59 del domingo, donde no cabe ningún blitz. Lección 23.
+
+**Revisión final de esos arreglos (2 revisores más, en copias):** sin errores en el código nuevo; pidieron:
+- un solo lector de zips de Binance (`data.binance.velas_del_zip`) para `download_daily` (registro diario y H16a),
+  `study12._archivo` (12, 14 y el entrenamiento de H16a) y `study15conf._archivo_1s`: un zip sin archivos, un CSV vacío,
+  con solo la cabecera, ilegible o con una fila incompleta nunca pasa como datos ni se guarda en la caché (antes: un
+  error 1 o, peor, un día vacío o con huecos guardado sin aviso). 12, 14, 15, H16a y 43 esperan (3); 19 y 72, error
+  (1), como cualquier fallo de descarga;
+- en el registro diario, un archivo dañado queda pendiente con `::error::` y ya no detiene a las demás carpetas (antes
+  detenía toda la corrida, también OKX y Deriv, que guardan pocos días de historia);
+- el 43 espera también con un gzip de Bybit cortado («una respuesta que no sea 404», enmienda de su punto 5);
+- huella de `config/research.toml` (la batería pasaba con la semilla cambiada), calculada con finales de línea LF;
+- pruebas nuevas de H16a (el cuarto día sin publicar como último día, red en un reintento, 404 pasajeros, mismo modelo)
+  y del 40 (día parcial entre semana).
+
+**Pruebas:** 1 585 pasan y 1 omitida (1 586; eran 1 152 al empezar, +434). Unos 1 000 errores sembrados a propósito en
+copias del código (707 en la revisión, el resto en los parches y en las revisiones de los parches): todos detectados
+salvo tres sin efecto. Archivos reales de Binance del 2026-10-20 (BTC, ETH, SOL, XRP y DOGE) dan exactamente las mismas
+velas que antes con el lector nuevo. Copias de los resultados de los revisores en `logs_locales/sesion-2026-12-25/` (no
+versionado).
+
+**Para Fredy**
+- Revisé a fondo, con ayudantes independientes, los evaluadores que la rutina escribió en diciembre: no encontré errores
+  de criterio, solo puntos que podían trabar o confundir la evaluación de enero, y quedaron corregidos.
+- Todo lo automático sigue en verde; no abrí ningún resultado sellado.
+- Tu PC pasó la prueba de versiones de librerías.
+- Solo demo; no operes con dinero real.

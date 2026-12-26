@@ -227,7 +227,8 @@ def test_blitz_loop_alerts_with_the_frozen_metamodel_and_respects_iq_hours(tmp_p
     loop.write_state(now)
     st = json.loads((tmp_path / "state.json").read_text())
     assert st["gran"] and st["producto"] == "blitz" and st["model_id"] == loop.gran_id
-    nunca = {"zona": "UTC", "abre": {"dia": 6, "hora": "23:59"}, "cierra": {"dia": 6, "hora": "23:59"}, "pausas": []}
+    nunca = {"zona": "UTC", "abre": {"dia": 6, "hora": "23:57"}, "cierra": {"dia": 6, "hora": "23:59"},
+             "pausas": []}  # 2 min abiertos: no cabe ningún contrato de 3 min (abre = cierra ya no es válido)
     cerrado = gv.GranBlitzLoop(tmp_path / "c", sound=False, record=False, opinador=op, feed=_Feed(now),
                                secfeed=object(), venues=object(), horario=nunca)
     x = cerrado.step(now)

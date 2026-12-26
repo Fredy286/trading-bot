@@ -12,24 +12,27 @@ BTC/USDT a 1 minuto mejora la predicción de la vela siguiente?
 
 UNA sola vez, desde el 2027-01-19 (`tbot research study12`, por la cola de GitHub). Códigos: puerta de fecha → error;
 ya evaluado → 0 sin descargar; archivo de 1 min aún sin publicar (≤ 14 días) o fallo de red → `SinEvaluar` (3).
+Un zip o un CSV dañado o cortado cuenta como fallo de red; esa espera lleva `::error::` y el tipo de error, para que se
+vea en GitHub (revisión independiente del 2026-12-25). El informe guarda las versiones de Python y de las librerías.
 """
 
 from __future__ import annotations
 
-import io
 import json
 import zipfile
+import zlib
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import requests
 
+from ..data.binance import velas_del_zip
 from ..data.http import NotFound, get_bytes, make_session
 from ..instruments import get_instrument
 from .calibration import Calibrator
 from .contracts import BinaryContract
-from .experiment import git_sha, jsonable, load_config
+from .experiment import git_sha, jsonable, load_config, versiones
 from .features import FEATURES, compute_features
 from .labels import make_labels
 from .metrics import block_bootstrap_mean
@@ -65,6 +68,8 @@ CACHE = Path("data/processed/estudio12")
 SALIDA = Path("results/estudio12/confirmacion.json")
 REF_DESARROLLO = {"mejora_logloss": 0.00026, "acierto_politica_eth": 0.570, "acierto_politica_base": 0.558}
 ERRORES_RED = (RuntimeError, ConnectionError, OSError, requests.RequestException, zipfile.BadZipFile)
+# zip o CSV dañado o cortado = fallo de red, como en 15conf y H16a (revisión independiente del 2026-12-25)
+ERRORES_DESCARGA = ERRORES_RED + (zlib.error, pd.errors.ParserError, pd.errors.EmptyDataError)
 
 
 def ahora() -> pd.Timestamp:
@@ -74,14 +79,15 @@ def ahora() -> pd.Timestamp:
 # ---------------------------------------------------------------- datos ----------------------------------------------
 
 def _archivo(session, simbolo: str, intervalo: str, periodo: str, cache: Path) -> pd.DataFrame:
-    """Un archivo de Binance (mensual si `periodo` es AAAA-MM, diario si es AAAA-MM-DD), con caché. NotFound si no existe."""
+    """Un archivo de Binance (mensual si `periodo` es AAAA-MM, diario si es AAAA-MM-DD), con caché. NotFound si no
+    existe. Un zip sin archivos (`BadZipFile`), un CSV vacío o sin ninguna vela (`EmptyDataError`) o ilegible o con una
+    fila incompleta (`ParserError`) es un archivo cortado (`data.binance.velas_del_zip`): los cargadores lo tratan como
+    fallo de red (espera, 3) y no se guarda nada en la caché."""
     f = Path(cache) / simbolo / intervalo / f"{periodo}.parquet"
     if f.exists():
         return pd.read_parquet(f)
     url = (MONTHLY if len(periodo) == 7 else DAILY).format(s=simbolo, i=intervalo, p=periodo)
-    raw = get_bytes(session, url, timeout=300)
-    with zipfile.ZipFile(io.BytesIO(raw)) as zf:
-        df = (_read_klines if intervalo == "1m" else _read_sec)(zf.read(zf.namelist()[0]))
+    df = velas_del_zip(get_bytes(session, url, timeout=300), url, _read_klines if intervalo == "1m" else _read_sec)
     f.parent.mkdir(parents=True, exist_ok=True)
     df.to_parquet(f)
     return df
@@ -89,7 +95,7 @@ def _archivo(session, simbolo: str, intervalo: str, periodo: str, cache: Path) -
 
 def cargar_1m(hoy: pd.Timestamp, cache: Path = CACHE, session=None) -> dict[str, pd.DataFrame]:
     """Velas de 1 min (formato de `study3._read_klines`) de BTC y ETH. Sin publicar: espera (3) hasta 14 días después
-    de la puerta; luego error. Fallo de red: espera (3)."""
+    de la puerta; luego error. Fallo de red o zip/CSV dañado: espera (3) con `::error::` visible."""
     session = session or make_session()
     out = {}
     for s in SIMBOLOS:
@@ -103,16 +109,17 @@ def cargar_1m(hoy: pd.Timestamp, cache: Path = CACHE, session=None) -> dict[str,
                                      f"{PUERTA + pd.Timedelta(days=PLAZO_DIAS):%Y-%m-%d}.") from exc
                 raise SystemExit(f"Estudio 12: Binance no tiene {s} 1m {p} pasados {PLAZO_DIAS} días. No se evaluó "
                                  "nada: decidir en una nota nueva de docs/01 y anotar en docs/04.") from exc
-            except ERRORES_RED as exc:
-                raise SinEvaluar(f"Estudio 12: falló la descarga de {s} 1m {p} ({exc}); no se evaluó nada, la cola "
-                                 "lo repite.") from exc
+            except ERRORES_DESCARGA as exc:
+                raise SinEvaluar(f"::error::Estudio 12: falló la descarga de {s} 1m {p} ({type(exc).__name__}: "
+                                 f"{exc}); no se evaluó nada, la cola lo repite.") from exc
         df = pd.concat(partes).sort_index()
         out[s] = df[~df.index.duplicated(keep="last")]
     return out
 
 
 def cargar_1s(cache: Path = CACHE, session=None) -> pd.DataFrame | None:
-    """Velas de 1 s de BTC para lo informativo (+10 s). Si falta un archivo → None (no disponible). Red: espera (3)."""
+    """Velas de 1 s de BTC para lo informativo (+10 s). Si falta un archivo → None (no disponible). Red o zip/CSV
+    dañado: espera (3) con `::error::` visible."""
     session = session or make_session()
     partes = []
     for p in MESES_1S + DIAS_1S:
@@ -120,8 +127,9 @@ def cargar_1s(cache: Path = CACHE, session=None) -> pd.DataFrame | None:
             partes.append(_archivo(session, "BTCUSDT", "1s", p, cache))
         except NotFound:
             return None
-        except ERRORES_RED as exc:
-            raise SinEvaluar(f"Estudio 12: falló la descarga de BTCUSDT 1s {p} ({exc}); no se evaluó nada.") from exc
+        except ERRORES_DESCARGA as exc:
+            raise SinEvaluar(f"::error::Estudio 12: falló la descarga de BTCUSDT 1s {p} ({type(exc).__name__}: "
+                             f"{exc}); no se evaluó nada, la cola lo repite.") from exc
     df = pd.concat(partes).sort_index()
     return df[~df.index.duplicated(keep="last")]
 
@@ -263,7 +271,7 @@ def run(salida: Path | None = None, hoy: pd.Timestamp | None = None, cargar=None
            "entrenamiento": {"velas": [str(ENT_INICIO), str(INICIO)], **d.attrs.get("filas", {})},
            "decisiones_periodo": [str(INICIO), str(FIN)], "pago": cc["binary_payout"],
            "empate": cc["binary_tie_rule"], "margen_ev": cc["binary_ev_margin"],
-           "git_sha": git_sha(), "evaluado": str(hoy)}
+           "git_sha": git_sha(), "versiones": versiones(), "evaluado": str(hoy)}
     salida.parent.mkdir(parents=True, exist_ok=True)
     salida.write_text(json.dumps(jsonable(rep), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     log(f"Estudio 12: {rep['veredicto']} | mejora {r['mejora_logloss']:.6f} [lím. inf. {r['lim_inf_95_unilateral']:.6f}]"

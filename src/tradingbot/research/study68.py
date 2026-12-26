@@ -10,6 +10,9 @@ Criterios de cada una (todos, como el Estudio 64): cuantil α de la ganancia tot
 Dos miradas por hipótesis, cada una UNA sola vez: enero (α = 0,01, desde el 2027-01-19) y abril (α = 0,04, desde el
 2027-04-27, solo las que no pasaron en enero). Detalles fijados en la nota de procedimiento del 2026-12-14 (docs/01),
 escrita antes de este código y sin abrir el registro.
+
+Revisión del 2026-12-25 (docs/01, notas comunes, 9; ningún criterio cambia): el horario de IQ se lee congelado
+(`horario_iq.cargar_congelado`: huella SHA-256 y validación); si falla, error (código 1) sin escribir nada.
 """
 
 from __future__ import annotations
@@ -164,7 +167,9 @@ def run(mirada: str, registro: Path = REGISTRO, salida: Path = SALIDA, hoy: pd.T
     falta = study64.dias_faltantes(registro, fin)
     if falta:  # evaluación única: no gastarla con días sin registrar
         raise SinEvaluar(aviso_faltantes("Estudio 68", falta, hoy))
-    horario = horario if horario is not None else horario_iq.cargar()
+    # horario CONGELADO (huella SHA-256) y validado ANTES de leer el registro: si falla, error (código 1) sin escribir
+    # nada (revisión del 2026-12-25; docs/01, notas comunes, 9)
+    horario = horario_iq.validar(horario) if horario is not None else horario_iq.cargar_congelado()
     df, conteo = cargar(registro, fin)
     abierto = horario_iq.abierto_vec(df.index, horario) if len(df) else np.zeros(0, bool)
     res = {}

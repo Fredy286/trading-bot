@@ -6,6 +6,7 @@ Bordes calculados a mano con `metrics`: con 300 operaciones decididas hacen falt
 """
 
 import json
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -16,8 +17,10 @@ from tradingbot.live import horario_iq
 from tradingbot.research import dias_perdidos
 from tradingbot.research import study44 as s44
 from tradingbot.research.metrics import binom_pvalue_greater, wilson
+from tradingbot.research.sin_evaluar import SinEvaluar
 
 HOY = pd.Timestamp("2027-01-20", tz="UTC")
+REAL_HORARIO = Path(__file__).resolve().parents[1] / "config" / "horario_iq_blitz.json"
 TOPE = pd.Timestamp("2027-04-28", tz="UTC")
 NADA = lambda *_: None  # noqa: E731
 
@@ -206,10 +209,13 @@ def test_dia_perdido_con_archivo_no_se_lee(tmp_path):
 
 
 def test_horario_de_la_config_el_dia_de_la_evaluacion(tmp_path, monkeypatch):
+    """Sin `horario`, run usa el horario CONGELADO (`cargar_congelado`, con huella; revisión del 2026-12-25), nunca
+    `cargar` (la del panel, que no la comprueba)."""
     reg = _registro(tmp_path / "r", dias=85)
     solo_lunes = {"zona": "UTC", "abre": {"dia": 0, "hora": "00:00"}, "cierra": {"dia": 1, "hora": "00:00"},
                   "pausas": []}
-    monkeypatch.setattr(horario_iq, "cargar", lambda *a, **k: solo_lunes)
+    monkeypatch.setattr(horario_iq, "cargar_congelado", lambda *a, **k: solo_lunes)
+    monkeypatch.setattr(horario_iq, "cargar", lambda *a, **k: (_ for _ in ()).throw(AssertionError("sin huella")))
     r = s44.run("44", reg, _out(tmp_path), hoy=HOY, log=NADA)
     lunes = sum(1 for d in pd.date_range(s44.INICIO, s44.FIN_BASE, freq="D", inclusive="left") if d.dayofweek == 0)
     assert r["H44a-ab"]["operaciones"] == lunes * 8 and r["H44a-ab"]["horario_iq"] == solo_lunes
@@ -370,3 +376,298 @@ def test_fin_de_muestra_bordes():
     assert s44.fin_de_muestra(df, reg, True) == (s44.FIN_MAX, "tope")
     # sin espera: siempre la base, cuente lo que cuente
     assert s44.fin_de_muestra(df.iloc[:5], set(), False) == (s44.FIN_BASE, "base")
+
+
+# --- verificación independiente del 2026-12-25 (sesión local): errores sembrados que seguían en verde.
+# Cubre: rutas y reloj por defecto (como la cola), marcas y bordes del horario abierto, consecuencias hipótesis por
+# hipótesis, texto del veredicto con 300 justas, ampliación y tope con días perdidos, EV de H44c y aviso de atraso.
+
+
+class _PdConReloj44:
+    """`pandas` del módulo con el reloj parado en `ahora` (solo cambia `Timestamp.now`), como en test_study72."""
+
+    def __init__(self, ahora):
+        ahora = pd.Timestamp(ahora)
+
+        class _Timestamp:
+            def __new__(cls, *a, **k):
+                return pd.Timestamp(*a, **k)
+
+            @staticmethod
+            def now(tz=None):
+                return ahora.tz_convert(tz) if tz is not None else ahora.tz_convert("UTC").tz_localize(None)
+
+        self.Timestamp = _Timestamp
+
+    def __getattr__(self, nombre):
+        return getattr(pd, nombre)
+
+
+def test_como_la_cola_rutas_por_defecto_y_reloj_utc(tmp_path, monkeypatch):
+    """La cola llama run("44") y run("46") sin argumentos: lee results/registro/blitz (no otra carpeta) y el horario
+    congelado config/horario_iq_blitz.json (con su huella: se copia el real; ajuste del 2026-12-25), escribe en
+    results/estudio44 y results/estudio46 y usa el reloj en UTC. Un segundo antes del 2027-01-19 se niega; a las
+    00:00:00 UTC en punto ya evalúa. La CLI mira esos mismos archivos: 3 mientras H44b y H44b-ab esperan, 0 en el 46.
+    Del 2026-10-26 (lunes) al 2027-01-18 (lunes) hay 12 semanas y un lunes: 61 días de lunes a viernes."""
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "config").mkdir()  # la cola corre en la raíz del repo: el horario congelado, con su huella
+    (tmp_path / "config" / "horario_iq_blitz.json").write_bytes(REAL_HORARIO.read_bytes())
+    _registro(tmp_path / "results/registro/blitz", dias=85, p057=5)
+    _registro(tmp_path / "results/registro/blitz_eth", dias=85, por_dia=3, p057=3, seed=1)  # otra carpeta: no se lee
+    monkeypatch.setattr(s44, "pd", _PdConReloj44(pd.Timestamp("2027-01-18 23:59:59", tz="UTC")))
+    for e in ("44", "46"):
+        with pytest.raises(SystemExit, match="no antes"):
+            s44.run(e, log=NADA)
+    assert not (tmp_path / "results/estudio44").exists() and not (tmp_path / "results/estudio46").exists()
+    monkeypatch.setattr(s44, "pd", _PdConReloj44(pd.Timestamp("2027-01-19 00:00:00", tz="UTC")))
+    r44 = s44.run("44", log=NADA)
+    assert set(r44) == {"H44a", "H44c", "H44a-ab", "H44c-ab"}  # H44b (170) y H44b-ab (122) esperan hasta 300
+    assert r44["H44a"]["operaciones"] == 85 * 8 and r44["H44a-ab"]["operaciones"] == 61 * 8
+    assert r44["H44a"]["evaluado"] == "2027-01-19 00:00:00+00:00"
+    assert r44["H44a-ab"]["horario_iq"] == json.loads(REAL_HORARIO.read_text(encoding="utf-8"))
+    r46 = s44.run("46", log=NADA)
+    assert set(r46) == {"H46", "H46-ab"}
+    assert r46["H46"]["operaciones"] == 85 * 5 and r46["H46-ab"]["operaciones"] == 61 * 5
+    assert {p.name for p in (tmp_path / "results/estudio44").iterdir()} == {f"{h}.json" for h in r44}
+    assert {p.name for p in (tmp_path / "results/estudio46").iterdir()} == {"H46.json", "H46-ab.json"}
+    assert cli.main(["research", "study44"]) == 3 and cli.main(["research", "study46"]) == 0
+
+
+def test_filtros_de_cada_hipotesis_y_bordes_del_horario_abierto():
+    """Cada hipótesis con su marca exacta, y el horario prudente en sus bordes (compra en t + 1 min, vencimiento en
+    t + 4 min): lunes 02:58 cerrada y 02:59 abierta; viernes 21:56 abierta y 21:57 cerrada; sábado cerrada."""
+    filas = [("2026-11-02 02:58", True, True), ("2026-11-02 02:59", True, True), ("2026-11-04 03:00", True, False),
+             ("2026-11-04 12:00", False, False), ("2026-11-06 21:56", False, True), ("2026-11-06 21:57", False, True),
+             ("2026-11-07 03:00", True, True)]  # (vela UTC, horario_usuario, p057)
+    df = pd.DataFrame({"vela": pd.to_datetime([f[0] for f in filas], utc=True),
+                       "horario_usuario": [f[1] for f in filas], "p057": [f[2] for f in filas]})
+    esperado = {"H44a": [0, 1, 2, 3, 4, 5, 6], "H44b": [0, 1, 2, 6], "H44c": [0, 1, 2, 3, 4, 5, 6],
+                "H44a-ab": [1, 2, 3, 4], "H44b-ab": [1, 2], "H44c-ab": [1, 2, 3, 4], "H46": [0, 1, 4, 5, 6],
+                "H46-ab": [1, 4]}
+    for h, cuales in esperado.items():
+        assert list(s44.filtrar(df, h, horario_iq.PRUDENTE)["vela"]) == list(df["vela"].iloc[cuales]), h
+
+
+def test_consecuencias_hipotesis_por_hipotesis(tmp_path):
+    """Regla de decisión de la Enmienda 2 (intersección-unión), una hipótesis cada vez: si solo ella no pasa, la
+    consecuencia «no se cumple»; si solo falta su archivo, «pendiente»; las hipótesis de fuera no la cambian."""
+    regla = {"practicar el blitz en la demo": {"H44a", "H44c", "H44a-ab", "H44c-ab"},
+             "avisos en el horario del usuario": {"H44a", "H44c", "H44a-ab", "H44c-ab", "H44b", "H44b-ab"},
+             "filtro p ≥ 0,57": {"H46", "H46-ab"}}
+    todas = ["H44a", "H44b", "H44c", "H44a-ab", "H44b-ab", "H44c-ab", "H46", "H46-ab"]
+    out = _out(tmp_path)
+    for p in out.values():
+        p.mkdir()
+    for h in todas:
+        for caso in ("no pasa", "falta"):
+            for x in todas:
+                f = s44.destino(x, out)
+                f.unlink(missing_ok=True)
+                if x != h or caso == "no pasa":
+                    f.write_text(json.dumps({"pasa": x != h}))
+            c = s44.consecuencias(out)
+            assert set(c) == set(regla)
+            for nombre, hs in regla.items():
+                esperado = ("no se cumple" if caso == "no pasa" else "pendiente") if h in hs else "se cumple"
+                assert c[nombre] == esperado, (h, caso, nombre)
+
+
+def _registro_lista(reg, resultados, por_dia=4):
+    """Registro completo del 2026-10-26 al 2027-01-18 con `resultados` en orden, `por_dia` por día (12:00, 12:07…);
+    los días que sobran quedan registrados y sin señales (archivo vacío)."""
+    reg.mkdir(parents=True, exist_ok=True)
+    for k, d in enumerate(pd.date_range(s44.INICIO, s44.FIN_BASE, freq="D", inclusive="left")):
+        trozo = resultados[k * por_dia:(k + 1) * por_dia]
+        filas = [_fila(d.tz_localize(None) + pd.Timedelta(hours=12, minutes=7 * j), r) for j, r in enumerate(trozo)]
+        (reg / f"{d:%Y-%m-%d}.jsonl").write_text("".join(json.dumps(x) + "\n" for x in filas))
+    return reg
+
+
+@pytest.mark.parametrize("ganadas,perdidas,empates,veredicto", [
+    (160, 140, 0, "NO CONFIRMA"),            # 300 justas que no pasan: no es «sin datos»
+    (160, 139, 1, "NO CONFIRMA"),            # 300 operaciones con un empate (reembolsado, cuenta como operación)
+    (160, 139, 0, "SIN DATOS SUFICIENTES"),  # 299
+    (179, 121, 0, "CONFIRMA"),               # 300 justas que pasan (p = 0,0228; Wilson 0,5403)
+])
+def test_texto_del_veredicto_con_300_justas(tmp_path, ganadas, perdidas, empates, veredicto):
+    res = ["gana"] * ganadas + ["pierde"] * perdidas + ["empate"] * empates
+    reg = _registro_lista(tmp_path / "r", res)
+    r = s44.run("44", reg, _out(tmp_path), hoy=HOY, horario=horario_iq.PRUDENTE, log=NADA)
+    assert r["H44a"]["operaciones"] == len(res) and r["H44a"]["veredicto"] == veredicto
+
+
+def test_ampliacion_pasa_por_dias_perdidos_y_el_informe_los_lista(tmp_path):
+    """H44b amplía su muestra pasando por días declarados perdidos (cuentan como registrados y sin señales): el primero
+    de la muestra (2026-10-26), el primero de la ampliación (2027-01-19) y otro en medio (2027-01-25). Con 2 por día:
+    168 en la base + 132 en 66 días con señales → último día 2027-01-19 + 67 = 2027-03-27. `perdidos.txt` va fuera de
+    orden, con un día anterior a la muestra y otro posterior a su final, que no salen en el informe."""
+    reg = _registro(tmp_path / "r")
+    for d in ("2026-10-26", "2027-01-19", "2027-01-25"):
+        (reg / f"{d}.jsonl").unlink()
+    (reg / "perdidos.txt").write_text("2027-04-20  # x\n2027-01-25  # x\n2026-10-26  # x\n2027-01-19  # x\n"
+                                      "2026-10-20  # x\n")
+    r = s44.run("44", reg, _out(tmp_path), hoy=TOPE, horario=horario_iq.PRUDENTE, log=NADA)
+    b = r["H44b"]
+    assert b["muestra"] == "ampliada" and b["operaciones"] == 300
+    assert b["velas_periodo"] == ["2026-10-26", "2027-03-27"]
+    assert b["dias_perdidos"] == ["2026-10-26", "2027-01-19", "2027-01-25"]
+    assert r["H44a"]["dias_perdidos"] == ["2026-10-26"]  # el 2027-01-19 ya no es de la muestra base
+
+
+def test_tope_con_el_ultimo_dia_perdido(tmp_path):
+    """H46 (1 por día) llega al tope: la muestra va del 2026-10-26 al 2027-04-26 aunque ese último día esté perdido;
+    el informe lo lista, pero no el 2027-04-27 (fuera de la muestra)."""
+    reg = _registro(tmp_path / "r", p057=1)
+    (reg / "2027-04-26.jsonl").unlink()
+    (reg / "perdidos.txt").write_text("2027-04-27  # x\n2027-04-26  # x\n")
+    h = s44.run("46", reg, _out(tmp_path), hoy=TOPE, horario=horario_iq.PRUDENTE, log=NADA)["H46"]
+    assert h["muestra"] == "tope" and h["velas_periodo"] == ["2026-10-26", "2027-04-26"]
+    assert h["operaciones"] == 182 and h["dias_perdidos"] == ["2027-04-26"]
+
+
+def test_ev_de_h44c_solo_con_las_filas_que_tienen_precio_iq(tmp_path):
+    """H44c: el EV por operación sale solo de las filas con `resultado_iq` (un día sin Gate queda fuera), igual que el
+    acierto: EV = (0,86 · aciertos − fallos) / operaciones."""
+    reg = _registro(tmp_path / "r", dias=85, sin_iq="2026-11-06")
+    c = s44.run("44", reg, _out(tmp_path), hoy=HOY, horario=horario_iq.PRUDENTE, log=NADA)["H44c"]
+    w, n = c["aciertos"], c["sin_empate"]
+    assert c["operaciones"] == 84 * 8 and c["ganancia_total"] == pytest.approx(0.86 * w - (n - w))
+    assert c["ev_por_operacion"] == pytest.approx(c["ganancia_total"] / c["operaciones"])
+
+
+def test_aviso_de_muestra_incompleta_error_solo_con_mas_de_3_dias():
+    """Nota común 1: el aviso nombra el día que falta y su atraso; «::error::» solo con MÁS de 3 días de atraso."""
+    motivo = "menos de 300 operaciones y el 2027-01-19 aún no está registrado"
+    tres = s44._aviso_incompleta("Estudio 44 H44b", motivo, set(), pd.Timestamp("2027-01-23 15:00", tz="UTC"))
+    cuatro = s44._aviso_incompleta("Estudio 44 H44b", motivo, set(), pd.Timestamp("2027-01-24 15:00", tz="UTC"))
+    assert "El 2027-01-19 ya terminó y lleva 3 días de atraso." in tres and "::error::" not in tres
+    assert cuatro.startswith("::error::") and "lleva 4 días de atraso" in cuatro
+
+
+# --- revisión del 2026-12-25 (docs/01, notas comunes, 9): horario congelado con huella y conteo mientras espera -------
+
+def _horario_en(tmp_path, caso):
+    """Carpeta de trabajo con config/horario_iq_blitz.json: el real («real»), sin archivo («ausente»), con un byte de
+    más («alterado») o con otra hora de apertura («otra_hora»)."""
+    if caso == "ausente":
+        return
+    original = REAL_HORARIO.read_bytes()
+    contenido = {"real": original, "alterado": original + b"\n",
+                 "otra_hora": original.replace(b'"hora": "03:00"', b'"hora": "02:00"')}[caso]
+    assert caso == "real" or contenido != original
+    (tmp_path / "config").mkdir(exist_ok=True)
+    (tmp_path / "config" / "horario_iq_blitz.json").write_bytes(contenido)
+
+
+@pytest.mark.parametrize("estudio", ["44", "46"])
+@pytest.mark.parametrize("caso", ["ausente", "alterado", "otra_hora"])
+def test_horario_alterado_o_ausente_es_error_antes_de_leer_y_sin_escribir(tmp_path, monkeypatch, estudio, caso):
+    """Hallazgo 21 del juez: sin `horario`, run lee el horario congelado con su huella; si falta o no coincide, error
+    (SystemExit con mensaje: código 1, la cola lo anota como FALLÓ), sin leer el registro ni escribir ningún informe."""
+    reg = _registro(tmp_path / "r", dias=85)
+    monkeypatch.chdir(tmp_path)
+    _horario_en(tmp_path, caso)
+    monkeypatch.setattr(s44, "cargar", lambda *a, **k: (_ for _ in ()).throw(AssertionError("leyó el registro")))
+    with pytest.raises(SystemExit) as e:
+        s44.run(estudio, reg, _out(tmp_path), hoy=HOY, log=NADA)
+    assert isinstance(e.value.code, str) and not isinstance(e.value, SinEvaluar)
+    assert ("falta" if caso == "ausente" else f"esperada {horario_iq.HUELLA_CONGELADA}") in e.value.code
+    assert not (tmp_path / "e44").exists() and not (tmp_path / "e46").exists()
+
+
+@pytest.mark.parametrize("caso", ["ausente", "alterado"])
+def test_como_la_cola_con_el_horario_alterado_la_orden_falla(tmp_path, monkeypatch, caso):
+    """Por la CLI, como la cola (reloj del 2027-01-19 00:00 UTC, rutas por defecto): la orden sale con error (código 1)
+    y no escribe nada; con el archivo real evalúa."""
+    monkeypatch.chdir(tmp_path)
+    _registro(tmp_path / "results/registro/blitz", dias=85)
+    monkeypatch.setattr(s44, "pd", _PdConReloj44(pd.Timestamp("2027-01-19 00:00:00", tz="UTC")))
+    _horario_en(tmp_path, caso)
+    for orden in ("study44", "study46"):
+        with pytest.raises(SystemExit) as e:
+            cli.main(["research", orden])
+        assert isinstance(e.value.code, str) and not isinstance(e.value, SinEvaluar)
+    assert not (tmp_path / "results/estudio44").exists() and not (tmp_path / "results/estudio46").exists()
+    _horario_en(tmp_path, "real")
+    assert cli.main(["research", "study44"]) == 3 and (tmp_path / "results/estudio44/H44a-ab.json").exists()
+
+
+def test_un_horario_explicito_no_valido_es_error_antes_de_escribir(tmp_path):
+    """Un horario recibido como argumento también se valida ANTES de evaluar: con apertura en domingo UTC no se escribe
+    ni siquiera H44a (que no usa el horario)."""
+    reg = _registro(tmp_path / "r", dias=85)
+    domingo = {**horario_iq.PRUDENTE, "abre": {"dia": 6, "hora": "22:00"}}
+    for e in ("44", "46"):
+        with pytest.raises(ValueError, match="domingo UTC"):
+            s44.run(e, reg, _out(tmp_path), hoy=HOY, horario=domingo, log=NADA)
+    assert not (tmp_path / "e44").exists() and not (tmp_path / "e46").exists()
+
+
+def test_avisos_de_espera_dicen_cuantas_operaciones_lleva():
+    """Pre-registro del 44 y del 46: mientras espera «se informa el conteo» (nunca los aciertos). El motivo de muestra
+    incompleta cuenta las operaciones con resultado (también empates) con vela anterior al día que falta."""
+    reg = {f"{d:%Y-%m-%d}" for d in pd.date_range(s44.INICIO, s44.FIN_BASE, freq="D", inclusive="left")}
+    v = list(pd.date_range(s44.INICIO, periods=250, freq="5h")) + [s44.FIN_BASE - pd.Timedelta(minutes=1), s44.FIN_BASE]
+    df = pd.DataFrame({"vela": v, "resultado": ["gana"] * 249 + ["empate", None, "pierde"]})
+    fin, motivo = s44.fin_de_muestra(df, reg, True)
+    assert fin is None and motivo == ("menos de 300 operaciones y el 2027-01-19 aún no está registrado; lleva 250 "
+                                      "operaciones con resultado")
+    assert s44.fin_de_muestra(df.iloc[:0], set(), True) == (
+        None, "menos de 300 operaciones y el 2027-01-19 aún no está registrado; lleva 0 operaciones con resultado")
+    assert s44.con_resultado(df, s44.FIN_BASE + pd.Timedelta(days=1)) == 251
+    assert s44.con_resultado(df.iloc[:0], s44.FIN_BASE) == 0
+
+
+@pytest.mark.parametrize("estudio,esperado", [
+    ("44", {"H44b": 90, "H44b-ab": 65}),   # 1 por día del 2026-10-26 al 2027-01-23; -ab: 65 días de lunes a viernes
+    ("46", {"H46": 90, "H46-ab": 65}),
+])
+def test_aviso_de_muestra_incompleta_con_el_conteo(tmp_path, estudio, esperado):
+    reg = _registro(tmp_path / "r", dias=90, por_dia=3, usuario=1, p057=1)
+    msgs = []
+    r = s44.run(estudio, reg, _out(tmp_path), hoy=pd.Timestamp("2027-02-10", tz="UTC"), horario=horario_iq.PRUDENTE,
+                log=msgs.append)
+    assert not set(esperado) & set(r)  # las que esperan no se evalúan (el 44 sí evalúa H44a, H44c y sus -ab)
+    for h, n in esperado.items():
+        m = [x for x in msgs if f" {h}: muestra incompleta" in x]
+        assert len(m) == 1 and (f"(menos de 300 operaciones y el 2027-01-24 aún no está registrado; lleva {n} "
+                                "operaciones con resultado). No se evaluó.") in m[0]
+        assert "aciert" not in m[0] and "gana" not in m[0] and "%" not in m[0]
+
+
+@pytest.mark.parametrize("estudio,esperado", [
+    ("44", {"H44b": ("2027-03-24", 300), "H44b-ab": ("2027-04-26", 262)}),  # ampliada; -ab llega al tope
+    ("46", {"H46": ("2027-04-26", 183), "H46-ab": ("2027-04-26", 131)}),
+])
+def test_aviso_la_muestra_termina_con_el_conteo(tmp_path, estudio, esperado):
+    """183 días registrados y HOY antes del final de la muestra: el aviso dice el último día y cuántas operaciones con
+    resultado tiene la muestra (H44b: 170 + 2 × 65 = 300; H44b-ab: 2 × 131 días de lunes a viernes = 262, tope)."""
+    reg = _registro(tmp_path / "r")
+    msgs = []
+    r = s44.run(estudio, reg, _out(tmp_path), hoy=HOY, horario=horario_iq.PRUDENTE, log=msgs.append)
+    assert not set(esperado) & set(r)
+    for h, (dia, n) in esperado.items():
+        assert (f"Estudio {estudio} {h}: la muestra termina el {dia}; no antes (lleva {n} operaciones con resultado). "
+                "No se evaluó.") in msgs
+
+
+# --- revisión de los parches (2026-12-25): «ya se evaluó» va ANTES de la comprobación del horario congelado -----------
+@pytest.mark.parametrize("caso", ["ausente", "alterado"])
+def test_ya_evaluado_sale_con_0_aunque_el_horario_falte_o_este_alterado(tmp_path, monkeypatch, caso):
+    """Con todas las hipótesis ya escritas, run no lee el horario ni el registro y la orden de la cola sale con 0. Si la
+    comprobación del horario se adelantara al principio de run, una orden ya cumplida pasaría a error (código 1)."""
+    monkeypatch.chdir(tmp_path)
+    _horario_en(tmp_path, caso)
+    monkeypatch.setattr(s44, "pd", _PdConReloj44(pd.Timestamp("2027-04-30 12:00", tz="UTC")))
+    monkeypatch.setattr(s44, "cargar", lambda *a, **k: (_ for _ in ()).throw(AssertionError("leyó el registro")))
+    for estudio in ("44", "46"):
+        for h in s44.grupo(estudio):
+            d = s44.destino(h)
+            d.parent.mkdir(parents=True, exist_ok=True)
+            d.write_text("{}", encoding="utf-8")
+        avisos = []
+        assert s44.run(estudio, log=avisos.append) == {}
+        assert len(avisos) == len(s44.grupo(estudio)) and all("ya se evaluó" in a for a in avisos)
+        assert cli.main(["research", f"study{estudio}"]) == 0
+    with pytest.raises(SystemExit):  # control: el horario de esta prueba sí falla cuando se comprueba
+        horario_iq.cargar_congelado()

@@ -19,6 +19,9 @@ Corrección (2026-12-10, antes de abrir el registro; ningún criterio cambia): l
 cuyos días perdidos ya listaba el informe. Antes se miraban siempre `blitz` y `gran15`: si H72a pasaba en enero, un día
 sin registrar en el blitz hacía esperar (código 3) a la mirada de abril de H72b, y una fecha imposible en el
 `perdidos.txt` del blitz la hacía fallar.
+
+Revisión del 2026-12-25 (docs/01, notas comunes, 9; ningún criterio cambia): el horario de IQ se lee congelado
+(`horario_iq.cargar_congelado`: huella SHA-256 y validación); si falla, error (código 1) sin escribir nada.
 """
 
 from __future__ import annotations
@@ -214,7 +217,9 @@ def run(mirada: str, reg_blitz: Path = REG_BLITZ, reg_15: Path = REG_15, salida:
         if falta:  # evaluación única: no gastarla con días sin registrar (ítem 54)
             raise SinEvaluar(aviso_faltantes(f"Estudio 72 ({reg.name})", falta, hoy))
     cierres = cierres or (lambda s: cierres_binance(s, INICIO - pd.Timedelta(days=2), fin))
-    horario = horario if horario is not None else horario_iq.cargar()
+    # horario CONGELADO (huella SHA-256) y validado ANTES de leer el registro: si falla, error (código 1) sin escribir
+    # nada (revisión del 2026-12-25; docs/01, notas comunes, 9)
+    horario = horario_iq.validar(horario) if horario is not None else horario_iq.cargar_congelado()
     res: dict[str, dict] = {}
     if "H72a" in pendientes:
         b = cargar_blitz(reg_blitz, fin)

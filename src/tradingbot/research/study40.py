@@ -5,11 +5,16 @@ al 2027-01-18. Solo medida científica: aunque pase, NO se propone operar en Der
 
 Criterios (todos): ≥ 300 operaciones; binomial unilateral p < 0,05 frente a 54,05 %; Wilson 95 % > 54,05 %.
 UNA sola vez, desde el 2027-01-19 (`tbot research study40`, por la cola de GitHub).
+
+Precisión del 2026-12-25 (docs/01; no cambia regla, datos ni criterios): un día que Deriv devuelve sin ninguna vela se
+vuelve a pedir 2 veces más, con pausa, salvo los sábados (mercado cerrado); el informe lista también los domingos sin
+velas a las 22 h (solo informativo: la integridad sigue con las noches de lunes a jueves).
 """
 
 from __future__ import annotations
 
 import json
+import time
 from pathlib import Path
 
 import numpy as np
@@ -30,6 +35,8 @@ ALFA = 0.05
 MIN_OPS = 300
 COBERTURA_MIN = 0.80  # fracción mínima de noches de lunes a jueves con velas a las 22 h, por par
 VELAS_MIN_22H = 30  # una noche cuenta «con velas» si tiene al menos 30 velas de 22:00 a 22:59
+PAUSAS_VACIO = (2.0, 5.0)  # segundos de espera antes del 2.º y del 3.er pedido de un día vacío (precisión 2026-12-25)
+SABADO, DOMINGO = 5, 6  # dayofweek en UTC: el sábado el mercado está cerrado; el domingo es la reapertura
 REF_DESARROLLO = 0.567  # H39a a las 22 UTC (Estudio 39), solo informativo
 WORK = Path("data/raw/deriv_velas_conf")
 SALIDA = Path("results/estudio40/confirmacion.json")
@@ -39,26 +46,44 @@ def ahora() -> pd.Timestamp:
     return pd.Timestamp.now(tz="UTC")
 
 
-def dia(pair: str, d: pd.Timestamp, feed, work: Path = WORK) -> pd.DataFrame:
-    """Velas de 1 min de Deriv de 19:30 a 00:10 UTC del día `d` (caché por día; un día vacío no se guarda).
+def dormir(segundos: float) -> None:
+    """Pausa de verdad entre los pedidos de un día vacío (las pruebas la cambian para no esperar)."""
+    time.sleep(segundos)
 
-    Fallo de red → ConnectionError."""
-    f = Path(work) / pair / f"{d:%Y-%m-%d}.parquet"
-    if f.exists():
-        return pd.read_parquet(f)
-    a = int((d + pd.Timedelta(hours=19, minutes=30)).timestamp())
-    b = int((d + pd.Timedelta(hours=24, minutes=10)).timestamp())
+
+def _pedir(pair: str, a: int, b: int, feed) -> pd.DataFrame:
+    """Un pedido a Deriv: velas de 1 min con epoch de `a` a `b` (ambos incluidos). Puede volver vacío."""
     r = feed._call({"ticks_history": f"frx{pair}", "style": "candles", "granularity": 60, "count": 5000,
                     "start": a, "end": b})
     c = pd.DataFrame(r.get("candles", []))
     if len(c):
         c = c[(c["epoch"] >= a) & (c["epoch"] <= b)]  # fuera de su historial Deriv devuelve las de hoy (ítem 48)
-    if len(c):
-        c = c.drop_duplicates("epoch").set_index("epoch").sort_index()
-        c.index = pd.to_datetime(c.index, unit="s", utc=True)
-        df = c[["open", "high", "low", "close"]].astype(float).set_axis(["o", "h", "l", "c"], axis=1)
-    else:  # vacío: no se guarda, para que una respuesta vacía pasajera no quede fijada (enmienda del 2026-12-17)
+    if not len(c):
         return pd.DataFrame({k: pd.Series(dtype=float) for k in "ohlc"}, index=pd.DatetimeIndex([], tz="UTC"))
+    c = c.drop_duplicates("epoch").set_index("epoch").sort_index()
+    c.index = pd.to_datetime(c.index, unit="s", utc=True)
+    return c[["open", "high", "low", "close"]].astype(float).set_axis(["o", "h", "l", "c"], axis=1)
+
+
+def dia(pair: str, d: pd.Timestamp, feed, work: Path = WORK) -> pd.DataFrame:
+    """Velas de 1 min de Deriv de 19:30 a 00:10 UTC del día `d` (medianoche UTC; caché por día; un día vacío no se
+    guarda).
+
+    Si Deriv lo devuelve sin ninguna vela, se vuelve a pedir 2 veces más, tras las pausas de `PAUSAS_VACIO`; los
+    sábados (mercado cerrado) se pide una sola vez (precisión del 2026-12-25). Fallo de red → ConnectionError."""
+    f = Path(work) / pair / f"{d:%Y-%m-%d}.parquet"
+    if f.exists():
+        return pd.read_parquet(f)
+    a = int((d + pd.Timedelta(hours=19, minutes=30)).timestamp())
+    b = int((d + pd.Timedelta(hours=24, minutes=10)).timestamp())
+    df = _pedir(pair, a, b, feed)
+    for pausa in (() if d.dayofweek == SABADO else PAUSAS_VACIO):
+        if len(df):
+            break
+        dormir(pausa)  # una respuesta vacía puede ser pasajera: se espera y se pide otra vez
+        df = _pedir(pair, a, b, feed)
+    if not len(df):  # vacío: no se guarda, para que una respuesta vacía pasajera no quede fijada (enmienda 2026-12-17)
+        return df
     f.parent.mkdir(parents=True, exist_ok=True)
     df.to_parquet(f)
     return df
@@ -78,10 +103,18 @@ def noches_habiles() -> list[pd.Timestamp]:
     return [d for d in pd.date_range(INICIO, FIN, freq="D", inclusive="left") if d.dayofweek in (0, 1, 2, 3)]
 
 
-def noches_sin_velas(bars: pd.DataFrame) -> list[str]:
+def domingos() -> list[pd.Timestamp]:
+    """Noches de domingo (UTC) de la muestra, la reapertura semanal (12). Solo para el informe (precisión del
+    2026-12-25): no entran en la comprobación de integridad."""
+    return [d for d in pd.date_range(INICIO, FIN, freq="D", inclusive="left") if d.dayofweek == DOMINGO]
+
+
+def noches_sin_velas(bars: pd.DataFrame, noches: list[pd.Timestamp] | None = None) -> list[str]:
+    """Noches de `noches` (por defecto, las de lunes a jueves) con menos de VELAS_MIN_22H velas de 22:00 a 22:59."""
     dias = pd.Series(bars.index[bars.index.hour == HORA].strftime("%Y-%m-%d")).value_counts()
     con = set(dias[dias >= VELAS_MIN_22H].index)
-    return [f"{d:%Y-%m-%d}" for d in noches_habiles() if f"{d:%Y-%m-%d}" not in con]
+    noches = noches_habiles() if noches is None else noches
+    return [f"{d:%Y-%m-%d}" for d in noches if f"{d:%Y-%m-%d}" not in con]
 
 
 def operaciones(bars: pd.DataFrame, pair: str) -> pd.DataFrame:
@@ -118,11 +151,13 @@ def run(salida: Path | None = None, hoy: pd.Timestamp | None = None, feed=None, 
     for p in PAIRS:
         try:
             barras[p] = velas(p, feed, work)
-        except ConnectionError as exc:
-            raise SinEvaluar(f"Estudio 40: Deriv no responde ({p}: {exc}). No se evaluó nada; la cola lo repite "
-                             f"(en un PC local, los días ya descargados quedan en {work}).") from exc
+        except ConnectionError as exc:  # «::error::» se ve en GitHub aunque la corrida quede en verde (código 3)
+            raise SinEvaluar(f"::error::Estudio 40: Deriv no responde ({p}: {type(exc).__name__}: {exc}). No se "
+                             f"evaluó nada; la cola lo repite (en un PC local, los días ya descargados quedan en "
+                             f"{work}).") from exc
         log(f"  {p}: {len(barras[p]):,} velas")
     huecos = {p: noches_sin_velas(b) for p, b in barras.items()}
+    domingos_sin = {p: noches_sin_velas(b, domingos()) for p, b in barras.items()}  # solo informativo
     total = len(noches_habiles())
     malos = {p: h for p, h in huecos.items() if total - len(h) < COBERTURA_MIN * total}
     if malos:
@@ -134,7 +169,7 @@ def run(salida: Path | None = None, hoy: pd.Timestamp | None = None, feed=None, 
     m = t["res"].notna()
     rep = {
         "estudio": "Estudio 40 — confirmación de la reversión en Deriv a las 22 UTC, 15 min (pre-registro 2026-10-29, "
-                   "notas del 2026-10-29 y del 2026-12-17)",
+                   "notas del 2026-10-29 y del 2026-12-17, precisión del 2026-12-25)",
         "veredicto": veredicto(h),
         "H40": h,
         "periodo_t": [str(INICIO.date()), str((FIN - pd.Timedelta(days=1)).date())],
@@ -151,6 +186,8 @@ def run(salida: Path | None = None, hoy: pd.Timestamp | None = None, feed=None, 
             "nota_horario": "Desarrollo en horario de verano (22 UTC = 18:00 NY); confirmación casi toda en invierno "
                             "(22 UTC = 17:00 NY, cambio de día; el domingo la banda usa cierres del viernes).",
             "noches_lunes_a_jueves_sin_velas_22h": {p: d for p, d in huecos.items() if d},
+            "noches_domingo": len(domingos()),
+            "noches_domingo_sin_velas_22h": {p: d for p, d in domingos_sin.items() if d},  # no entra en la integridad
         },
         "git_sha": git_sha(), "evaluado": str(hoy)}
     salida.parent.mkdir(parents=True, exist_ok=True)

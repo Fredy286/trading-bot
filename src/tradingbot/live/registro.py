@@ -24,6 +24,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from ..data.binance import ARCHIVO_CORTADO
 from ..research.contracts import BinaryContract
 from ..research.features import FEATURES, compute_features
 from ..research.study3 import spot_bars
@@ -476,6 +477,12 @@ def run_day(day: str, root: Path = ROOT, log=print) -> dict:
         except (FileNotFoundError, ConnectionError, RuntimeError) as exc:
             out[name] = f"pendiente ({exc})"
             log(f"{name} {day}: pendiente ({exc})")
+            continue
+        except ARCHIVO_CORTADO as exc:
+            # zip o CSV cortado o dañado (revisión del 2026-12-25; docs/04, ítem 74): como un archivo sin publicar, no
+            # se escribe nada y se repite al día siguiente; ya no detiene el registro del resto de carpetas y días
+            out[name] = f"pendiente ({type(exc).__name__}: {exc})"
+            log(f"::error::{name} {day}: archivo dañado ({type(exc).__name__}: {exc}); queda pendiente y se repite.")
             continue
         _write(path, rows)
         out[name] = len(rows)

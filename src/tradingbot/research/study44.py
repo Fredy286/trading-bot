@@ -11,6 +11,10 @@ Criterios (todos): 1) ≥ 300 operaciones; 2) binomial p < 0,025 frente a 53,76 
 Muestra: velas 2026-10-26 → 2027-01-18; H44b, H44b-ab, H46 y H46-ab, si no llegan a 300, se amplían con días enteros
 seguidos ya registrados hasta el 2027-04-26 (solo se CUENTAN operaciones). Detalles en la nota de procedimiento del
 2026-12-15 (docs/01, al final de la Enmienda 2 al Estudio 44), escrita antes de este código y sin abrir el registro.
+
+Revisión del 2026-12-25 (docs/01, notas comunes, 9; ningún criterio cambia): el horario de IQ se lee congelado
+(`horario_iq.cargar_congelado`: huella SHA-256 y validación; si falla, error sin escribir nada) y, mientras una
+hipótesis espera, el aviso dice cuántas operaciones con resultado lleva (nunca los aciertos), como pide el pre-registro.
 """
 
 from __future__ import annotations
@@ -105,8 +109,16 @@ def filtrar(df: pd.DataFrame, h: str, horario: dict) -> pd.DataFrame:
     return df[m].reset_index(drop=True)
 
 
+def con_resultado(df: pd.DataFrame, hasta: pd.Timestamp) -> int:
+    """Operaciones con resultado de 3 bolsas y vela anterior a `hasta`: solo se CUENTAN, nunca se mira si ganan."""
+    if df.empty:
+        return 0
+    return int((df["resultado"].isin(RESULTADOS) & (df["vela"] < hasta)).sum())
+
+
 def fin_de_muestra(df: pd.DataFrame, registrados: set[str], espera: bool) -> tuple[pd.Timestamp | None, str]:
-    """Fin (exclusivo) de la muestra mirando SOLO cuántas operaciones con resultado de 3 bolsas hay (nunca si ganan)."""
+    """Fin (exclusivo) de la muestra mirando SOLO cuántas operaciones con resultado de 3 bolsas hay (nunca si ganan).
+    Si todavía no se sabe, el motivo dice cuántas lleva (revisión del 2026-12-25; docs/01, notas comunes, 9)."""
     if not espera:
         return FIN_BASE, "base"
     con = df[df["resultado"].isin(RESULTADOS)] if not df.empty else df
@@ -116,7 +128,8 @@ def fin_de_muestra(df: pd.DataFrame, registrados: set[str], espera: bool) -> tup
     fin = FIN_BASE
     while fin < FIN_MAX:
         if f"{fin:%Y-%m-%d}" not in registrados:
-            return None, f"menos de {MIN_OPS} operaciones y el {fin:%Y-%m-%d} aún no está registrado"
+            return None, (f"menos de {MIN_OPS} operaciones y el {fin:%Y-%m-%d} aún no está registrado; lleva "
+                          f"{con_resultado(df, fin)} operaciones con resultado")
         fin = fin + pd.Timedelta(days=1)
         if int((t < fin).sum()) >= MIN_OPS:
             return fin, "ampliada"
@@ -231,8 +244,10 @@ def run(estudio: str = "44", registro: Path = REGISTRO, salidas: dict | None = N
             log(f"Estudio {estudio} {h}: ya se evaluó ({dest}); no se repite.")
             continue
         if todas is None:  # se lee el registro solo si queda algo por evaluar
+            # horario CONGELADO (huella SHA-256) y validado ANTES de leer el registro: si falla, error (código 1) sin
+            # escribir nada (revisión del 2026-12-25; docs/01, notas comunes, 9)
+            hor = horario_iq.validar(horario) if horario is not None else horario_iq.cargar_congelado()
             todas = cargar(registro)
-            hor = horario if horario is not None else horario_iq.cargar()
         registrados = presentes(Path(registro))
         sin_ab = filtrar(todas, h.replace("-ab", ""), hor)
         df = filtrar(todas, h, hor)
@@ -241,8 +256,8 @@ def run(estudio: str = "44", registro: Path = REGISTRO, salidas: dict | None = N
             log(_aviso_incompleta(f"Estudio {estudio} {h}", motivo, registrados, hoy))
             continue
         if hoy < fin:
-            log(f"Estudio {estudio} {h}: la muestra termina el {fin - pd.Timedelta(days=1):%Y-%m-%d}; no antes. "
-                "No se evaluó.")
+            log(f"Estudio {estudio} {h}: la muestra termina el {fin - pd.Timedelta(days=1):%Y-%m-%d}; no antes "
+                f"(lleva {con_resultado(df, fin)} operaciones con resultado). No se evaluó.")
             continue
         falta = dias_faltantes(fin, registro)
         if falta:  # evaluación única: no gastarla con días sin registrar

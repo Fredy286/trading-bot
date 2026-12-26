@@ -14,7 +14,6 @@ No envía órdenes a ningún intermediario: el usuario opera a mano y solo en de
 from __future__ import annotations
 
 import hashlib
-import io
 import json
 import os
 import pickle
@@ -23,7 +22,6 @@ import subprocess
 import threading
 import time
 import uuid
-import zipfile
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -32,6 +30,7 @@ import pandas as pd
 import requests
 
 from .. import jsonutil
+from ..data.binance import velas_del_zip
 from ..data.http import NotFound, get_bytes, make_session
 from ..execution.paper import read_rows
 from ..research.calibration import Calibrator
@@ -60,18 +59,20 @@ OKX_MARGEN_S = 3
 
 # ----------------------------------------------------------------------------------------------- datos y entrenamiento
 def download_daily(interval: str, start: str, end: str, cache: Path, symbol: str = "BTCUSDT") -> pd.DataFrame:
-    """Archivos diarios de Binance (1m o 1s) en [start, end), con caché en disco."""
+    """Archivos diarios de Binance (1m o 1s) en [start, end), con caché en disco. Sin publicar (404): FileNotFoundError.
+    Un archivo cortado o dañado (`data.binance.ARCHIVO_CORTADO`) sale como error y no se guarda en la caché: antes, un
+    zip o un CSV vacío daba IndexError y uno con solo la cabecera se guardaba como un día vacío (revisión del
+    2026-12-25; docs/04, ítem 74). El registro diario lo deja pendiente; H16a espera (3), como con un fallo de red."""
     session, parts = make_session(), []
     for d in pd.date_range(start, end, freq="D", inclusive="left"):
         f = Path(cache) / interval / f"{d:%Y-%m-%d}.parquet"
         if not f.exists():
+            url = DAILY_URL.format(s=symbol, i=interval, d=f"{d:%Y-%m-%d}")
             try:
-                raw = get_bytes(session, DAILY_URL.format(s=symbol, i=interval, d=f"{d:%Y-%m-%d}"), timeout=300)
+                raw = get_bytes(session, url, timeout=300)
             except NotFound as exc:
                 raise FileNotFoundError(f"Binance aún no publica {interval} del {d:%Y-%m-%d}") from exc
-            with zipfile.ZipFile(io.BytesIO(raw)) as zf:
-                csv = zf.read(zf.namelist()[0])
-            df = _read_klines(csv) if interval == "1m" else _read_sec(csv)
+            df = velas_del_zip(raw, url, _read_klines if interval == "1m" else _read_sec)
             f.parent.mkdir(parents=True, exist_ok=True)
             df.to_parquet(f)
         parts.append(pd.read_parquet(f))

@@ -432,6 +432,15 @@ Estado hoy:
   5. Antes de darlo por terminado, pedir a un subagente independiente que compare el código con el pre-registro y con
      el estudio de desarrollo del que sale. Se le da el código, no la conclusión, y se le pide que intente encontrar
      una diferencia. Anotar aquí el resultado; si no se pudo revisar, dejarlo como «pendiente de revisión».
+  6. Datos que faltan y entradas congeladas (2026-12-25; docs/04, ítem 74 y lección 23): toda regla que deje seguir a
+     una evaluación sin un dato (un día sin publicar, una bolsa sin velas) lleva reintentos con pausa y un tope; con más
+     faltantes que el tope no se escribe nada (código 3 o 1, según su nota). Un archivo de Binance cortado o dañado
+     nunca pasa como datos (`data.binance.velas_del_zip`): 12, 14, 15, H16a y 43 esperan (3), como con un fallo de red;
+     19 y 72 lo tratan como error (1), como cualquier fallo de descarga; el registro diario lo deja pendiente sin
+     detener el resto. Toda entrada congelada que no sea un modelo lleva su SHA-256 fijado: el horario de IQ en
+     `horario_iq.HUELLA_CONGELADA` (se lee con `cargar_congelado`), y los archivos del gran bot, los de las señales y
+     `config/research.toml` en `tests/test_huella_configs_congeladas.py`. Los parches de varios correctores se prueban
+     juntos con la batería completa antes de subir.
 - **Evaluadores: TODOS escritos (2026-12-22).** El último fue el 15 (`tbot research study15conf`: entrena una vez
   los dos GBM de BTC 1 min, con y sin el bloque de velas de 1 s, con velas ≤ 2026-10-25, y evalúa las decisiones del
   2026-10-26 al 2027-01-17 con velas de 1 min y de 1 s de Binance descargadas en GitHub; nota de procedimiento del
@@ -476,16 +485,16 @@ miradas de abril se ponen desde el 2027-04-27 y solo las que su código permita.
 incompleta, ampliando»; las que siguen ampliando (p. ej. 43, 44b, 49, 52, 55) se evalúan igual de forma mecánica, pero
 quien mire el registro abierto ya no debe tocar nada de esas pruebas.
 
-Nota del 2026-12-19 (sábado, robustez): (1) **pruebas con el reloj movido**: toda la batería corrida archivo por archivo con
-`faketime` en 2026-12-19 (control), 2027-01-20, 2027-04-28 y 2027-08-01: las 83 pasan en las 4 fechas (5 archivos
+Nota del 2026-12-19 (sábado, robustez): (1) **pruebas con el reloj movido**: toda la batería corrida archivo por archivo
+con `faketime` en 2026-12-19 (control), 2027-01-20, 2027-04-28 y 2027-08-01: las 83 pasan en las 4 fechas (5 archivos
 agotaron el tiempo al correr 4 en paralelo, por exceso de hilos; repetidos uno a uno, en verde). La integración de la
-rutina no se frenará el 2027-01-19. (2) **Riesgo de versión de
-scikit-learn** (docs/04, ítem 73): los modelos congelados son de 1.9.1; GitHub la usa por tener Python 3.11; la nube ya
-instala 1.10.0. Probabilidades idénticas bit a bit con ambas; prueba nueva `tests/test_huella_modelos_congelados.py`
-(huella de 65 entradas por modelo; si falla, fijar la versión, NO regenerar la huella). Pendiente pequeño: cuando Fredy
-use su PC, `.venv/bin/pytest -q tests/test_huella_modelos_congelados.py` confirma su versión. (3) Flujos al día:
-registro diario 53 días en las 12 carpetas (código 0), libro de OKX 99,8–100 %, vigilancia de canales con archivos de
-hoy. Quedan 2 evaluadores (14 y 15) y H16a, con 4 semanas.
+rutina no se frenará el 2027-01-19. (2) **Riesgo de versión de scikit-learn** (docs/04, ítem 73): los modelos congelados
+son de 1.9.1; GitHub la usa por tener Python 3.11; la nube ya instala 1.10.0. Probabilidades idénticas bit a bit con
+ambas; prueba nueva `tests/test_huella_modelos_congelados.py` (huella de 65 entradas por modelo; si falla, fijar la
+versión, NO regenerar la huella). Pendiente pequeño (HECHO el 2026-12-25: en el PC de Fredy, Python 3.14.4 con
+scikit-learn 1.9.1, la prueba pasa): `.venv/bin/pytest -q tests/test_huella_modelos_congelados.py` confirma su versión.
+(3) Flujos al día: registro diario 53 días en las 12 carpetas (código 0), libro de OKX 99,8–100 %, vigilancia de canales
+con archivos de hoy. Quedan 2 evaluadores (14 y 15) y H16a, con 4 semanas.
 
 Nota del 2026-12-18 (viernes): evaluador del 12 escrito (`tbot research study12`: GBM de BTC 1 min con y sin
 `eth_r1`/`eth_r5`, entrenado una sola vez en la corrida con velas hasta el 2026-10-25; criterio 1 = cuantil 5 % del
@@ -493,6 +502,24 @@ remuestreo por días de la mejora de log-loss > 0; criterio 2 = EV de la políti
 errores sembrados, todos detectados; revisión independiente: sin diferencias de criterio (anotó que el diseño del 12,
 ETH DENTRO del GBM, no es el del Estudio 7, que usó un combinador logístico: lo fija el pre-registro). Quedan 2 (14 y
 15) y H16a, con 4,5 semanas. Canales: t.me sigue bloqueado desde la nube; ningún canal nuevo; tabla sin cambios de fondo.
+
+Nota del 2026-12-25 (viernes, sesión local con Fredy: «como vamos»): **revisión independiente de los evaluadores que
+escribió la rutina** (12, 14, 15, H16a, 40, 43, 44/46 y 68; docs/04, ítem 74; nota común 9 de docs/01). Sin errores de
+criterio. Precisiones fechadas ANTES del código (9f152b0 y c51d97b): horario de IQ congelado con huella SHA-256
+(`horario_iq.HUELLA_CONGELADA`) y validado al leerlo; 43 con tope en la vela del 2027-04-26 (antes, la del 2027-07-18;
+puede terminar «SIN DATOS SUFICIENTES» en el tope, y su consecuencia es solo informativa) y final de la muestra contado
+con operaciones que tienen precio compuesto; H16a: pasado el 2027-02-02, un día sin publicar cuenta como día sin
+decisiones tras 2 reintentos, con un tope de 3 días (con más, error); 40: reintentos de los días vacíos de Deriv. Sin
+cambio de procedimiento: un zip o un CSV dañado espera (3) en 12, 14 y 15; las esperas por red llevan `::error::` y el
+tipo de error; el 15 comprueba el 2027-01-18 antes de bajar el año; 44 y 46 dicen cuántas operaciones llevan (nunca
+aciertos); los informes que entrenan al evaluar guardan las versiones. Regla 6 nueva (arriba). Estado: GitHub en verde
+desde el 2026-12-12, cola sin pendientes, registro sin días perdidos (60 días por carpeta), libro de OKX al día. El plan
+del 2027-01-19 no cambia (24 órdenes). Si Fredy confirma el horario de IQ antes del 2027-01-12, el mismo commit fechado
+cambia `config/horario_iq_blitz.json` y la huella. Revisión final de esos arreglos (2 revisores más): los archivos de
+Binance cortados o dañados (zip o CSV vacío, solo la cabecera, ilegible o con una fila incompleta) ya no pasan como
+datos en ninguna descarga de Binance de las confirmaciones (`data.binance.velas_del_zip`; 12, 14, 15, H16a y 43 esperan,
+3; 19 y 72, error, 1); en el registro diario quedan pendientes y ya no detienen toda la corrida; `config/research.toml`
+también tiene huella.
 
 Nota del 2026-12-24 (jueves): búsqueda de la reversión nocturna (docs/06, 3aa): solo una pista nueva, «más fuerte con
 volatilidad esperada alta» (resumen de un trabajo de congreso de 2020), ya medida en el Estudio 28 (alta 55,1 %, baja
@@ -508,7 +535,8 @@ promedio de Binance, Bybit y OKX descargado en GitHub). Revisión independiente:
 red ahora espera (código 3) en vez de FALLÓ (docs/04, ítem 71). Quedan 4 (12, 14, 15, 40) y H16a: siguiente, 12/14/15
 (velas de Binance por la cola), luego 40 (Deriv). Conteo del registro: las señales de BTC con p ≥ 0,60 siguen en 206
 desde hace días (meses tranquilos, como en desarrollo): el 43 quizá necesite ampliar la
-muestra; el 43 lo hace solo, contando, hasta la vela del 2027-07-18.
+muestra; el 43 lo hace solo, contando, hasta la vela del 2027-07-18 (desde la precisión del 2026-12-25: hasta la del
+2027-04-26, como 44, 46, 49, 52 y 55).
 
 Nota del 2026-12-15 (martes): evaluador de 44 y 46 escrito (un módulo, dos comandos). Quedan 5 (12, 14, 15, 40, 43) y
 H16a, con 5 semanas: siguiente, 43 (registro `btc` + velas de Bybit y OKX por la cola), luego 12, 14, 15 y 40.
@@ -600,7 +628,7 @@ siguen, pero dependen de anotaciones del usuario. Los números de las ideas no c
 
 | # | Idea | Por qué | Estado |
 |---|---|---|---|
-| 7b | **Horario real de IQ Option** (Paso 0 de la enmienda a los Estudios 44, 46 y 68) | El blitz se juzga también solo en horario abierto; hoy vale el prudente (domingo 22:00 → viernes 17:00 de Bogotá) en `config/horario_iq_blitz.json` | Pendiente del usuario, sin operar: anotar en IQ Option la hora de cierre del viernes y las pausas del blitz de Bitcoin, antes del 2027-01-12. Si no, queda el prudente |
+| 7b | **Horario real de IQ Option** (Paso 0 de la enmienda a los Estudios 44, 46 y 68) | El blitz se juzga también solo en horario abierto; hoy vale el prudente (domingo 22:00 → viernes 17:00 de Bogotá) en `config/horario_iq_blitz.json` | Pendiente del usuario, sin operar: anotar en IQ Option la hora de cierre del viernes y las pausas del blitz de Bitcoin, antes del 2027-01-12. Si no, queda el prudente. Si cambia, el MISMO commit fechado cambia el archivo y su huella `HUELLA_CONGELADA` en `live/horario_iq.py` (los evaluadores 44, 46, 68 y 72 comprueban esa huella desde el 2026-12-25) |
 | 1 | Verificar en la demo de IQ Option el precio de entrada, el empate y el pago del blitz con las anotaciones del usuario (`tbot blitz comparar`) | Regla: la señal solo sirve con el MISMO precio de liquidación | Pendiente del usuario (sesión local). Sin esto, no recomendar el blitz ni siquiera en demo como algo más que práctica |
 | 1b | **Medir el retraso del precio de IQ Option frente a Binance, al segundo** (con las capturas o anotaciones de la demo: hora al segundo + precio, frente a las 6 bolsas que graba el modo blitz) | Literatura (2026-11-02): Binance domina la formación del precio y otras bolsas lo siguen con unos segundos de retraso. El Estudio 47 sospechó un pequeño retraso de IQ Option. Si su precio va atrasado varios segundos, el movimiento de Binance en esos segundos anticiparía el precio de entrada y el de cierre del blitz | Pendiente del usuario (sesión local; se puede hacer junto con la idea 1). **No** sirve hacerlo con velas de 1 min: el retraso entre bolsas es de segundos y nuestra decisión llega ≥ 60 s después del último cierre de 1 min. Ya existe `c_disp` (Binance − compuesto) en el modelo del blitz |
 | 7d | **Estudio 72: capa de vetos** (D1 no seguir la tendencia de 60 min; D2 no operar en la apertura de Nueva York) | Investigación del prompt de datos alternativos (docs/11). Desarrollo: en el blitz con p42 en horas abiertas de IQ, 54,5 % → 55,9 % y +114 → +247; en el gran bot de OKX 15 min, +484 → +543 | Pre-registro defc48c, código 33e3833. Miradas: enero (α 0,01), abril y julio (α 0,02); `tbot research study72 --mirada …`. Potencia baja en enero (~5 %); nada que hacer hasta entonces |

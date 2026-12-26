@@ -324,7 +324,8 @@ def test_loop_does_not_alert_when_iq_is_closed(tmp_path, bars):
         def recent(self, t1):
             return _venues(bars, t1)
 
-    nunca = {"zona": "UTC", "abre": {"dia": 6, "hora": "23:59"}, "cierra": {"dia": 6, "hora": "23:59"}, "pausas": []}
+    nunca = {"zona": "UTC", "abre": {"dia": 6, "hora": "23:57"}, "cierra": {"dia": 6, "hora": "23:59"},
+             "pausas": []}  # 2 min abiertos: no cabe ningún contrato de 3 min (abre = cierra ya no es válido)
     btc = {**_bundle(0.70), "symbol": "BTCUSDT", "model_id": "B"}
     loop = blitz.BlitzLoop(btc, tmp_path, feed=_Feed(), secfeed=_Sec(), venues=_V(), sound=False, record=False,
                            horario=nunca)
