@@ -1952,6 +1952,20 @@ error sin regla para seguir, y esa regla se habría escrito con el registro de H
 solo mira si el archivo existe, nunca un resultado. Sin cambio: si falta un archivo del entrenamiento (todos están
 publicados desde hace meses), o si un fallo de red o de E/S sigue pasado el plazo, es error.
 
+**Segunda precisión de H16a (2026-12-25, misma sesión; al revisar el código de la primera, ANTES de programarla, sin
+descargar nada posterior al 2026-10-25 y con el registro de H16b sellado; ningún criterio cambia; registro de errores
+74):** la primera no traía reintentos ni tope, que el Estudio 43 sí recibió esa misma noche. Si Binance dejara de
+publicar muchos días, se escribiría un veredicto definitivo con esos huecos (con todos los días sin publicar, «NO
+CONFIRMA» con 0 operaciones), y un 404 pasajero en una sola petición sacaría su día de la muestra para siempre.
+- Pasado el 2027-02-02, un día de decisión cuyo archivo da 404 se vuelve a pedir **2 veces más** en la misma corrida,
+  con pausas de 10 y 30 s, antes de contarlo como sin publicar.
+- Si quedan **más de 3 días de decisión** sin publicar, no se escribe nada y es error (código 1, con `::error::` y la
+  lista de días). Ya no serían días sueltos, sino un cambio o una caída de la fuente; se decide en una nota nueva de
+  docs/01. Al cuarto día se detiene, sin pedir más. Con 3 o menos sigue la primera precisión. Cada día usa las velas de
+  1 min de los 3 días anteriores, así que un solo archivo de 1 min sin publicar deja sin decisiones hasta 4 días y
+  basta para ese error.
+- Antes del plazo nada cambia: un 404 espera (3).
+
 ## Estudio 17 — Fibonacci («zona dorada») e ICT, desarmados (pre-registro, 2026-10-26, ANTES de calcular nada)
 
 **Origen:** dos transcripciones de videos de redes que trajo el usuario:
@@ -6298,7 +6312,8 @@ visto ni un criterio. Cambios de procedimiento:
 - **Estudio 43:** tope en la vela del 2027-04-26 (la misma lectura de «6 meses» que 44, 46, 49, 52 y 55), final de la
   muestra contado con operaciones que tienen precio compuesto, y reintentos de días sin datos; ver la precisión al final
   de su nota.
-- **H16a:** un día que Binance no publique pasado el 2027-02-02 cuenta como día sin decisiones; ver su precisión.
+- **H16a:** un día que Binance no publique pasado el 2027-02-02 cuenta como día sin decisiones, tras 2 reintentos y
+  con un tope de 3 días (con más, error); ver sus dos precisiones.
 - **Estudio 40:** reintentos de días vacíos de Deriv; ver su precisión.
 - **Estudio 15 (lectura confirmada, sin cambio):** su muestra de decisiones termina el 2027-01-17 23:59 UTC, como la del
   12 (doce semanas exactas; el pre-registro del 13 aclara «la misma ventana que el Estudio 12»). La de H16b y H16a sí
