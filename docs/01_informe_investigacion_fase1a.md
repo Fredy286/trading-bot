@@ -1943,6 +1943,15 @@ procedimiento: (a) antes de descargar el año de entrenamiento se comprueba que 
 datos que las velas mensuales de 1 min de los archivos públicos sean idénticas a las que usó el modelo de H16b
 (`data/raw/estudio3`); la receta y la fuente son las mismas.
 
+**Precisión de H16a (2026-12-25, sesión local; revisión independiente del código, ANTES de descargar nada posterior al
+2026-10-25 y con el registro de H16b sellado; ningún criterio cambia; registro de errores 74):** un día de decisión
+cuyo cálculo necesita un archivo que Binance sigue sin publicar (404) pasado el 2027-02-02 ya no detiene la evaluación:
+cuenta como día sin decisiones, igual que un día perdido del registro (notas comunes, 1), y el informe lo lista en
+`dias_sin_publicar`. Vale también para el 2027-01-18 en la comprobación previa (a). Antes, pasado ese plazo, salía un
+error sin regla para seguir, y esa regla se habría escrito con el registro de H16b, muy parecido, ya abierto. La regla
+solo mira si el archivo existe, nunca un resultado. Sin cambio: si falta un archivo del entrenamiento (todos están
+publicados desde hace meses), o si un fallo de red o de E/S sigue pasado el plazo, es error.
+
 ## Estudio 17 — Fibonacci («zona dorada») e ICT, desarmados (pre-registro, 2026-10-26, ANTES de calcular nada)
 
 **Origen:** dos transcripciones de videos de redes que trajo el usuario:
@@ -3574,6 +3583,14 @@ criterios):**
   eran las 18:00 de Nueva York; en la confirmación (casi toda en invierno) son las 17:00, la hora del cambio de día, y el
   domingo la banda de Bollinger usa cierres del viernes. Es la hora UTC pre-registrada, pero otra fase del día.
 
+**Precisión de la nota del Estudio 40 (2026-12-25, sesión local; revisión independiente del código, todavía sin
+descargar velas de Deriv posteriores al 2026-10-25; no cambia regla, datos ni criterios; registro de errores 74):** un
+día que Deriv devuelve sin ninguna vela (salvo los sábados, con el mercado cerrado) se vuelve a pedir 2 veces más en la
+misma corrida, con pausa, antes de darlo por vacío, para que una respuesta vacía pasajera no quite noches de la muestra
+sin aviso (la comprobación de integridad solo salta con más de 9 noches malas por par). El informe lista también las
+noches de domingo sin velas a las 22 h; es solo informativo y no entra en la comprobación de integridad, como dice la
+enmienda.
+
 ## Estudio 41 — señales de BTC juzgadas con el precio que parece usar IQ Option: promedio de Binance, Bybit y OKX (pre-registro, 2026-10-30, ANTES de descargar velas de Bybit y OKX del periodo)
 
 **Origen: captura del usuario** (IQ Option, Bitcoin «Binaria», 2026-10-29 23:06:57 Bogotá = 2026-10-30 04:06:57 UTC).
@@ -3804,6 +3821,25 @@ criterio; fija lo que el pre-registro no decía, siguiendo los Estudios 21 y 41 
 el registro; registro de errores 71):* un fallo de red pasajero (sin respuesta, conexión caída, tiempo agotado, o una
 respuesta que no sea 404) ya no es error: se espera (código 3, con `::error::` visible) y la cola repite la orden. Nunca
 se escribe nada con descargas a medias. Solo cambia cuándo se evalúa, no qué se mide.
+
+*Precisión de la nota del Estudio 43 (2026-12-25, sesión local; revisión independiente del código, ANTES de descargar
+ninguna vela de Bybit u OKX posterior al 2026-10-25 y sin abrir `results/registro/btc/`; ningún criterio de aprobación
+cambia; registro de errores 74):*
+- **Tope de la espera (punto 3):** «un máximo de 6 meses» se lee como en los Estudios 44, 46, 49, 52 y 55: seis meses
+  desde el inicio de la muestra, con la vela del **2027-04-26** como última posible (antes, la del 2027-07-18). Los
+  pre-registros del 43 y del 44 se escribieron la misma noche con la misma frase, y los posteriores del mismo autor (49,
+  52 y 55) escriben esa fecha. Una frase, una sola lectura.
+- **Qué se cuenta para fijar el final (puntos 3 y 4):** las mismas «operaciones» del criterio 1, es decir, señales con
+  resultado en el registro y con precio compuesto en t y en t + 1. Solo se mira si el precio existe, nunca si la señal
+  gana. Si con las velas hasta el 2027-01-18 hay 300 o más, la muestra es esa; si no, se suman días enteros ya
+  registrados, de uno en uno, hasta llegar a 300 o al tope. Antes se contaban las señales del registro: en una muestra
+  ampliada que llegara justo a 300, bastaba un minuto sin precio de una bolsa para quedar en 299 y escribir «SIN DATOS
+  SUFICIENTES» como veredicto definitivo, aunque el día siguiente ya estuviera registrado.
+- **Días sin datos (punto 5):** antes de dar por perdido un día viejo (404, o OKX sin ninguna vela), se vuelve a pedir 2
+  veces más en la misma corrida, con pausa. Si a una bolsa le faltan más de 3 días de la muestra, lo más probable es que
+  la fuente cambió (dirección o formato): no se escribe nada y se espera (código 3, con `::error::` visible) hasta que
+  se revise y se anote en el registro de errores. Con 3 días o menos sigue la regla anterior: sus operaciones quedan sin
+  compuesto y el informe lista los días.
 
 **Resultado del Estudio 42 (aplicado mecánicamente; `results/estudio42/resultado.json`): H42a PASA; H42b no pasa
 (pocas operaciones).**
@@ -5988,6 +6024,9 @@ H44a, H44c, H46 y H68 cuentan todas las velas, también las de horas en que la p
 `config/horario_iq_blitz.json` con commit fechado. Si no se confirma antes del 2027-01-12, queda el horario prudente:
 lunes 03:00 UTC → viernes 22:00 UTC (domingo 22:00 → viernes 17:00 de Bogotá), sin pausas. Bogotá = UTC−5 todo el
 año. El horario es un dato de la plataforma, no un corte elegido mirando resultados.
+*Precisión (2026-12-25; notas comunes, 9):* los evaluadores comprueban la huella SHA-256 del horario congelado y lo
+validan al leerlo. Si Fredy confirma el horario, el mismo commit fechado cambia el archivo y la huella fijada en el
+código.
 
 **Definición:** una vela de decisión t (campo `vela` de los registros) está «en horario abierto» si su contrato
 entero cae dentro del horario congelado: la compra, al cierre de t (t + 1 min), y el vencimiento 3 min después
@@ -6241,3 +6280,33 @@ el 2026-12-12; registro de errores 68; ningún criterio cambia; sin abrir el reg
 - **Estudio 29 fuera de GitHub (aclaración):** la cobertura solo se comprueba en enero; si alguna vez se corre en un
   PC local, borrar antes `data/raw/histdata_ticks_seg/*/2026-1[0-2]_*.parquet` si hubo descargas parciales. La vía
   oficial es la cola de GitHub, que no guarda datos entre corridas.
+
+**9. Revisión independiente del 2026-12-25 (sesión local; registro de errores 74; sin abrir el registro y sin descargar
+datos posteriores al 2026-10-25; ningún criterio de aprobación cambia).** Ocho verificadores revisaron los evaluadores
+que la rutina escribió del 2026-12-13 al 2026-12-23 (12, 14, 15, H16a, 40, 43, 44/46 y 68), sembraron 707 errores en
+copias del código y un juez comprobó sus 26 hallazgos (23 confirmados, 3 descartados). Ninguno cambia un resultado ya
+visto ni un criterio. Cambios de procedimiento:
+- **Horario de IQ Option (44, 46, 68 y 72).** El horario congelado (`config/horario_iq_blitz.json`) se lee con una
+  comprobación: su SHA-256 debe ser el fijado en el código (`horario_iq.HUELLA_CONGELADA`); si no coincide o falta el
+  archivo, error (código 1) y no se escribe nada. Antes nada impedía editarlo después del 2027-01-12, y lo usa también
+  el panel de práctica. Si Fredy confirma el horario antes del 2027-01-12 (Paso 0 de la Enmienda 2), el mismo commit
+  fechado cambia el archivo y la huella; después no se toca (si el panel necesitara otro horario, irá en otro archivo).
+  Además, el horario se valida al leerlo: la apertura debe ir antes del cierre dentro de la semana que empieza el lunes
+  00:00 UTC (una apertura en domingo UTC, antes de las 19:00 del domingo en Bogotá, dejaba cero velas abiertas sin
+  aviso), las horas deben ser válidas y ninguna pausa puede empezar y terminar a la misma hora (se leía como una pausa
+  de 24 h). Con el horario prudente vigente quedan abiertas exactamente las mismas velas.
+- **Estudio 43:** tope en la vela del 2027-04-26 (la misma lectura de «6 meses» que 44, 46, 49, 52 y 55), final de la
+  muestra contado con operaciones que tienen precio compuesto, y reintentos de días sin datos; ver la precisión al final
+  de su nota.
+- **H16a:** un día que Binance no publique pasado el 2027-02-02 cuenta como día sin decisiones; ver su precisión.
+- **Estudio 40:** reintentos de días vacíos de Deriv; ver su precisión.
+- **Estudio 15 (lectura confirmada, sin cambio):** su muestra de decisiones termina el 2027-01-17 23:59 UTC, como la del
+  12 (doce semanas exactas; el pre-registro del 13 aclara «la misma ventana que el Estudio 12»). La de H16b y H16a sí
+  incluye el 2027-01-18 (85 días), como fijó la nota de H16b.
+- **Sin cambio de procedimiento (solo cómo se avisa o qué se guarda; registro de errores 74):** en 12 y 14 un zip o un
+  CSV dañado espera (3), como ya decía la precisión del 12; los fallos de red que esperan llevan `::error::` y el tipo
+  de error en 12, 14, 15, H16a y 40, como en 43 y 44; el 15 comprueba que exista el 2027-01-18 antes de bajar el año
+  de velas de 1 s; 44 y 46 dicen cuántas operaciones llevan mientras esperan (nunca los aciertos), como pide su
+  pre-registro; los informes de 12, 14, 15 y H16a, que entrenan su modelo al evaluar, guardan las versiones de Python
+  y de las librerías; una prueba fija el SHA-256 de los archivos congelados del gran bot y de las señales
+  (`config/gran_bot_*.json`, `config/senal_*.json`).
