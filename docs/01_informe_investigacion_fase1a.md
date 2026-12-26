@@ -1963,7 +1963,8 @@ CONFIRMA» con 0 operaciones), y un 404 pasajero en una sola petición sacaría 
   lista de días). Ya no serían días sueltos, sino un cambio o una caída de la fuente; se decide en una nota nueva de
   docs/01. Al cuarto día se detiene, sin pedir más. Con 3 o menos sigue la primera precisión. Cada día usa las velas de
   1 min de los 3 días anteriores, así que un solo archivo de 1 min sin publicar deja sin decisiones hasta 4 días y
-  basta para ese error.
+  basta para ese error. *(Aclaración del 2026-12-26: desde la nota común 12, ese archivo deja sin decisiones
+  solo su día.)*
 - Antes del plazo nada cambia: un 404 espera (3).
 
 ## Estudio 17 — Fibonacci («zona dorada») e ICT, desarmados (pre-registro, 2026-10-26, ANTES de calcular nada)
@@ -6386,3 +6387,32 @@ de lo escrito ese día.
   el día, el día se registra sin `resultado_iq`, con un aviso. El archivo de Gate del día siguiente (solo cierra las
   etiquetas de los últimos minutos, y en un registro puntual todavía no existe) cuenta como no publicado si falla. No
   depende de ningún resultado, y hasta hoy no se ha perdido ningún día por eso.
+
+**12. Un día a medias espera, y a los 10 días se registra con lo que haya (2026-12-26, sesión local, más tarde que la
+nota 11; registro de errores 80; antes de escribir el código y sin abrir el registro; ningún criterio de aprobación
+cambia).** Sale de los otros dos informes de la misma revisión. Lo que el registro escribe ya no cambia, y hasta hoy
+escribía un día en cuanto cada fuente entregara algo: si Binance hubiera publicado medio día, o si OKX hubiera
+contestado con una página vacía (100 minutos), el día habría quedado para siempre con menos señales y sin ningún aviso.
+No ha pasado: en los 61 días registrados, a `gran15` no le falta ninguna ventana y a `gran5` solo 2 (2026-12-13, 02:25
+UTC). Desde hoy, en todas las carpetas menos `nocturna`:
+- **Día a medias.** Si menos de 1 397 de los 1 440 minutos del día (el 97 %) tienen todos los datos que pide el modelo
+  de la carpeta (en el gran bot, los de todas las opiniones que usa), el día queda pendiente y se vuelve a pedir en
+  cada corrida. Con ese número, perder una sola página de OKX del día ya lo deja pendiente, y ningún día completo se
+  frena: en 420 días de desarrollo, el que menos tuvo llegó a 1 435 (velas de DOGE).
+- **Resultado oficial de OKX.** Si su lista sigue dando error tras los reintentos y hace falta, la carpeta también
+  espera, en vez de usar enseguida la etiqueta reconstruida: OKX guarda los resultados 35 días (nota 10).
+- **Archivos de otros días e índice de OKX.** Para registrar un día también se piden las velas de 1 min de Binance de
+  los 3 días anteriores (el arranque de las variables; les bastan unas 4 horas), el archivo de Bybit del día anterior,
+  los del día siguiente (cierran las últimas etiquetas; si aún no existen se sigue sin ellos, como hasta ahora) y, para
+  la etiqueta reconstruida, el índice de OKX. Si alguno falta o está dañado, la carpeta espera, como hasta ahora.
+- **Plazo: 10 días después de terminar el día** (el mismo de Gate, nota 11) se registra con lo que haya, con un aviso.
+  Así, ni un corte verdadero de una bolsa ni un archivo vecino que no llegue nunca cuestan el día entero, que a los 14
+  días la regla mecánica declararía perdido. En Binance hubo 9 días con cortes de 60 a 284 minutos entre diciembre de
+  2020 y marzo de 2023, y ninguno desde entonces hasta el final del desarrollo.
+- Si falta el archivo propio del día de Binance o de Bybit, o no hay ninguna vela de OKX, no hay con qué registrar:
+  sigue pendiente y a los 14 días se declara perdido, como hasta ahora.
+- **H16a** decide con la misma función del registro. Un día a medias con menos de 10 días también lo hará esperar (3). Y
+  cambia lo que decía su segunda precisión: un archivo de 1 min que Binance no publicara nunca dejaría sin decisiones
+  solo su día (y las primeras 4 horas del siguiente), no 4 días, que con el tope de 3 habrían terminado en error sin
+  evaluar. El tope sigue igual. El 19 usa esa función después de comprobar que el registro ya tiene todos sus días. Los
+  evaluadores que bajan sus propios datos (12, 14, 15, 43 y 72) no cambian.
