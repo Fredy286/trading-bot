@@ -3860,7 +3860,7 @@ datos posteriores al 2026-10-25; ninguna regla cambia; registro de errores 76):*
 - **Tope:** en el primer punto sobra el Estudio 49. La frase «un máximo de 6 meses» solo la comparten el 43, el 44 y el
   46; el 52 y el 55 escriben la fecha 2027-04-26 y terminan en esa vela, igual que el 44 y el 46; el 49 (y el 58, que lo
   copia) usa el 2027-04-26 como primer día excluido y termina en la vela del 2027-04-25. El tope del 43 sigue siendo la
-  vela del 2027-04-26.
+  vela del 2027-04-26. *(Corregido ese mismo día, nota común 11: el 49 sí tiene esa frase; los topes no cambian.)*
 - **Días sin datos:** «OKX sin ninguna vela» es una respuesta normal de OKX sin velas. Un error de su API (llega con
   HTTP 200, un código distinto de «0» y ninguna vela) es «una respuesta que no sea 404» de la enmienda del punto 5: se
   espera (código 3). Lo mismo un archivo de Bybit que solo trae la cabecera. El código confundía el primero con un día
@@ -4191,7 +4191,8 @@ Gate no publicó su archivo diario del 2026-11-06 (BTC ni ETH) y el registro dia
 (registro de errores, ítem 59). Desde hoy, si Gate sigue sin un día 5 días después, el día se registra igual y
 `resultado_iq` queda vacío solo ese día. H44c (y su equivalente de ETH) se evalúa con los minutos que tengan precio
 IQ reconstruido, como ya hacía `iq_price` (solo minutos con las 4 bolsas); H44a y el Estudio 52 (3 bolsas) no cambian.
-Al evaluar en enero, informar cuántos días quedaron sin Gate.
+Al evaluar en enero, informar cuántos días quedaron sin Gate. *(Ampliada el 2026-12-26 a un archivo dañado o un Gate que
+no responde: nota común 11.)*
 
 ## Nota del blitz: ¿cuánto puede tardar el clic? (2026-11-03, informativa, solo datos de desarrollo; regla fijada ANTES de calcular)
 
@@ -6357,3 +6358,31 @@ desde el 2026-12-21 01:05 (5 min) y el 2026-12-18 23:15 (15 min).
   resultado y cada fila dice su fuente; la etiqueta reconstruida coincidió con la oficial en 97,8–100 % en el
   desarrollo, y los informes de 55, 60, 64, 69, 70 y 71 dan aparte el acierto con solo las oficiales. Los oficiales de
   esos primeros días ya no están en la lista de OKX.
+
+**11. Tres correcciones y dos reglas de funcionamiento (2026-12-26, sesión local, más tarde que la nota 10; registro de
+errores 76, 78 y 79; sin abrir el registro; ningún criterio de aprobación cambia).** Salen de la revisión independiente
+de lo escrito ese día.
+- **Corrección de la aclaración del 43:** la frase «un máximo de 6 meses» la comparten el 43, el 44, el 46 **y el 49**,
+  que le añade la fecha: «hasta un máximo de 6 meses (2027-04-26)». Su código, congelado con el pre-registro, toma esa
+  fecha como primer día excluido y termina en la vela del 2027-04-25 (nota del 2026-12-06). El 52, el 55 y el 58
+  escriben solo la fecha: el 52 y el 55 terminan en la vela de ese día; el 58, que copia el tope del 49, en la del día
+  anterior. Ningún tope cambia.
+- **Corrección de la nota 9:** dos de sus 23 hallazgos confirmados, el tope y el final de la muestra del 43, **podían
+  cambiar su veredicto**; se corrigieron antes de abrir el registro. Y el primero de los evaluadores revisados es del
+  2026-12-14, no del 13.
+- **Sobre el orden en la aclaración del 43 y la nota 10:** se subieron antes que el código, pero el cambio ya estaba
+  escrito en el PC cuando se redactaron. No se había mirado ningún resultado. Las dos reglas que siguen se escriben y se
+  suben antes de tocar el código.
+- **El sello del registro ya no se abre solo.** El 2027-01-19 `tbot registro resumen` habría empezado a mostrar los
+  aciertos sin pedirlos, y el registro diario de GitHub los habría impreso cada día, con muestras todavía abiertas (43,
+  44, 46, 49, 52, 55 y 58 pueden ampliar la suya hasta abril) y las miradas de abril y julio por hacer. Los veredictos
+  son mecánicos y no cambiarían, pero es mejor seguir sin mirar. Desde hoy, sea cual sea la fecha, el resumen solo
+  muestra conteos; los aciertos se ven con `--abrir`, y cada apertura queda anotada en
+  `results/registro/aperturas_del_sello.log`. La puerta de fecha de los evaluadores no cambia.
+- **Gate dañado o sin responder** (amplía la nota del 2026-11-14 a H44c y al Estudio 52). Gate solo sirve para
+  `resultado_iq`, y la regla de los 5 días solo cubría que no publicara el archivo (o que lo publicara vacío). Con un
+  archivo dañado, o con Gate sin responder, el día del blitz quedaba pendiente y a los 14 días se habría declarado
+  perdido entero, aunque Binance, Bybit y OKX estuvieran bien. Desde hoy, si eso sigue igual 10 días después de terminar
+  el día, el día se registra sin `resultado_iq`, con un aviso. El archivo de Gate del día siguiente (solo cierra las
+  etiquetas de los últimos minutos, y en un registro puntual todavía no existe) cuenta como no publicado si falla. No
+  depende de ningún resultado, y hasta hoy no se ha perdido ningún día por eso.
