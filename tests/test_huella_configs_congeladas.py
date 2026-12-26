@@ -11,7 +11,7 @@ cambió el archivo y devolverlo a su versión congelada. El horario de IQ Option
 `live/horario_iq.HUELLA_CONGELADA` (notas comunes de docs/01, 9).
 
 Revisión final del mismo día: también `config/research.toml` (semilla 2024 del GBM, tope de filas, pago, empate y margen
-de EV), que leen al evaluar 12, 14, 15 y 19, entre otros; un solo commit (4f9c567, 2026-09-30) y la regla de CLAUDE.md
+de EV), que leen al evaluar 12, 14 y 15; un solo commit (4f9c567, 2026-09-30) y la regla de CLAUDE.md
 «no cambiar config/research.toml». Las huellas son del contenido con finales de línea LF, como lo guarda git: en el PC
 de Fredy ese archivo quedó con CRLF de la época de Windows y es el mismo contenido.
 """

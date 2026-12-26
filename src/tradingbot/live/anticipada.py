@@ -62,7 +62,7 @@ def download_daily(interval: str, start: str, end: str, cache: Path, symbol: str
     """Archivos diarios de Binance (1m o 1s) en [start, end), con caché en disco. Sin publicar (404): FileNotFoundError.
     Un archivo cortado o dañado (`data.binance.ARCHIVO_CORTADO`) sale como error y no se guarda en la caché: antes, un
     zip o un CSV vacío daba IndexError y uno con solo la cabecera se guardaba como un día vacío (revisión del
-    2026-12-25; docs/04, ítem 74). El registro diario lo deja pendiente; H16a espera (3), como con un fallo de red."""
+    2026-12-25; docs/04, ítem 74). El registro diario lo deja pendiente; H16a espera (3) hasta el 2027-02-02."""
     session, parts = make_session(), []
     for d in pd.date_range(start, end, freq="D", inclusive="left"):
         f = Path(cache) / interval / f"{d:%Y-%m-%d}.parquet"

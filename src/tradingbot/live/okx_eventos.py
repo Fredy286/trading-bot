@@ -87,6 +87,13 @@ def inst_id(symbol: str, ventana: pd.Timestamp, dur: int = DUR) -> str:
     return f"{serie(symbol, dur)}-{hk:%y%m%d}-{hk:%H%M}-{hk + pd.Timedelta(minutes=dur):%H%M}"
 
 
+def inst_vencido(symbol: str, vence_ms: int | str, dur: int = DUR) -> str:
+    """Nombre de un contrato vencido por su hora de vencimiento (`expTime`). OKX sigue listando los vencidos con su
+    resultado unas 5 semanas, pero a los pocos días les borra el nombre (`instId` vacío), por tandas: buscarlos por
+    nombre los daba por perdidos (docs/04, ítem 77)."""
+    return inst_id(symbol, pd.Timestamp(int(vence_ms), unit="ms", tz="UTC") - pd.Timedelta(minutes=dur), dur)
+
+
 # ----------------------------------------------------------------------------------------------- entrenamiento
 def train_frozen_okx(symbol: str, log=print, registro: str | None = None, dur: int = DUR) -> dict:
     """Entrena UNA vez el modelo del Estudio 54 (5 o 15 min) con los 12 meses hasta el 2026-10-25."""
@@ -176,7 +183,7 @@ class OkxEventos:
         if after_ms:
             params["after"] = after_ms
         for x in self._get("/api/v5/public/event-contract/markets", **params).get("data") or []:
-            if x.get("instId") == inst and x.get("settleValue"):
+            if x.get("settleValue") and inst_vencido(symbol, x["expTime"], dur) == inst:
                 return {"outcome": x["outcome"], "partida": float(x["floorStrike"]),
                         "liquidacion": float(x["settleValue"])}
         return None

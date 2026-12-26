@@ -2914,11 +2914,13 @@ día perdido); `tbot okx cobertura` con código 0. El Estudio 62 (evaluación ú
 gana 70,26 % pagando 0,7227, −0,029 por contrato. Las 24 órdenes del plan del 2027-01-19 son válidas para la cola.
 
 **Revisión (regla 5 de docs/10; docs/04, ítem 74):** 8 verificadores, uno por evaluador escrito por la rutina del
-2026-12-13 al 2026-12-23 (12, 14, 15, H16a, 40, 43, 44/46 y 68), sembraron 707 errores en copias y un juez comprobó sus
-26 hallazgos: 23 confirmados y 3 descartados (ya anotados en sus notas). Ninguno cambia un criterio ni un resultado
-visto. Lo más serio: el horario de IQ no tenía protección ni validación; el tope del 43 se leía distinto que en 44, 46,
-49, 52 y 55 con la misma frase, y su final contaba señales en vez de operaciones; H16a no tenía regla para un día que
-Binance no publicara tras el plazo; el 40 no reintentaba un día vacío pasajero de Deriv.
+2026-12-14 al 2026-12-23 (12, 14, 15, H16a, 40, 43, 44/46 y 68), sembraron 707 errores en copias y un juez comprobó sus
+26 hallazgos: 23 confirmados y 3 descartados (ya anotados en sus notas). Sin errores en las hipótesis, el α, los
+umbrales ni las pruebas estadísticas, y ningún resultado visto. Lo más serio: el tope del 43 se leía distinto que en
+44, 46 y 49, con la misma frase (y que la fecha que escriben 52 y 55), y su final contaba señales en vez de operaciones:
+**los dos podían cambiar su veredicto**; el horario de IQ no tenía protección ni validación; H16a no tenía regla para un
+día que Binance no publicara tras el plazo; el 40 no reintentaba un día vacío pasajero de Deriv. (Párrafo corregido el
+2026-12-26: decía que ningún hallazgo cambiaba un criterio.)
 
 **Precisiones fechadas ANTES del código** (docs/01; 9f152b0 y, tras revisar los parches, c51d97b):
 - horario de IQ congelado con huella SHA-256 (`horario_iq.HUELLA_CONGELADA`, `cargar_congelado`) y validado al leerlo;
@@ -2940,26 +2942,29 @@ cierre): ahora usan 23:57 → 23:59 del domingo, donde no cabe ningún blitz. Le
 - un solo lector de zips de Binance (`data.binance.velas_del_zip`) para `download_daily` (registro diario y H16a),
   `study12._archivo` (12, 14 y el entrenamiento de H16a) y `study15conf._archivo_1s`: un zip sin archivos, un CSV vacío,
   con solo la cabecera, ilegible o con una fila incompleta nunca pasa como datos ni se guarda en la caché (antes: un
-  error 1 o, peor, un día vacío o con huecos guardado sin aviso). 12, 14, 15, H16a y 43 esperan (3); 19 y 72, error
-  (1), como cualquier fallo de descarga;
-- en el registro diario, un archivo dañado queda pendiente con `::error::` y ya no detiene a las demás carpetas (antes
-  detenía toda la corrida, también OKX y Deriv, que guardan pocos días de historia);
+  error 1 o, peor, un día vacío o con huecos guardado sin aviso). 12, 14, 15 y 43 esperan (3); H16a también, hasta el
+  2027-02-02 (después, error); 19 y 72, error (1), como cualquier fallo de descarga;
+- en el registro diario, un archivo dañado de Binance queda pendiente con `::error::` y ya no detiene a las demás
+  carpetas (antes detenía toda la corrida, también las carpetas cuyas fuentes estaban bien; los de Bybit y Gate la
+  detenían todavía: se corrigió el 2026-12-26);
 - el 43 espera también con un gzip de Bybit cortado («una respuesta que no sea 404», enmienda de su punto 5);
 - huella de `config/research.toml` (la batería pasaba con la semilla cambiada), calculada con finales de línea LF;
 - pruebas nuevas de H16a (el cuarto día sin publicar como último día, red en un reintento, 404 pasajeros, mismo modelo)
   y del 40 (día parcial entre semana).
 
 **Pruebas:** 1 585 pasan y 1 omitida (1 586; eran 1 152 al empezar, +434). Unos 1 000 errores sembrados a propósito en
-copias del código (707 en la revisión, el resto en los parches y en las revisiones de los parches): todos detectados
-salvo tres sin efecto. Archivos reales de Binance del 2026-10-20 (BTC, ETH, SOL, XRP y DOGE) dan exactamente las mismas
-velas que antes con el lector nuevo. Copias de los resultados de los revisores en `logs_locales/sesion-2026-12-25/` (no
-versionado).
+copias del código (707 en la revisión, el resto en los parches y en las revisiones de los parches): todos los que
+cambian algo fueron detectados; sin detectar quedan solo los equivalentes (unos 47) y dos sin efecto. Archivos reales de
+Binance del 2026-10-20 (BTC, ETH, SOL, XRP y DOGE) dan exactamente las mismas velas que antes con el lector nuevo.
+Copias de los resultados de los revisores en `logs_locales/sesion-2026-12-25/` (no versionado).
 
 **Para Fredy**
-- Revisé a fondo, con ayudantes independientes, los evaluadores que la rutina escribió en diciembre: no encontré errores
-  de criterio, solo puntos que podían trabar o confundir la evaluación de enero, y quedaron corregidos.
+- Revisé a fondo, con ayudantes independientes, los 8 programas de evaluación que la rutina escribió del 14 al 23 de
+  diciembre. No cambió ninguna regla para aprobar. Encontré puntos que podían trabar la evaluación de enero y, en un
+  estudio (el 43), cambiar su resultado; ya quedaron corregidos. (Corregido el 2026-12-26: antes decía que no había
+  errores de criterio.)
 - Todo lo automático sigue en verde; no abrí ningún resultado sellado.
-- Tu PC pasó la prueba de versiones de librerías.
+- Tu computador da las mismas probabilidades que GitHub en la prueba que hay para eso.
 - Solo demo; no operes con dinero real.
 
 ## 2026-12-26 (autónoma)
@@ -3001,4 +3006,69 @@ apertura del registro; 2027-01-31, veredicto de los canales; febrero, `study29` 
 - El 24 de diciembre el mercado de divisas cerró temprano y el bot nocturno lanzó muchos avisos justo antes del cierre,
   que no se podían cobrar. El 31 de diciembre pasará igual: esos días, ignora los avisos nocturnos de divisas.
 - Eso no daña las pruebas finales de enero (lo comprobé en su código).
+- No abrí ningún resultado sellado. Solo demo; no operes con dinero real.
+
+## 2026-12-26 — sesión local (con Fredy: «como vamos»): registro diario más firme y correcciones a lo escrito el 25
+
+**Desde anoche:** todo en verde en GitHub (d1c7e3a arregló las pruebas en rojo de 120e254); registro con 61 días en las
+12 carpetas, sin días perdidos; libro de OKX completo; cola sin [pendientes]; la rutina de hoy, integrada.
+
+**Los dos revisores de anoche (el del código quedó a medias al apagar el PC y hoy terminó):**
+- *Documentación:* 9 imprecisiones en lo escrito el 25. La mayor: «sin errores de criterio». El juez había confirmado
+  dos fallos en la muestra del 43 (su tope y cómo se contaba su final) que podían cambiar su veredicto; ya estaban
+  corregidos con una precisión fechada antes del código, pero el resumen no lo decía, y a Fredy se le dijo lo contrario.
+  Corregidas todas en su sitio; lo del protocolo, con una aclaración fechada en docs/01 (fd422a4).
+- *Código:* el lector de zips dejaba escapar algunos daños con otros tipos de error, y un archivo cortado de Bybit o de
+  Gate todavía detenía TODO el registro diario.
+
+**Lo que salió al arreglarlo (docs/04, ítem 76):** un error de la API de OKX llega como una respuesta normal sin velas,
+y el registro lo habría escrito como un rato, o un día, sin señales. Ahora cada carpeta falla por su cuenta, lo bueno se
+guarda, lo inesperado pone la corrida en rojo después de guardar y ni un error de OKX ni un archivo de Bybit sin
+operaciones se escriben como un día sin señales.
+
+**¿Pasó alguna vez? No, en todo lo que se puede comprobar.** Cruce de carpetas, solo con hora, lado y probabilidad
+(nunca resultados): las 5 851 señales que se pueden comparar con las que el gran bot recalcula con sus propias consultas
+a OKX (el 68 % de las 8 628 de esas ocho carpetas) coinciden una por una en los 61 días. `gran15` tiene todas sus
+ventanas y a `gran5` solo le faltan las 2 del 2026-12-13 ya anotadas. Queda como comando: `tbot registro cruce`. No
+revisa `nocturna`, que solo está vacía los viernes, sábados y domingos, siempre.
+
+**Otro hallazgo: OKX no borra los resultados de sus contratos viejos, les borra el nombre (docs/04, ítem 77; nota común
+10 de docs/01, c7f72cb, subida antes que el código).** La lista pública guarda 35 días de contratos vencidos con su
+resultado, pero a los pocos días deja vacío el nombre, y el registro los buscaba por el nombre. Por eso los primeros
+días (2026-10-26 a 2026-11-09, según la carpeta) y 6 señales sueltas llevan la etiqueta reconstruida (97,8–100 % igual a
+la oficial en el desarrollo). Ahora se buscan por la hora de vencimiento; lo ya escrito no se toca. Un día que se
+registre tarde tendrá su resultado oficial hasta 35 días después.
+
+**Revisión independiente (3 revisores y 3 verificadores escépticos; nada grave).** 16 hallazgos en la documentación, 7
+en el código y 8 en el cruce y sus pruebas, todos arreglados o anotados. Los tres que importan:
+- **El sello se abría solo** (docs/04, ítem 78; nota común 11, 408517a): desde el 2027-01-19, `tbot registro resumen`
+  habría mostrado los aciertos sin pedirlo, también cada mañana en GitHub, con varias muestras aún abiertas. Ahora solo
+  se ven con `--abrir`, y queda anotado.
+- **Gate podía costar un día del blitz** (ítem 79; misma nota), aunque solo sirve para el precio reconstruido de IQ
+  Option. A los 10 días se registra sin ese dato.
+- **Un día a medias se escribía para siempre** (ítem 80; nota común 12, 8af0e47): si Binance publicaba medio día, se
+  guardaba medio día, sin aviso. Ahora espera y, a los 10 días, se registra con lo que haya. De paso, un archivo de otro
+  día que no se publique nunca ya no cuesta un día bueno.
+
+Antes de subir, otro revisor comparó el código y los textos con la nota 12: dos casos límite del código (un día sin
+ningún minuto completo y un índice de OKX vacío) y varias frases imprecisas, todo corregido.
+
+**Comprobaciones:** un día de desarrollo (2026-10-20) registrado con el código viejo y con el final en 11 carpetas:
+idéntico byte a byte. 36 000 archivos dañados al azar: todo lo que pasó como datos era idéntico al original. Más de 200
+errores sembrados a propósito en el código nuevo: 11 pasaban sin que las pruebas los vieran; con las añadidas, ninguno.
+
+**Plan del 2027-01-19:** revisado; las 24 órdenes las pone la rutina ese día (docs/10).
+
+**Para Fredy**
+- Todo lo automático va bien: 61 de 61 días guardados. Busqué huecos escondidos donde se puede comprobar: solo falta un
+  momento (el 12 de diciembre a las 9:25 p. m., en Bitcoin y en Ethereum), que ya estaba anotado.
+- Corrección: el 25 te dije que no había errores en cómo se juzgan los resultados. Sí había dos fallos en un estudio (el
+  43: las señales de Bitcoin de 1 minuto juzgadas con el precio promedio de tres bolsas) que podían cambiar su
+  resultado. Ya estaban arreglados, pero debí decírtelo así.
+- Hoy arreglé otro punto débil: un solo archivo malo de una bolsa podía dejar sin guardar todo un día, y uno a medias se
+  habría guardado como si estuviera completo. Ahora solo espera lo que necesita ese archivo y se vuelve a intentar cada
+  día. Si llegó a medias, a los 10 días se guarda con lo que haya; si nunca llega bien, esa parte del día se da por
+  perdida a los 14. No ha pasado nunca.
+- Los aciertos se habrían empezado a mostrar solos el 19 de enero, antes de terminar algunas pruebas. Ahora solo se ven
+  si tú decides abrirlos.
 - No abrí ningún resultado sellado. Solo demo; no operes con dinero real.

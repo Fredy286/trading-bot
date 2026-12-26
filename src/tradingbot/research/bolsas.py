@@ -46,9 +46,13 @@ def _bybit(s, name, a, b):
 
 
 def _okx(s, name, a, b):
-    r = _get(s, "https://www.okx.com/api/v5/market/history-candles",
-             {"instId": name, "bar": "1m", "after": _ms(b) + 1, "before": _ms(a) - 1, "limit": 100})
-    return [(int(x[0]), float(x[4])) for x in r["data"]]
+    for intento in range(6):  # un error de OKX llega con 200, code ≠ "0" y «data» vacío: no es que falten minutos
+        r = _get(s, "https://www.okx.com/api/v5/market/history-candles",
+                 {"instId": name, "bar": "1m", "after": _ms(b) + 1, "before": _ms(a) - 1, "limit": 100})
+        if r.get("code") == "0" and "data" in r:
+            return [(int(x[0]), float(x[4])) for x in r["data"]]
+        time.sleep(2 * (intento + 1))
+    raise RuntimeError(f"OKX no respondió bien: {r.get('code')} {r.get('msg')}")
 
 
 PAGE = {"binance": (_binance, 1000, 0.05), "bybit": (_bybit, 1000, 0.1), "okx": (_okx, 100, 0.11)}

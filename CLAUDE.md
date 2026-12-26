@@ -202,8 +202,9 @@ Fase 2 y bajo condiciones estrictas, ejecutar automáticamente.
      tiene libres las noches desde las 21:00 Bogotá):**
      - **Registro diario** (`.github/workflows/registro_diario.yml`, 06:40 UTC): `tbot registro pendientes` califica
        solo las señales del día anterior de BTC H16b (Binance) y de la reversión nocturna (Deriv, variantes actual y
-       fuerte) → `results/registro/`. Aciertos SELLADOS hasta el 2027-01-19 (`tbot registro resumen`; `--abrir` rompe
-       el sello y queda anotado). Deriv: máx. 1 000 ticks por petición y límite de velocidad (se reintenta).
+       fuerte) → `results/registro/`. Aciertos SELLADOS (`tbot registro resumen` da solo conteos, también después del
+       2027-01-19; `--abrir` rompe el sello y queda anotado). Deriv: máx. 1 000 ticks por petición y límite de
+       velocidad (se reintenta).
      - **Investigación diaria en la nube:** rutina «Investigación diaria autónoma — bot de trading»
        (trig_01SHKUXWuUNMpszfj8qXRAJQ, 12:00 UTC = 7:00 Bogotá, Opus 5.5, sin conectores): investiga, pre-registra,
        programa, ejecuta (o deja en `config/cola_estudios.txt`), documenta en docs/09 y hace push a la rama.
@@ -289,7 +290,8 @@ Fase 2 y bajo condiciones estrictas, ejecutar automáticamente.
      - Costo: se compra antes de la ventana a ~0,52 + comisión del tomador 0,045·P·(1−P) → equilibrio 53,1 %.
      - Aviso anticipado (s 50): ETH 55,9 % [54,9 %], 25,5/día; BTC 56,5 % [55,1 %], 11,5/día; 13/14 meses.
      - La etiqueta reconstruida coincidió 98–100 % con el resultado oficial de OKX. API pública sin cuenta: series,
-       libro, resultados (OKX guarda pocos días de contratos vencidos).
+       libro, resultados (OKX lista 35 días de contratos vencidos, pero a los pocos días les borra el nombre: se
+       buscan por su hora de vencimiento, ítem 77).
      - **Estudio 55** (confirmación, 2026-10-26 → 2027-01-18) pre-registrado (1067c6f). Modelos congelados en
        config/senal_okx5_{eth,btc}.json.
      - Modo SIN dinero: `scripts/iniciar_okx.sh --eth --btc --telegram` (panel /okx). Registro diario `okx_eth`/`okx_btc`.
@@ -408,7 +410,8 @@ Fase 2 y bajo condiciones estrictas, ejecutar automáticamente.
      probabilidades bit a bit); `tests/test_huella_modelos_congelados.py` avisa si una versión las cambia (docs/04, ítem 73).
    - **Revisión independiente del 2026-12-25 (sesión local; docs/04, ítem 74; nota común 9 de docs/01):** 8
      verificadores (707 errores sembrados) y un juez revisaron los evaluadores de la rutina (12, 14, 15, H16a, 40, 43,
-     44/46 y 68): sin errores de criterio. Precisiones fechadas ANTES del código (9f152b0, c51d97b):
+     44/46 y 68): sin errores en hipótesis, α, umbrales ni pruebas; sí dos fallos en la muestra del 43 (tope y final)
+     que podían cambiar su veredicto. Precisiones fechadas ANTES del código (9f152b0, c51d97b):
      - horario de IQ con huella SHA-256 (`horario_iq.HUELLA_CONGELADA`); si Fredy lo confirma antes del 2027-01-12, el
        mismo commit fechado cambia el archivo y la huella;
      - 43: tope en la vela del 2027-04-26 (antes, 2027-07-18) y final contado con operaciones con precio compuesto;
@@ -416,8 +419,27 @@ Fase 2 y bajo condiciones estrictas, ejecutar automáticamente.
      - 40: reintentos de los días vacíos de Deriv.
      `tests/test_huella_configs_congeladas.py` fija el SHA-256 de `config/gran_bot_*.json` y `config/senal_*.json`.
      Regla 6 de docs/10 y lección 23 (datos que faltan: reintentos y tope; entradas congeladas con huella).
-     Revisión final: `data.binance.velas_del_zip` (zip o CSV de Binance cortado nunca pasa como datos: 12, 14, 15, H16a
-     y 43 esperan; el registro diario lo deja pendiente sin detenerse) y huella de `config/research.toml`.
+     Revisión final: `data.binance.velas_del_zip` (zip o CSV de Binance cortado nunca pasa como datos: 12, 14, 15 y 43
+     esperan; H16a, hasta el 2027-02-02) y huella de `config/research.toml`.
+   - **Registro diario más firme (2026-12-26, sesión local; docs/04, ítem 76; aclaración del 43 en docs/01, fd422a4):**
+     - cada carpeta falla por su cuenta: un archivo dañado (Binance, Bybit, Gate) o un fallo de red queda pendiente; un
+       error inesperado también, con la traza: `tbot registro pendientes` da 1 y GitHub queda en rojo DESPUÉS de
+       guardar;
+     - una respuesta sin datos (error de OKX con HTTP 200, Bybit con solo la cabecera) ya no se escribe como un día sin
+       señales; el 43 la espera (3);
+     - **un día a medias espera** (menos de 1 397 de 1 440 minutos con todos los datos, o la lista de resultados de OKX
+       con error) y a los 10 días se registra con lo que haya, con `::warning::`; también si falta un archivo de los
+       días anteriores o está dañado uno del siguiente (ítem 80; nota común 12 de docs/01, 8af0e47). Pruebas:
+       `tests/test_dia_a_medias.py`;
+     - `tbot registro cruce` (0/1/2): las señales de cada carpeta frente a las que recalcula el gran bot, sin mirar
+       resultados (no revisa `nocturna`). El 2026-12-26: 5 851 señales comparables de 8 628, todas iguales. Los
+       sábados y el 2027-01-19 antes de la cola;
+     - los resultados oficiales de OKX se buscan por la hora de vencimiento, no por el nombre, que OKX borra (ítem 77;
+       nota común 10 de docs/01, c7f72cb); lo ya escrito no se toca;
+     - **el sello ya no se abre solo el 2027-01-19** (ítem 78; nota común 11 de docs/01, 408517a): `tbot registro
+       resumen` da solo conteos siempre; los aciertos, con `--abrir` (queda anotado). La rutina y GitHub nunca lo usan;
+     - Gate dañado o sin responder 10 días: el blitz se registra sin `resultado_iq` (ítem 79);
+     - el plan del 2027-01-19 (docs/10, 24 órdenes) está revisado: las pone la rutina ese día, sin esperar a Fredy.
    - **Pendientes:** auditor de señales de terceros y gestión/diario para la demo.
 
 ## Cómo trabajar aquí

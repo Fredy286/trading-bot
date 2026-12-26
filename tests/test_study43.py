@@ -523,6 +523,31 @@ def test_cargador_real_okx_vacio_es_no_publicado(monkeypatch):
         s43.cargador_real("coinbase", d)
 
 
+@pytest.mark.parametrize("bolsa,dice", [
+    ("bybit cabecera", "EmptyDataError: Bybit BTCUSDT 2026-11-01: el archivo no trae ninguna operación"),
+    ("bybit cortado", "EOFError: "), ("bybit pagina", "BadGzipFile: "),
+    ("okx error", "RuntimeError: OKX no respondió bien: 50001 Service unavailable")])
+@pytest.mark.parametrize("hoy", ["2026-11-05", "2027-01-20"])  # con el día reciente y con el día viejo (más de 14 días)
+def test_con_los_lectores_reales_una_respuesta_mala_espera(tmp_path, monkeypatch, pausas, bolsa, dice, hoy):
+    """Aclaración del 2026-12-26: un archivo de Bybit sin operaciones pasaba como un día con datos, y un error de la API
+    de OKX (HTTP 200, código ≠ «0», sin velas), como un día sin velas. Los dos esperan (3), como un fallo de red."""
+    import gzip
+
+    from tradingbot.research import bolsas
+
+    gz = gzip.compress(b"id,timestamp,price,volume,side,rpi\n")
+    raw = {"cabecera": gz, "cortado": gz[:-12], "pagina": b"<html>"}.get(bolsa.split()[1])
+    monkeypatch.setattr("tradingbot.data.http.get_bytes", lambda *_a, **_k: raw)
+    monkeypatch.setattr(bolsas, "_get", lambda *_a: {"code": "50001", "msg": "Service unavailable", "data": []})
+    monkeypatch.setattr(bolsas.time, "sleep", lambda _s: None)
+    monkeypatch.setattr(s43, "CACHE", tmp_path)
+    with pytest.raises(SinEvaluar) as ex:
+        s43._dia(bolsa.split()[0], pd.Timestamp("2026-11-01", tz="UTC"), pd.Timestamp(hoy, tz="UTC"), s43.cargador_real)
+    assert ex.value.code == 3 and pausas == [] and not list(tmp_path.rglob("*.parquet"))
+    assert str(ex.value).startswith(f"::error::Estudio 43: falló la descarga de {bolsa.split()[0]} del 2026-11-01 ("
+                                    + dice)
+
+
 def test_velas_sin_compuesto_amplian_la_muestra(tmp_path):
     """Precisión del 2026-12-25: el fin se cuenta con OPERACIONES (con precio compuesto). 340 señales con 41 sin
     compuesto son 299 operaciones: ya no se escribe «SIN DATOS SUFICIENTES» con la base, se espera al 2027-01-19 y,

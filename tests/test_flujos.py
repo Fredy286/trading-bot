@@ -184,6 +184,39 @@ def test_el_paso_de_dias_perdidos_distingue_el_atraso_del_fallo(tmp_path, codigo
     assert salida.read_text(encoding="utf-8") == ("fallo=1\n" if fallo else "")
 
 
+def _condiciones(flujo: str) -> dict[str, str | None]:
+    """{paso con nombre: su «if», o None} en el orden del flujo (sin yaml, que no es dependencia)."""
+    out, nombre = {}, None
+    for linea in (FLUJOS / flujo).read_text(encoding="utf-8").splitlines():
+        if linea.startswith("      - "):  # empieza un paso
+            nombre, si = None, None
+        clave, _, valor = linea.lstrip(" -").partition(": ")
+        if linea.startswith(("      - ", "        ")) and not linea.startswith("         "):
+            if clave == "if":
+                si = valor.strip()
+            elif clave == "name":
+                nombre = valor.strip()
+            if nombre:
+                out[nombre] = si
+    return out
+
+
+def test_registro_diario_guarda_lo_registrado_aunque_falle_una_carpeta():
+    """`tbot registro pendientes` termina con 1 si una carpeta tuvo un error inesperado: la corrida queda en rojo, pero
+    los pasos siguientes corren igual y lo demás se guarda (docs/04, ítem 76). Sin «if», GitHub los saltaba todos."""
+    si = _condiciones("registro_diario.yml")
+    assert list(si) == ["Registrar los días completos que falten (desde el 2026-10-26)",
+                        "Conteos (los aciertos siguen sellados)", "Auditoría prospectiva de canales (Estudio 32)",
+                        "Días perdidos (regla mecánica; solo nombres de archivo)", "Guardar en la rama",
+                        "¿Falló la revisión de días perdidos?"]
+    assert list(si.values()) == [None, "${{ !cancelled() }}", "${{ !cancelled() }}", "${{ !cancelled() }}",
+                                 "${{ always() }}", "steps.perdidos.outputs.fallo == '1'"]
+    texto = (FLUJOS / "registro_diario.yml").read_text(encoding="utf-8")
+    assert "continue-on-error" not in texto  # el error del registro sí pone la corrida en rojo
+    assert "        run: tbot registro pendientes\n" in texto  # sin «|| true» ni «|| echo»
+    assert "        run: tbot registro resumen\n" in texto and "--abrir" not in texto  # GitHub nunca abre el sello
+
+
 def test_registro_diario_toma_la_punta_de_la_rama_y_termina_en_rojo_si_fallo():
     texto = (FLUJOS / "registro_diario.yml").read_text(encoding="utf-8")
     checkout = texto.index("- uses: actions/checkout@v4")

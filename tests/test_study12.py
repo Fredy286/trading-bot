@@ -740,13 +740,16 @@ def test_zip_con_flujo_deflate_danado_espera_con_error_visible(tmp_path, monkeyp
     monkeypatch.setattr(s12, "get_bytes", lambda _s, url, timeout=30: malo)
     with pytest.raises(SinEvaluar) as e:
         s12.cargar_1m(DESPUES, cache=tmp_path, session=object())
-    assert e.value.code == 3 and isinstance(e.value.__cause__, zlib.error)
-    assert str(e.value).startswith(f"::error::Estudio 12: falló la descarga de BTCUSDT 1m 2025-09 (error: "
-                                   f"{e.value.__cause__}); ")
+    causa = e.value.__cause__  # el zip dañado, con su dirección; debajo, el error de zlib
+    assert e.value.code == 3 and isinstance(causa, zipfile.BadZipFile) and isinstance(causa.__cause__, zlib.error)
+    assert str(e.value).startswith(f"::error::Estudio 12: falló la descarga de BTCUSDT 1m 2025-09 (BadZipFile: "
+                                   f"{causa}); ")
     with pytest.raises(SinEvaluar) as e:
         s12.cargar_1s(cache=tmp_path, session=object())
-    assert e.value.code == 3 and isinstance(e.value.__cause__, zlib.error)
-    assert str(e.value).startswith("::error::Estudio 12: falló la descarga de BTCUSDT 1s 2026-11 (error: ")
+    causa = e.value.__cause__  # el zip dañado, con su dirección; debajo, el error de zlib
+    assert e.value.code == 3 and isinstance(causa, zipfile.BadZipFile) and isinstance(causa.__cause__, zlib.error)
+    assert str(e.value).startswith(f"::error::Estudio 12: falló la descarga de BTCUSDT 1s 2026-11 (BadZipFile: "
+                                   f"{causa}); ")
     assert not list(tmp_path.rglob("*.parquet"))  # nada queda en la caché
 
 
@@ -828,7 +831,9 @@ def test_cli_con_zip_danado_sale_con_3_y_anota_el_error_al_inicio_de_la_linea(tm
     malo = _zip_deflate_danado()
     monkeypatch.setattr(s12, "get_bytes", lambda _s, url, timeout=30: malo)
     assert cli.main(["research", "study12"]) == 3 and not (tmp_path / "c.json").exists()
-    assert capsys.readouterr().out.startswith("::error::Estudio 12: falló la descarga de BTCUSDT 1m 2025-09 (error: ")
+    assert capsys.readouterr().out.startswith(
+        "::error::Estudio 12: falló la descarga de BTCUSDT 1m 2025-09 (BadZipFile: https://data.binance.vision/data/"
+        "spot/monthly/klines/BTCUSDT/1m/BTCUSDT-1m-2025-09.zip: el zip está dañado (error: ")
 
 
 def test_informe_guarda_las_versiones_de_python_y_de_las_librerias(tmp_path, monkeypatch):

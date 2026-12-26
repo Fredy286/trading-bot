@@ -1062,10 +1062,24 @@ def cmd_registro(a) -> int:
             return 2
         print(texto)
         return codigo
-    if a.accion == "pendientes":
-        registro.run_pending(a.desde)
-    elif a.accion == "dia":
-        registro.run_day(a.fecha)
+    if a.accion == "cruce":
+        try:
+            texto, codigo = registro.cruce()
+        except Exception as exc:  # 2 = la revisión falló, distinto del 1 (alguna señal no coincide)
+            import traceback
+
+            traceback.print_exc()
+            print(f"::error::Cruce del registro: la revisión falló ({type(exc).__name__}: {' '.join(str(exc).split())}).")
+            return 2
+        print(texto)
+        return codigo
+    if a.accion in ("pendientes", "dia"):
+        estados = registro.run_pending(a.desde) if a.accion == "pendientes" else {a.fecha: registro.run_day(a.fecha)}
+        fallos = registro.inesperados(estados)
+        if fallos:  # lo demás ya quedó registrado; 1 = GitHub guarda igual y termina en rojo (2026-12-26)
+            print(f"::error::Registro diario: {registro.INESPERADO} en {', '.join(fallos)} (ver arriba); lo demás "
+                  "siguió su curso. Repararlo: a los 14 días la regla mecánica declara perdido un día sin archivo.")
+            return 1
     else:
         print(_json.dumps(registro.resumen(abrir=a.abrir), indent=2, ensure_ascii=False))
     return 0
@@ -1709,13 +1723,15 @@ def build_parser() -> argparse.ArgumentParser:
     x.set_defaults(func=cmd_canales)
 
     x = sub.add_parser("registro", help="registro diario automático de señales y resultados (sin intervención)")
-    x.add_argument("accion", choices=["pendientes", "dia", "resumen", "faltantes"],
+    x.add_argument("accion", choices=["pendientes", "dia", "resumen", "faltantes", "cruce"],
                    help="faltantes: días sin archivo en cada carpeta (solo nombres; código 1 si alguno lleva más de 3 "
-                        "días de atraso; 2 si la revisión falló)")
+                        "días de atraso; 2 si la revisión falló). cruce: ¿las señales de cada carpeta coinciden con "
+                        "las que recalculó el gran bot? (nunca mira resultados; código 1 si alguna falta, sobra o "
+                        "cambia)")
     x.add_argument("--desde", default="2026-10-26", help="pendientes: primer día a registrar")
     x.add_argument("--fecha", help="dia: AAAA-MM-DD (UTC)")
     x.add_argument("--abrir", action="store_true",
-                   help="resumen: mostrar aciertos antes del 2027-01-19 (rompe el sello; queda anotado)")
+                   help="resumen: mostrar los aciertos (rompe el sello, sea cual sea la fecha; queda anotado)")
     x.add_argument("--declarar", action="store_true",
                    help="faltantes: anotar en perdidos.txt los días que siguen sin archivo 14 días después de terminar "
                         "(regla mecánica; solo lo usa el registro diario)")

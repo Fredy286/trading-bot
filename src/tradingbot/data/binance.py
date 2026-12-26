@@ -62,21 +62,32 @@ def parse_klines_csv(raw_csv: bytes, inst: Instrument) -> pd.DataFrame:
     return canon
 
 
-# Un archivo cortado o dañado de data.binance.vision (revisión del 2026-12-25; docs/04, ítem 74). Los evaluadores lo
-# tratan como un fallo de red (espera, 3) y el registro diario lo deja pendiente para el día siguiente.
+# Un archivo cortado o dañado de data.binance.vision (revisión del 2026-12-25; docs/04, ítem 74). Es como un fallo de
+# red: 12, 14, 15 y 43 esperan (3); H16a, hasta el 2027-02-02; 19 y 72 dan error (1); el registro diario lo deja
+# pendiente.
 ARCHIVO_CORTADO = (zipfile.BadZipFile, zlib.error, pd.errors.EmptyDataError, pd.errors.ParserError)
 
 
 def velas_del_zip(raw: bytes, url: str, lector) -> pd.DataFrame:
     """Velas de un zip de data.binance.vision leídas con `lector` (`study3._read_klines` o `study16._read_sec`). Un
-    archivo cortado nunca pasa como datos: un zip sin archivos da `zipfile.BadZipFile`; un CSV vacío o sin ninguna vela,
-    `pd.errors.EmptyDataError`; un CSV ilegible (bytes que no son texto, un campo que no es un número) o con una fila
-    incompleta, `pd.errors.ParserError`; un flujo comprimido dañado, `zlib.error` o `BadZipFile` desde `zipfile`. Quien
-    llama decide si espera; aquí no se guarda nada en ninguna caché."""
-    with zipfile.ZipFile(io.BytesIO(raw)) as zf:
-        if not zf.namelist():
-            raise zipfile.BadZipFile(f"{url}: el zip no trae ningún archivo (archivo cortado)")
-        csv = zf.read(zf.namelist()[0])
+    archivo cortado al descargar nunca pasa como datos: un zip dañado o sin archivos da `zipfile.BadZipFile`; un CSV
+    vacío o sin ninguna vela, `pd.errors.EmptyDataError`; un CSV ilegible (bytes que no son texto, un campo que no es un
+    número) o con una fila incompleta, `pd.errors.ParserError`. El mensaje dice siempre qué archivo es. Quien llama
+    decide si espera; aquí no se guarda nada en ninguna caché. Lo que no se ve es un CSV mal hecho DENTRO de un zip sano
+    (cortado justo entre dos filas o en su último número, filas repetidas, una hora incompleta en la primera o la última
+    fila): la suma de control del zip descarta que pase al descargar, y unas velas que faltan al final son un hueco como
+    los que Binance ya trae."""
+    datos = io.BytesIO(raw)
+    try:
+        with zipfile.ZipFile(datos) as zf:
+            nombres = zf.namelist()
+            csv = zf.read(nombres[0]) if nombres else b""
+    except MemoryError:  # falta memoria: no es culpa del archivo
+        raise
+    except Exception as exc:  # según el byte dañado: BadZipFile, zlib.error, ValueError, RuntimeError…
+        raise zipfile.BadZipFile(f"{url}: el zip está dañado ({type(exc).__name__}: {exc}) (archivo cortado)") from exc
+    if not nombres:
+        raise zipfile.BadZipFile(f"{url}: el zip no trae ningún archivo (archivo cortado)")
     if not csv or csv.isspace():  # sin esto, los lectores fallan con IndexError (un error que no espera)
         raise pd.errors.EmptyDataError(f"{url}: el CSV dentro del zip está vacío (archivo cortado)")
     try:

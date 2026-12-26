@@ -11,7 +11,7 @@ Qué graba (API pública, sin cuenta; no envía órdenes):
 - contratos de 15 min: en los segundos 120, 300, 480, 660 y 840, y 15 s antes del vencimiento (885);
 - en cada foto: 3 niveles de compra y venta de «Al alza» y el precio del índice de OKX en ese momento;
 - cada 5 min, los resultados oficiales de los contratos ya vencidos (partida, liquidación y resultado), porque OKX
-  los guarda pocos días.
+  los lista solo unas 5 semanas y a los pocos días les borra el nombre (docs/04, ítem 77).
 
 Corre en paralelo con el grabador del Estudio 56 (`okx_libro.py`) en el mismo flujo de GitHub, con archivos aparte en
 `results/okx_dentro/`. Si falla, no afecta a aquel.

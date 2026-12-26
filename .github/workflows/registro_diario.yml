@@ -3,8 +3,8 @@ name: Registro diario de señales
 # Prueba hacia adelante sin intervención del usuario (src/tradingbot/live/registro.py): cada mañana registra las
 # señales del día anterior de las estrategias congeladas (BTC 1 min H16b con Binance; reversión nocturna en divisas
 # con Deriv; blitz de BTC de IQ Option con Binance, Bybit, OKX y Gate) y su resultado, y audita las señales capturadas de
-# los canales vigilados (Estudio 32). No envía órdenes. Los aciertos quedan sellados hasta el 2027-01-19 (Estudios 16, 21,
-# 29, 44 y 46).
+# los canales vigilados (Estudio 32). No envía órdenes. Los aciertos quedan sellados: aquí solo se ven conteos, también
+# después del 2027-01-19 (docs/01, nota común 11).
 
 on:
   schedule:
@@ -36,13 +36,20 @@ jobs:
           cache: pip
       - run: pip install -e .
       - name: Registrar los días completos que falten (desde el 2026-10-26)
+        # Código 1 = error inesperado en alguna carpeta: las demás ya quedaron registradas. La corrida termina en rojo,
+        # pero los pasos siguientes corren igual («if») y «Guardar» sube lo que se registró. Antes, un archivo dañado de
+        # Bybit o cualquier error del programa detenía el paso: mientras durara, no se guardaba nada de ninguna carpeta
+        # (docs/04, ítem 76).
         run: tbot registro pendientes
       - name: Conteos (los aciertos siguen sellados)
+        if: ${{ !cancelled() }}
         run: tbot registro resumen
       - name: Auditoría prospectiva de canales (Estudio 32)
+        if: ${{ !cancelled() }}
         run: tbot canales auditar || echo "Auditoría de canales con fallos (se reintenta mañana)"
       - name: Días perdidos (regla mecánica; solo nombres de archivo)
         id: perdidos
+        if: ${{ !cancelled() }}
         # Anota en perdidos.txt de cada carpeta los días que siguen sin archivo 14 días después de terminar, sin mirar la
         # causa ni resultados (docs/10, «días perdidos»; revisión del 2026-12-08). Nadie más escribe esos archivos.
         # Código 1 = algún día lleva más de 3 días de atraso: aviso. Otro código = la revisión falló (p. ej., un
@@ -61,6 +68,9 @@ jobs:
                echo "fallo=1" >> "$GITHUB_OUTPUT" ;;
           esac
       - name: Guardar en la rama
+        # También si GitHub corta la corrida por tiempo: cada día del registro (.jsonl) se escribe entero o no se
+        # escribe
+        if: ${{ always() }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

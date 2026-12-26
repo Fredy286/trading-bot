@@ -9,7 +9,7 @@ Opiniones, todas con información hasta el segundo 49 de la vela de decisión:
 `congelar()` ajusta UNA vez el metamodelo con todo el desarrollo del Estudio 63 (2025-09-01 → 2026-10-25).
 `gran5_day()` calcula, para un día, las seis opiniones en cada minuto de decisión de 5 min, la probabilidad del gran bot,
 la de la base (opinión propia) y el resultado (oficial de OKX si se tiene; si no, el reconstruido del Estudio 54). El
-registro diario lo guarda en `results/registro/gran5/` (sellado hasta el 2027-01-19).
+registro diario lo guarda en `results/registro/gran5/` (sellado; docs/01, nota común 11).
 """
 
 from __future__ import annotations
@@ -110,12 +110,12 @@ _VEN = {"BTCUSDT": "blitz", "ETHUSDT": "blitz_eth", "SOLUSDT": "blitz_sol"}
 def _datos_moneda(day: pd.Timestamp, symbol: str, cache: Path):
     from ..research.study3 import spot_bars
     from ..research.study16 import minute_table
-    from .anticipada import download_daily
+    from .registro import velas, velas_1m
 
     d1 = day + pd.Timedelta(days=1)
     bin_cache = Path(cache) / _SUB[symbol] if _SUB[symbol] else Path(cache)
-    m1 = download_daily("1m", f"{day - pd.Timedelta(days=3):%Y-%m-%d}", f"{d1:%Y-%m-%d}", bin_cache, symbol)
-    sec = download_daily("1s", f"{day:%Y-%m-%d}", f"{d1:%Y-%m-%d}", bin_cache, symbol)
+    m1 = velas_1m(day, bin_cache, symbol)
+    sec = velas("1s", day, bin_cache, symbol)
     bars = spot_bars(m1[~m1.index.duplicated(keep="last")].sort_index())
     tab = minute_table(sec, pd.date_range(day, d1, freq="min", tz="UTC", inclusive="left")).reindex(bars.index)
     return bars, tab, sec, bin_cache
@@ -124,6 +124,8 @@ def _datos_moneda(day: pd.Timestamp, symbol: str, cache: Path):
 def _probas(bundle: dict, X: pd.DataFrame, filas: np.ndarray, index: pd.DatetimeIndex) -> pd.Series:
     Xb = X[bundle["features"]]
     ok = filas & Xb.notna().all(axis=1).to_numpy()
+    if not ok.any():  # ni un minuto completo: lo decide `_completas` (el día espera), no un error del modelo
+        return pd.Series(dtype=float, index=index[ok])
     p = bundle["calibrator"].transform(bundle["model"].predict_proba(Xb[ok].to_numpy())[:, 1])
     return pd.Series(p, index=index[ok])
 
@@ -136,7 +138,7 @@ def opiniones_dia(day: str, cache: Path | None = None, extra: bool = False) -> t
     from ..research.study41 import composite
     from ..research.study42 import comp_features
     from .anticipada import load_bundle
-    from .registro import CACHE, _maybe, bybit_closes, okx_closes
+    from .registro import CACHE, bybit_closes, con_plazo, okx_del_dia
 
     cache = Path(cache or CACHE)
     d0 = pd.Timestamp(day, tz="UTC")
@@ -149,9 +151,9 @@ def opiniones_dia(day: str, cache: Path | None = None, extra: bool = False) -> t
         prev = compute_features(bars).shift(1)
         vol = np.exp(prev["lvol60"])
         ven = cache / _VEN[symbol]
-        by = pd.concat([bybit_closes(d0 - pd.Timedelta(days=1), ven, symbol), bybit_closes(d0, ven, symbol),
-                        _maybe(bybit_closes, d1, ven, symbol)])
-        ok = okx_closes(d0 - pd.Timedelta(hours=2), d1, symbol)
+        by = pd.concat([con_plazo(d0, bybit_closes, d0 - pd.Timedelta(days=1), ven, symbol),
+                        bybit_closes(d0, ven, symbol), con_plazo(d0, bybit_closes, d1, ven, symbol, opcional=True)])
+        ok = okx_del_dia(d0, d1, symbol)
         comp = composite({"binance": bars["c"], "bybit": by[~by.index.duplicated()], "okx": ok[~ok.index.duplicated()]})
         X = pd.concat([prev[FEATURES], partial_features(tab, bars["o"], vol, 50),
                        comp_features(comp, bars["c"], vol, bars.index)], axis=1)
@@ -200,30 +202,27 @@ def resultados_dia(day: str, crudos: dict, filas_t: pd.DatetimeIndex, cache: Pat
                    dur: int = 5) -> dict[str, tuple[int, str]]:
     """Resultado de cada contrato de 5 o 15 min de ETH y BTC del día: oficial (API de OKX o grabador) o reconstruido."""
     from ..research.study54 import SIMBOLOS, settle_labels
-    from .anticipada import download_daily
     from .okx_eventos import inst_id
-    from .registro import okx_index_closes, okx_resultados
+    from .registro import con_plazo, okx_index_closes, okx_resultados, siguiente
 
     d0 = pd.Timestamp(day, tz="UTC")
     d1 = d0 + pd.Timedelta(days=1)
     extra = pd.Timedelta(minutes=dur + 5)
     out = dict(oficiales_dentro(d0, d1))
     for m in MONEDAS:
-        try:
-            for inst, r in okx_resultados(m, d0, d1 + extra, dur=dur).items():
-                out.setdefault(inst, (1 if r["outcome"] == "1" else -1, "oficial"))
-        except Exception:  # noqa: BLE001 - la API de OKX a veces falla; queda el reconstruido
-            pass
-        faltan = [t for t in filas_t if inst_id(m, t + pd.Timedelta(minutes=1), dur) not in out]
+        inst = {t: inst_id(m, t + pd.Timedelta(minutes=1), dur) for t in filas_t}
+        if not set(inst.values()) <= set(out):  # lo que no tenga el grabador, de la lista de OKX
+            for i, r in okx_resultados(m, d0, d1 + extra, dur=dur).items():
+                out.setdefault(i, (1 if r["outcome"] == "1" else -1, "oficial"))
+        faltan = [t for t, i in inst.items() if i not in out]
         if not faltan:
             continue
         bars, sec, bin_cache = crudos[m][:3]
-        ix = okx_index_closes(SIMBOLOS[m]["indice"], d0 - pd.Timedelta(minutes=30), d1 + extra)
-        try:
-            nxt = download_daily("1s", f"{d1:%Y-%m-%d}", f"{d1 + pd.Timedelta(days=1):%Y-%m-%d}", bin_cache, m)
-            sec2 = pd.concat([sec, nxt[nxt.index < d1 + extra]])
-        except FileNotFoundError:
-            sec2 = sec
+        ix = con_plazo(d0, okx_index_closes, SIMBOLOS[m]["indice"], d0 - pd.Timedelta(minutes=30), d1 + extra,
+                       fallos=RuntimeError)
+        if ix is None:
+            continue
+        sec2 = pd.concat([sec, siguiente("1s", d0, dur + 5, bin_cache, m)])
         sec2 = sec2[~sec2.index.duplicated(keep="last")].sort_index()
         idx = pd.DatetimeIndex(faltan)
         y = settle_labels(idx, dur, ix, bars["c"], sec2.index, sec2["c"].to_numpy(float))
@@ -233,20 +232,30 @@ def resultados_dia(day: str, crudos: dict, filas_t: pd.DatetimeIndex, cache: Pat
     return out
 
 
+def _completas(op: pd.DataFrame, usadas: list[str], day: str) -> pd.DataFrame:
+    """Los minutos del día con todas las opiniones que usa ese gran bot; si son pocos, el día espera (nota común 12)."""
+    from .registro import exige_dia_entero
+
+    x = op[usadas].dropna()
+    exige_dia_entero(pd.Timestamp(day, tz="UTC"), len(x))
+    return x
+
+
 def gran5_day(day: str, cache: Path | None = None) -> list[dict]:
     from .registro import CACHE
 
     cache = Path(cache or CACHE)
     coef = json.loads(CONFIG.read_text(encoding="utf-8"))["coeficientes"]
     op, crudos = opiniones_dia(day, cache)
-    usadas = ["okx5_ETHUSDT", "okx5_BTCUSDT", "p20", "p42", "p51", "p53"]
-    grid = op.loc[((op.index.minute + 1) % 5) == 0, usadas].dropna()
+    x = _completas(op, ["okx5_ETHUSDT", "okx5_BTCUSDT", "p20", "p42", "p51", "p53"], day)
+    grid = x[((x.index.minute + 1) % 5) == 0]
     res = resultados_dia(day, crudos, grid.index, cache)
     return filas_dia(op, coef, res)
 
 
 # ----------------------------------------------------------------------------------------------- Estudios 68 y 69
 OPINIONES_BLITZ = ("propia", "p51", "p53", "p20", "e26_eth", "e26_sol", "e26_xrp", "e26_doge")  # Estudio 66
+USADAS_BLITZ = ["p42", "p51", "p53", "p20", "e26_eth", "e26_sol", "e26_xrp", "e26_doge"]  # `propia` es p42
 OPINIONES_15 = ("propia15", "otra15", "propia5", "otra5", "p20", "p42", "p51", "p53")  # Estudio 67
 CONFIG_BLITZ = Path("config/gran_bot_blitz.json")
 CONFIG_15 = Path("config/gran_bot_okx15.json")
@@ -369,8 +378,8 @@ def gran15_day(day: str, cache: Path | None = None) -> list[dict]:
     cache = Path(cache or CACHE)
     coef = json.loads(CONFIG_15.read_text(encoding="utf-8"))["coeficientes"]
     op, crudos = _opiniones_extra(day, cache)
-    usadas = ["okx15_ETHUSDT", "okx15_BTCUSDT", "okx5_ETHUSDT", "okx5_BTCUSDT", "p20", "p42", "p51", "p53"]
-    grid = op.loc[((op.index.minute + 1) % 15) == 0, usadas].dropna()
+    x = _completas(op, ["okx15_ETHUSDT", "okx15_BTCUSDT", "okx5_ETHUSDT", "okx5_BTCUSDT", "p20", "p42", "p51", "p53"], day)
+    grid = x[((x.index.minute + 1) % 15) == 0]
     res = resultados_dia(day, crudos, grid.index, cache, dur=15)
     return filas_15(op, coef, res)
 
@@ -379,12 +388,11 @@ def filas_blitz(op: pd.DataFrame, coef: dict, q: float, y3: pd.Series) -> list[d
     """Velas donde opera el gran bot del blitz o la base (p42), con su resultado del compuesto a 3 min (±1, 0 empate)."""
     from ..research.contracts import BinaryContract
 
-    usadas = ["p42", "p51", "p53", "p20", "e26_eth", "e26_sol", "e26_xrp", "e26_doge"]
-    d = op[usadas].dropna()
+    d = op[USADAS_BLITZ].dropna()
     contrato = BinaryContract(0.86, "refund")
     out = []
     for t, x in d.iterrows():
-        opin = {"propia": x["p42"], **{k: x[k] for k in usadas[1:]}}
+        opin = {"propia": x["p42"], **{k: x[k] for k in USADAS_BLITZ[1:]}}
         p_gran = _combinar_con(coef, opin, OPINIONES_BLITZ)
         ev = {k: float(contrato.ev(np.array([max(p, 1 - p)]), np.array([q]))[0]) for k, p in
               (("gran", p_gran), ("base", float(x["p42"])))}
@@ -402,27 +410,22 @@ def filas_blitz(op: pd.DataFrame, coef: dict, q: float, y3: pd.Series) -> list[d
 def granblitz_day(day: str, cache: Path | None = None) -> list[dict]:
     from ..research.study41 import composite
     from ..research.study42 import label3
-    from .anticipada import download_daily, load_bundle
+    from .anticipada import load_bundle
     from .blitz import MODELOS as BLITZ
-    from .registro import CACHE, _maybe, bybit_closes, okx_closes
+    from .registro import CACHE, okx_del_dia, siguiente
 
     cache = Path(cache or CACHE)
     cfg = json.loads(CONFIG_BLITZ.read_text(encoding="utf-8"))
     op, crudos = _opiniones_extra(day, cache)
+    _completas(op, USADAS_BLITZ, day)
     d0 = pd.Timestamp(day, tz="UTC")
     d1 = d0 + pd.Timedelta(days=1)
-    bars, sec, bin_cache, by, _ = crudos["BTCUSDT"]
-    bn = bars["c"]
-    try:  # el resultado de las últimas velas cierra en el día siguiente
-        m_next = download_daily("1m", f"{d1:%Y-%m-%d}", f"{d1 + pd.Timedelta(days=1):%Y-%m-%d}", bin_cache, "BTCUSDT")
-        bn = pd.concat([bn, m_next.loc[m_next.index < d1 + pd.Timedelta(minutes=6), "c"]])
-    except FileNotFoundError:
-        pass
+    bars, _, bin_cache, by, _ = crudos["BTCUSDT"]  # `by` ya trae el Bybit del día siguiente
+    sig = siguiente("1m", d0, 6, bin_cache, "BTCUSDT")  # donde cierra el resultado de las últimas velas
+    bn = bars["c"] if sig is None else pd.concat([bars["c"], sig["c"]])
     bn = bn[~bn.index.duplicated(keep="last")].sort_index()
-    ven = cache / _VEN["BTCUSDT"]
-    by2 = pd.concat([by, _maybe(bybit_closes, d1, ven, "BTCUSDT")])
-    ok2 = okx_closes(d0 - pd.Timedelta(hours=2), d1 + pd.Timedelta(minutes=5), "BTCUSDT")
-    comp = composite({"binance": bn, "bybit": by2[~by2.index.duplicated()], "okx": ok2[~ok2.index.duplicated()]})
+    ok2 = okx_del_dia(d0, d1 + pd.Timedelta(minutes=5), "BTCUSDT")
+    comp = composite({"binance": bn, "bybit": by[~by.index.duplicated()], "okx": ok2[~ok2.index.duplicated()]})
     idx = op.index
     y3 = pd.Series(label3(comp, idx), index=idx)
     q = float(load_bundle(*BLITZ["BTCUSDT"])["q"])

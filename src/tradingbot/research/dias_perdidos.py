@@ -5,7 +5,7 @@ del registro (`results/registro/<carpeta>/AAAA-MM-DD.jsonl`) sigue sin existir 1
 registro diario lo declara PERDIDO con una línea «AAAA-MM-DD  # …; declarado el AAAA-MM-DD por el registro diario» en
 el archivo `perdidos.txt` de esa misma carpeta (`declarar`, `tbot registro faltantes --declarar`). Es MECÁNICO: no
 mira la causa ni ningún resultado, solo si el archivo existe, y nadie escribe ese archivo a mano (así, después del
-2027-01-19, cuando los aciertos ya se publican, ninguna decisión humana puede mover el final de una muestra). Un día
+2027-01-19, cuando los aciertos ya se pueden mirar, ninguna decisión humana puede mover el final de una muestra). Un día
 perdido cuenta como registrado y sin señales: ya no bloquea la evaluación única ni la ampliación de la muestra, el
 informe del evaluador lo lista, el registro diario ya no lo registra aunque sus datos aparezcan después
 (`live/registro.run_day`) y, si aun así aparece su archivo (p. ej., escrito por una copia vieja del repositorio que no

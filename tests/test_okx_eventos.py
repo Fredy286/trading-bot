@@ -15,6 +15,35 @@ from tradingbot.research.study16 import PARTIAL
 from tradingbot.research.study42 import COMP
 
 
+@pytest.mark.parametrize("vence,dur,nombre", [
+    ("2026-12-21 01:05", 5, "BTC-UPDOWN-5MIN-261221-0900-0905"),  # nombres reales de la API pública de OKX
+    ("2026-12-24 00:00", 5, "BTC-UPDOWN-5MIN-261224-0755-0800"),
+    ("2026-12-23 16:00", 5, "BTC-UPDOWN-5MIN-261223-2355-0000"),  # medianoche en UTC+8: la fecha es la del inicio
+    ("2026-12-23 16:00", 15, "BTC-UPDOWN-15MIN-261223-2345-0000")])
+def test_el_nombre_de_un_contrato_sale_de_su_vencimiento(vence, dur, nombre):
+    from tradingbot.live.okx_eventos import inst_vencido
+
+    ms = int(pd.Timestamp(vence, tz="UTC").timestamp() * 1000)
+    assert inst_vencido("BTCUSDT", ms, dur) == inst_vencido("BTCUSDT", str(ms), dur) == nombre
+
+
+def test_el_modo_en_vivo_encuentra_el_resultado_de_un_contrato_sin_nombre(monkeypatch):
+    from tradingbot.live.okx_eventos import OkxEventos
+
+    def fila(vence, outcome, **mas):
+        return {"instId": "", "expTime": str(int(pd.Timestamp(vence, tz="UTC").timestamp() * 1000)), "outcome": outcome,
+                "floorStrike": "1.5", "settleValue": "2", **mas}
+
+    ev = OkxEventos()
+    monkeypatch.setattr(ev, "_get", lambda *_a, **_k: {"code": "0", "data": [
+        fila("2026-12-21 01:05", "1"), fila("2026-12-21 01:00", "2"), fila("2026-12-21 00:55", "1", settleValue="")]})
+    assert ev.resultado("BTCUSDT", "BTC-UPDOWN-5MIN-261221-0855-0900") == {
+        "outcome": "2", "partida": 1.5, "liquidacion": 2.0}
+    assert ev.resultado("BTCUSDT", "BTC-UPDOWN-5MIN-261221-0850-0855") is None  # aún sin liquidar
+    assert ev.resultado("BTCUSDT", "BTC-UPDOWN-5MIN-261221-0905-0910") is None
+    assert ev.resultado("BTCUSDT", "BTC-UPDOWN-15MIN-261221-0850-0905", dur=15)["outcome"] == "1"
+
+
 def test_instrument_name_uses_utc_plus_8_like_okx():
     t = pd.Timestamp("2026-11-07 22:50", tz="UTC")
     assert ok.inst_id("ETHUSDT", t) == "ETH-UPDOWN-5MIN-261108-0650-0655"

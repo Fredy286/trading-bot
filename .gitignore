@@ -13,6 +13,8 @@ data/raw/
 data/processed/
 models/
 runtime/
+# Un día del registro a medio escribir (si GitHub corta la corrida, «Guardar» no debe subirlo)
+results/registro/**/*.tmp
 
 # Secretos
 .env

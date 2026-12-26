@@ -32,6 +32,10 @@ Segunda precisión de H16a del 2026-12-25 (docs/01, también ANTES de este cambi
 con 404 se vuelve a pedir 2 veces más (pausas de 10 y 30 s) antes de contarlo como sin publicar; con MÁS de 3 días de
 decisión sin publicar no se escribe nada y es error (código 1, «::error::» y la lista de días), al cuarto día y sin
 pedir más. Antes del plazo nada cambia: un 404 espera (3) sin reintentos.
+
+Nota común 12 (docs/01, 2026-12-26): como `btc_day` es el del registro, un día que Binance entregue a medias también
+hace esperar (3) hasta 10 días después de terminar, y un archivo de 1 min que no llegue nunca cuesta solo su día (y las
+primeras 4 horas del siguiente), no 4 días.
 """
 
 from __future__ import annotations

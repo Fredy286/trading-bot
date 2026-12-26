@@ -76,7 +76,8 @@ Lo detallado está en docs/01 (pre-registros y resultados), docs/06 (ideas de te
   - estudio y modo en vivo deben usar la MISMA función para juzgar gana/pierde/empate (ítem 51: con precios
     promediados, una regla de redondeo copiada cambiaba el empate).
   - una fuente secundaria no debe bloquear para siempre lo que no depende de ella (ítem 59: Gate no publicó el
-    2026-11-06 y el registro del blitz se quedó 8 días esperando; ahora espera 5 días y graba sin `resultado_iq`).
+    2026-11-06 y el registro del blitz se quedó 8 días esperando; ahora espera 5 días, o 10 si el archivo está dañado
+    o Gate no responde, y graba sin `resultado_iq`; ítem 79).
     En la revisión de los sábados, comparar el número de días de cada carpeta de `results/registro/`.
   - días festivos con cierre temprano (2026-12-24; se repetirá el 2026-12-31): Deriv dejó de cotizar divisas a las
     22:00 UTC y 38 de los 108 avisos nocturnos del día cayeron en los 10 min previos al cierre (22 sin resultado,
@@ -440,13 +441,16 @@ Estado hoy:
   6. Datos que faltan y entradas congeladas (2026-12-25; docs/04, ítem 74 y lección 23): toda regla que deje seguir a
      una evaluación sin un dato (un día sin publicar, una bolsa sin velas) lleva reintentos con pausa y un tope; con más
      faltantes que el tope no se escribe nada (código 3 o 1, según su nota). Un archivo de Binance cortado o dañado
-     nunca pasa como datos (`data.binance.velas_del_zip`): 12, 14, 15, H16a y 43 esperan (3), como con un fallo de red;
-     19 y 72 lo tratan como error (1), como cualquier fallo de descarga; el registro diario lo deja pendiente sin
-     detener el resto. Toda entrada congelada que no sea un modelo lleva su SHA-256 fijado: el horario de IQ en
-     `horario_iq.HUELLA_CONGELADA` (se lee con `cargar_congelado`), y los archivos del gran bot, los de las señales y
-     `config/research.toml` en `tests/test_huella_configs_congeladas.py`. Los parches de varios correctores se prueban
-     juntos con la batería completa antes de subir. Una prueba no fija el tipo ni el texto de un error de pandas, numpy
-     o scikit-learn: GitHub, la nube y el PC instalan versiones distintas (docs/04, ítem 75 y lección 24).
+     nunca pasa como datos (`data.binance.velas_del_zip`): 12, 14, 15 y 43 esperan (3), como con un fallo de red (H16a
+     también, hasta el 2027-02-02; después, error, 1); 19 y 72 lo tratan como error (1), como cualquier fallo de
+     descarga. En el registro diario, un archivo dañado de Binance, Bybit o Gate, o un error de OKX, queda pendiente sin
+     detener el resto, y ya no se escribe como un día sin señales un error de OKX ni un archivo de Bybit sin
+     operaciones (2026-12-26; docs/04, ítem 76 y lección 25). Toda entrada congelada que no sea un modelo lleva su
+     SHA-256 fijado: el horario de IQ en `horario_iq.HUELLA_CONGELADA` (se lee con `cargar_congelado`), y los archivos
+     del gran bot, los de las señales y `config/research.toml` en `tests/test_huella_configs_congeladas.py`. Los parches
+     de varios correctores se prueban juntos con la batería completa antes de subir. Una prueba no fija el tipo ni el
+     texto de un error de pandas, numpy o scikit-learn: GitHub, la nube y el PC instalan versiones distintas (docs/04,
+     ítem 75 y lección 24).
 - **Evaluadores: TODOS escritos (2026-12-22).** El último fue el 15 (`tbot research study15conf`: entrena una vez
   los dos GBM de BTC 1 min, con y sin el bloque de velas de 1 s, con velas ≤ 2026-10-25, y evalúa las decisiones del
   2026-10-26 al 2027-01-17 con velas de 1 min y de 1 s de Binance descargadas en GitHub; nota de procedimiento del
@@ -475,7 +479,11 @@ Navidad y Año Nuevo en medio): **evaluador del 14** (lunes 12-21), **evaluador 
 sobre H16a** (miércoles 12-23: congelar un modelo con datos ≤ 2026-10-25 o declararla no evaluada, con nota en docs/01).
 Si un día falla, el siguiente hábil; el margen es de 3 semanas. Sexta semana sin estudio nuevo de estrategia: no se fuerza.
 
-**Plan para el 2027-01-19 (martes) — borrador para revisar en la sesión local; nada se pone en la cola antes.**
+**Plan para el 2027-01-19 (martes) — revisado en la sesión local del 2026-12-25/26 (las 24 órdenes son válidas para la
+cola); nada se pone en la cola antes.** Las pone ese día la rutina de la nube, o la sesión local si llega primero; no
+hace falta esperar a Fredy (son evaluaciones ya pre-registradas). Antes, `tbot registro faltantes` y `tbot registro
+cruce`. Un 1 de cualquiera de los dos no detiene las órdenes (los evaluadores esperan con 3 si les falta un día):
+anotarlo en docs/09. A las 12:00 UTC, cuando corre la rutina, lo normal es que todavía falte el 2027-01-18.
 Órdenes para [pendientes] de `config/cola_estudios.txt` ese día (una por línea, sin notas):
 - sin mirada: `study12`, `study16conf`, `study16aconf`, `study19conf`, `study21`, `study35`, `study40`, `study43`, `study44`, `study46`,
   `study49`, `study52`, `study55`, `study58`, `study14` y `study15conf`;
@@ -487,9 +495,10 @@ Lo esperable: varias salen con código 3 unos días (Binance publica el 2027-01-
 después; los que piden 300 operaciones amplían de 7 en 7 días o de día en día): es normal, la cola las repite. Las
 miradas de abril se ponen desde el 2027-04-27 y solo las que su código permita.
 **Pregunta abierta (decidir antes del 2027-01-19, sesión local):** cuándo romper el sello (`tbot registro resumen
---abrir`). Propuesta prudente: solo cuando TODAS las órdenes de enero hayan terminado con 0 o con 3 por «muestra
-incompleta, ampliando»; las que siguen ampliando (p. ej. 43, 44b, 49, 52, 55) se evalúan igual de forma mecánica, pero
-quien mire el registro abierto ya no debe tocar nada de esas pruebas.
+--abrir`). Desde el 2026-12-26 ya no se abre solo ese día: sin `--abrir` el resumen da conteos siempre (docs/04, ítem
+78). La rutina y GitHub nunca usan `--abrir`. Propuesta prudente: solo cuando TODAS las órdenes de enero hayan terminado
+con 0 o con 3 por «muestra incompleta, ampliando»; las que siguen ampliando (p. ej. 43, 44b, 49, 52, 55) se evalúan
+igual de forma mecánica, pero quien mire el registro abierto ya no debe tocar nada de esas pruebas.
 
 Nota del 2026-12-19 (sábado, robustez): (1) **pruebas con el reloj movido**: toda la batería corrida archivo por archivo
 con `faketime` en 2026-12-19 (control), 2027-01-20, 2027-04-28 y 2027-08-01: las 83 pasan en las 4 fechas (5 archivos
@@ -499,6 +508,8 @@ son de 1.9.1; GitHub la usa por tener Python 3.11; la nube ya instala 1.10.0. Pr
 ambas; prueba nueva `tests/test_huella_modelos_congelados.py` (huella de 65 entradas por modelo; si falla, fijar la
 versión, NO regenerar la huella). Pendiente pequeño (HECHO el 2026-12-25: en el PC de Fredy, Python 3.14.4 con
 scikit-learn 1.9.1, la prueba pasa): `.venv/bin/pytest -q tests/test_huella_modelos_congelados.py` confirma su versión.
+Desde el 2026-12-26 `pyproject.toml` no deja pasar a pandas 4, numpy 3 ni scikit-learn 2: quitar ese tope solo después
+de la última mirada y con las pruebas en verde.
 (3) Flujos al día: registro diario 53 días en las 12 carpetas (código 0), libro de OKX 99,8–100 %, vigilancia de canales
 con archivos de hoy. Quedan 2 evaluadores (14 y 15) y H16a, con 4 semanas.
 
@@ -510,8 +521,9 @@ ETH DENTRO del GBM, no es el del Estudio 7, que usó un combinador logístico: l
 15) y H16a, con 4,5 semanas. Canales: t.me sigue bloqueado desde la nube; ningún canal nuevo; tabla sin cambios de fondo.
 
 Nota del 2026-12-25 (viernes, sesión local con Fredy: «como vamos»): **revisión independiente de los evaluadores que
-escribió la rutina** (12, 14, 15, H16a, 40, 43, 44/46 y 68; docs/04, ítem 74; nota común 9 de docs/01). Sin errores de
-criterio. Precisiones fechadas ANTES del código (9f152b0 y c51d97b): horario de IQ congelado con huella SHA-256
+escribió la rutina** (12, 14, 15, H16a, 40, 43, 44/46 y 68; docs/04, ítem 74; nota común 9 de docs/01). Sin errores en
+las hipótesis, el α, los umbrales ni las pruebas; sí dos fallos en la muestra del 43 (tope y final) que podían cambiar
+su veredicto. Precisiones fechadas ANTES del código (9f152b0 y c51d97b): horario de IQ congelado con huella SHA-256
 (`horario_iq.HUELLA_CONGELADA`) y validado al leerlo; 43 con tope en la vela del 2027-04-26 (antes, la del 2027-07-18;
 puede terminar «SIN DATOS SUFICIENTES» en el tope, y su consecuencia es solo informativa) y final de la muestra contado
 con operaciones que tienen precio compuesto; H16a: pasado el 2027-02-02, un día sin publicar cuenta como día sin
@@ -523,9 +535,18 @@ desde el 2026-12-12, cola sin pendientes, registro sin días perdidos (60 días 
 del 2027-01-19 no cambia (24 órdenes). Si Fredy confirma el horario de IQ antes del 2027-01-12, el mismo commit fechado
 cambia `config/horario_iq_blitz.json` y la huella. Revisión final de esos arreglos (2 revisores más): los archivos de
 Binance cortados o dañados (zip o CSV vacío, solo la cabecera, ilegible o con una fila incompleta) ya no pasan como
-datos en ninguna descarga de Binance de las confirmaciones (`data.binance.velas_del_zip`; 12, 14, 15, H16a y 43 esperan,
-3; 19 y 72, error, 1); en el registro diario quedan pendientes y ya no detienen toda la corrida; `config/research.toml`
-también tiene huella.
+datos en ninguna descarga de Binance de las confirmaciones (`data.binance.velas_del_zip`; 12, 14, 15 y 43 esperan, 3;
+H16a, hasta el 2027-02-02; 19 y 72, error, 1); en el registro diario quedan pendientes; `config/research.toml` también
+tiene huella.
+
+Nota del 2026-12-26 (sábado, sesión local con Fredy: «como vamos»): registro diario más firme (docs/04, ítem 76; ver
+«Registro diario en rojo» y «Cruce del registro», más abajo) y 9 imprecisiones de la documentación del 25 corregidas. El
+registro no tiene huecos escondidos en lo que se puede cruzar (5 851 señales de 8 628, todas iguales). OKX lista 35 días
+de contratos vencidos con su resultado, pero a los pocos días les borra el nombre: el registro ya los busca por su hora
+de vencimiento (docs/04, ítem 77; nota común 10 de docs/01). El sello ya no se abre solo el 2027-01-19 (ítem 78) y un
+archivo malo de Gate ya no puede costar un día del blitz (ítem 79; nota común 11). Un día que las fuentes entreguen a
+medias espera y, a los 10 días, se registra con lo que haya (ítem 80; nota común 12). Plan del 2027-01-19 revisado: lo
+pone la rutina ese día.
 
 Nota del 2026-12-24 (jueves): búsqueda de la reversión nocturna (docs/06, 3aa): solo una pista nueva, «más fuerte con
 volatilidad esperada alta» (resumen de un trabajo de congreso de 2020), ya medida en el Estudio 28 (alta 55,1 %, baja
@@ -542,7 +563,7 @@ red ahora espera (código 3) en vez de FALLÓ (docs/04, ítem 71). Quedan 4 (12,
 (velas de Binance por la cola), luego 40 (Deriv). Conteo del registro: las señales de BTC con p ≥ 0,60 siguen en 206
 desde hace días (meses tranquilos, como en desarrollo): el 43 quizá necesite ampliar la
 muestra; el 43 lo hace solo, contando, hasta la vela del 2027-07-18 (desde la precisión del 2026-12-25: hasta la del
-2027-04-26, como 44, 46, 49, 52 y 55).
+2027-04-26, como 44, 46, 52 y 55; el 49 llega a la del 2027-04-25).
 
 Nota del 2026-12-15 (martes): evaluador de 44 y 46 escrito (un módulo, dos comandos). Quedan 5 (12, 14, 15, 40, 43) y
 H16a, con 5 semanas: siguiente, 43 (registro `btc` + velas de Bybit y OKX por la cola), luego 12, 14, 15 y 40.
@@ -582,6 +603,47 @@ local. No reactivarla ni volver a poner la orden sin revisar antes el artefacto 
 (`git ls-remote --heads origin 'claude/rutina-*'`), su integración falló (la corrida de «Integrar la rutina» queda en
 rojo y ya no borra la rama): reaplicarla a mano sobre la rama principal y borrarla después. Las corridas de la cadena
 del libro y de la cola las lanza github-actions[bot]: GitHub no avisa a nadie por correo; esta revisión es la alarma.
+
+**Registro diario en rojo (desde el 2026-12-26; docs/04, ítem 76).** Cada carpeta falla por su cuenta y lo demás se
+guarda (primero `btc`, `eth` y `nocturna`, que no consultan OKX). Tres estados:
+- «pendiente (…)», sin `::error::` y en verde: la fuente aún no publicó, no respondió, o entregó el día a medias («solo
+  N de los 1440 minutos…»). Se repite solo en la corrida siguiente. Un fallo largo de OKX deja así 9 de las 12 carpetas
+  sin más aviso que el de `faltantes`, que salta con más de 3 días;
+- «archivo dañado … queda pendiente», con `::error::` y en verde: la fuente publicó un archivo malo; igual;
+- «error inesperado», en ROJO: fallo del programa, respuesta con otro formato o un archivo propio que falta (un modelo o
+  su configuración). Leer la traza en el paso «Registrar los días completos…», arreglarlo dentro de los 14 días y
+  anotarlo en docs/04.
+
+El paso de días perdidos corre también esos días.
+
+**Día a medias (desde el 2026-12-26; docs/01, nota común 12; docs/04, ítem 80).** Lo escrito no cambia, así que un día
+se escribe cuando al menos 1 397 de sus 1 440 minutos tienen todos los datos del modelo y la lista de resultados de OKX
+no da error. Si no, espera. A los 10 días de terminar se registra con lo que haya, con `::warning::`: anotarlo en
+docs/09 con la carpeta y el día. No es una avería: como las variables miran 60 minutos atrás, basta un minuto que falte
+en Binance para que ese día espere.
+- Lo mismo si falta o está dañado algo que no es del propio día (velas de los 3 días anteriores, Bybit de la víspera,
+  índice de OKX) o Gate. Pero si un archivo de otro día sigue dando un error de red, el día espera hasta perderse.
+- Sin el archivo propio de Binance o de Bybit, o sin ninguna vela de OKX, el día no se puede registrar: perdido a los 14
+  días. `gran15` espera también los de XRP y DOGE, que no usa: comparte las opiniones con `granblitz`.
+- Si Binance completara después un día de `btc` ya escrito a medias, el Estudio 19 terminaría en error sin evaluar (el
+  recálculo no coincide con el registro): no tocar el registro; lo decide la sesión local con una nota fechada.
+- `nocturna` no tiene esta protección (una respuesta de Deriv sin velas se escribe como una noche sin señales); ningún
+  evaluador usa esa carpeta.
+
+**Cruce del registro (sábados, y el 2027-01-19 antes de poner las órdenes en la cola).** `tbot registro cruce` comprueba
+que las señales de cada carpeta coinciden con las que el gran bot recalcula con sus propias consultas a OKX; solo lee
+hora, lado y probabilidad, nunca resultados. Revisa todas las de los contratos de OKX y del blitz de BTC; del blitz de
+ETH, de BTC 1 min y de ETH 1 min, solo las de los minutos que el gran bot guarda. No revisa `nocturna`.
+- 0 = todo coincide.
+- 1 = alguna falta, sobra o cambia, o a un día le faltan más de 6 ventanas de `gran5` o más de 2 de `gran15`: un día se
+  escribió con datos a medias. Anotarlo en docs/09 con la carpeta y las horas, NO borrar ni reescribir archivos del
+  registro y dejarlo para la sesión local. No detiene las órdenes del 2027-01-19: se evalúa con lo registrado. Lo que
+  falte a la vez en las dos carpetas solo se ve en ese conteo de ventanas. «Sin ventana en el gran bot» apunta al gran
+  bot, no a la carpeta: le basta un minuto sin velas de Solana (en `granblitz`, también de XRP o DOGE).
+- 2 = nada que cruzar (¿carpeta equivocada?) o la revisión falló: leer la traza.
+
+El 2026-12-26: 5 851 de las 8 628 señales de esas ocho carpetas en 61 días, todas iguales; a `gran5` le faltan 2
+ventanas del 2026-12-13, ya anotadas.
 
 **Días perdidos (desde el 2026-12-08; nota común al final de docs/01).** `tbot registro faltantes` (solo nombres de
 archivo, nunca resultados) lista, por carpeta del registro, los días sin archivo del 2026-10-26 a anteayer. Código: 0
