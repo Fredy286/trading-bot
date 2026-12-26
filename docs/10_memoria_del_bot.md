@@ -334,6 +334,17 @@ Lo detallado está en docs/01 (pre-registros y resultados), docs/06 (ideas de te
   - a 1 minuto, saber si un modelo acierta toma semanas; a 1 año, demostrar un 80 % cuando la bolsa ya sube el 70 % toma
     más de un siglo. No buscar señales de largo plazo.
 
+- **Una operación larga con multiplicador la decide el cobro por noche (Estudio 74, 2026-12-26; pregunta de Fredy;
+  docs/06, 3ac):**
+  - comprar 1 año sin multiplicador dejó ganancia en los 5 índices (S&P 500, +8 por cada 100) y el oro; en divisas, no;
+  - con multiplicador, la ganancia media del S&P 500 llega a 0 con un cobro del 8–9 % al año, y con un 6 % (lo que
+    costaría hoy en OANDA o IG) ya no está demostrada. IQ Option cobra 10,6 % en índices, 16 % en acciones y fondos y
+    12,1 % en oro: con eso, a 1 año solo Bitcoin conserva ganancia demostrada, y de pocos años de compra;
+  - nunca dar la ganancia media de ×10 sin decir cuántas quedan en 0 (S&P 500: +46 con cobro barato, 43 % en 0; 93 % en
+    0 si se repite 5 años con todo el saldo);
+  - apostar a que baja no dejó ganancia demostrada en ninguno de los 11 mercados;
+  - tres suposiciones más pesimistas no se cumplieron: decirlo así, no solo lo que salió como se esperaba.
+
 ## Ideas pendientes (prioridad de arriba abajo; repriorizado el 2026-12-20)
 
 **Inventario de las confirmaciones (revisión del sábado 2026-12-05; actualizado el 2026-12-06).** Escribir el código de
@@ -742,6 +753,7 @@ siguen, pero dependen de anotaciones del usuario. Los números de las ideas no c
 | Confirmación de ETH con umbral | Pre-registrada y con modelo congelado (Estudio 35); se evalúa tras el 2027-01-18 |
 | Estrategias de «ChatGPT» elegidas por su prueba sobre el pasado | Estudio 45: no destacan después |
 | Reglas de largo plazo para adivinar el mes siguiente (media de 10 meses, 12 meses atrás) | Estudio 73: en 7 de 8 mercados no aciertan más que «siempre sube»; a 1 año no se podría comprobar en una vida |
+| Operaciones largas con multiplicador (medidas de 1 semana a 1 año) | Estudio 74: a 1 año y con la tarifa de IQ Option, sin ganancia demostrada salvo Bitcoin (pocos años de compra). A 1 semana, 1 mes y 3 meses también la tienen algunas casillas de ETH (×5 a ×20) y una del Nasdaq (1 mes, ×20). No es una señal |
 | Blitz de Solana (receta del 42) | Estudio 53: NO PASA (2026-11-07) |
 | Solana en los contratos de OKX (5 y 15 min) | Estudio 61: NO PASA (2026-11-11) |
 | Blitz de ETH en IQ Option | Allí solo hay ETH/USD (OTC), precio propio de la plataforma; el Estudio 51 pasa con el precio real pero no aplica |

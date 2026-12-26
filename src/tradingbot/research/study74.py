@@ -23,6 +23,7 @@ from .experiment import git_sha, jsonable, versiones
 
 HASTA = study73.HASTA
 SALIDA = Path("results/estudio74/resultado.json")
+INFORMATIVO = Path("results/estudio74/informativo.json")
 SEMILLA, REPETICIONES = 74, 2000
 ACTIVOS = {s: x for s, x in study73.ACTIVOS.items() if x[1] != "informativo"}
 MULTIPLICADORES = (1, 2, 5, 10, 20)
@@ -69,18 +70,20 @@ def movimientos(df: pd.DataFrame, i: np.ndarray, j: np.ndarray, lado: str, por_a
     return peor, neto(c, j, np.arange(len(i)))
 
 
-def quedan(peor: np.ndarray, final: np.ndarray, mult: int, abrir_y_cerrar: float) -> np.ndarray:
-    """En qué quedan 100: 0 si en algún momento la pérdida llegó a 100; si no, 100 más L veces el movimiento neto."""
-    cero = mult * (peor - abrir_y_cerrar) <= -1 + 1e-12
-    return np.where(cero, 0.0, np.maximum(100 * (1 + mult * (final - abrir_y_cerrar)), 0.0))
+def quedan(peor: np.ndarray, final: np.ndarray, mult: int, abrir_y_cerrar: float, cierre: float = 1.0) -> np.ndarray:
+    """En qué quedan 100: 0 si en algún momento la pérdida llegó a 100; si no, 100 más L veces el movimiento neto.
+    `cierre` es la parte perdida con la que se cierra sola (1 en el estudio; 0,5 solo en el informativo)."""
+    cerrada = mult * (peor - abrir_y_cerrar) <= -cierre + 1e-12
+    return np.where(cerrada, 100 * (1 - cierre), np.maximum(100 * (1 + mult * (final - abrir_y_cerrar)), 0.0))
 
 
-def por_multiplicador(df: pd.DataFrame, i: np.ndarray, j: np.ndarray, lado: str, costo: dict) -> dict:
+def por_multiplicador(df: pd.DataFrame, i: np.ndarray, j: np.ndarray, lado: str, costo: dict,
+                      cierre: float = 1.0) -> dict:
     """En qué quedan los 100 de cada operación con cada multiplicador. Comprar sin multiplicador es comprar al contado:
     no hay cobro por mantener."""
     por_ano = {mult: 0.0 if mult == 1 and lado == "comprar" else costo[lado] for mult in MULTIPLICADORES}
     mov = {x: movimientos(df, i, j, lado, x) for x in set(por_ano.values())}
-    return {mult: quedan(*mov[x], mult, costo["abrir_y_cerrar"]) for mult, x in por_ano.items()}
+    return {mult: quedan(*mov[x], mult, costo["abrir_y_cerrar"], cierre) for mult, x in por_ano.items()}
 
 
 # --------------------------------------------------------------------------------------------------- resumen
@@ -176,6 +179,87 @@ def lecturas(act: dict) -> dict:
             "R3": {"se_cumple": len(sin_probar) >= 8, "sin_ganancia_demostrada": sin_probar},
             "R4": {"se_cumple": not bajar, "apostar_a_que_baja_con_ganancia": bajar},
             "R5": {"se_cumple": len(reglas) >= 8, "ninguna_regla_con_ganancia": reglas}}
+
+
+# ------------------------------------------------------------- informativo (añadido después de ver las cifras)
+# Corrección: la tarifa de IQ Option para los índices (US500, US100, US30, GER30, UK100, CAC40) es 0,029 % por noche al
+# comprar y 0,0203 % al vender; la del pre-registro (0,0438 % y 0,0301 %) es la de los fondos (SPY) y las acciones.
+IQ_INDICES = (0.00029 * 365, 0.000203 * 365, 0.0002)
+COSTO_HOY = 0.03 + 0.0419 - 0.012  # índice de EE. UU. en IG: recargo + SOFR − dividendos, a fines de 2026
+MINIMOS_DESDE = {"^GSPC": "1962-01-02", "^IXIC": "1984-10-11", "^N225": "1988-04-08", "^GDAXI": "1993-12-15",
+                 "GC=F": "2009-01-01"}  # antes, la fuente repite el cierre como mínimo
+
+
+def iq_corregido(simbolo: str) -> dict:
+    x = IQ_INDICES if ACTIVOS[simbolo][1] == "acciones" else tuple(costos(simbolo)["iq_option"].values())
+    return dict(zip(("comprar", "vender", "abrir_y_cerrar"), x))
+
+
+def compras_de_un_ano(df: pd.DataFrame, costo: dict, cierre: float = 1.0) -> tuple[pd.DatetimeIndex, dict]:
+    j = study73.ventas(df.index, "1a")
+    i = np.flatnonzero(j >= 0)
+    return df.index[i], por_multiplicador(df, i, j[i], "comprar", costo, cierre)
+
+
+def costo_maximo(df: pd.DataFrame, mult: int) -> float:
+    """El cobro anual con el que la ganancia media de comprar 1 año habría sido 0 (0 si ya era negativa sin cobro)."""
+    bajo, alto = 0.0, 4.0
+    for _ in range(14):
+        c = (bajo + alto) / 2
+        media = compras_de_un_ano(df, {"comprar": c, "abrir_y_cerrar": 0.0002})[1][mult].mean()
+        bajo, alto = (c, alto) if media > 100 else (bajo, c)
+    return bajo
+
+
+def por_ano_de_compra(df: pd.DataFrame, costo: dict) -> dict:
+    """Ganancia media por cada 100 y parte que queda en 0, según el año en que se compró."""
+    fechas, q = compras_de_un_ano(df, costo)
+    return {int(a): {m: {"ganancia_media": float(q[m][fechas.year == a].mean() - 100),
+                         "en_cero": float(np.mean(q[m][fechas.year == a] == 0))} for m in (1, 2, 5, 10)}
+            for a in np.unique(fechas.year)}
+
+
+def cinco_anos_con_todo(df: pd.DataFrame, costo: dict) -> dict:
+    """Cinco compras seguidas de 1 año poniendo cada vez todo el saldo, desde cada día en que caben las cinco."""
+    j = study73.ventas(df.index, "1a")
+    i = np.flatnonzero(j >= 0)
+    q = por_multiplicador(df, i, j[i], "comprar", costo)
+    out = {}
+    for mult in MULTIPLICADORES:
+        veces = np.full(len(df), np.nan)
+        veces[i] = q[mult] / 100
+        dia, saldo = i.copy(), np.full(len(i), 100.0)
+        for _ in range(5):
+            saldo, dia = saldo * np.where(dia >= 0, veces[dia], np.nan), np.where(dia >= 0, j[dia], -1)
+        saldo = saldo[~np.isnan(saldo)]
+        out[mult] = {"casos": int(len(saldo)), "ganan": float(np.mean(saldo > 100)),
+                     "en_cero": float(np.mean(saldo == 0)), "mediana": float(np.median(saldo))}
+    return out
+
+
+def informativo(cargar=descargar, salida: Path | None = INFORMATIVO) -> dict:
+    rep = {"nota": "añadido el 2026-12-26, después de ver el resultado: no cambia las lecturas", "activos": {}}
+    for s, (nombre, grupo) in ACTIVOS.items():
+        df, iq = limpiar(cargar(s, HASTA, maximo=True), grupo == "divisas"), iq_corregido(s)
+        al_50 = compras_de_un_ano(df, iq, 0.5)[1]
+        x = {"nombre": nombre, "iq_option": {"costos": iq, "sueltas": sueltas(df, iq), "mensuales": mensuales(df, iq)},
+             "costo_anual_maximo": {m: costo_maximo(df, m) for m in (2, 5, 10)},
+             "cinco_anos_con_todo": {"iq_option": cinco_anos_con_todo(df, iq),
+                                     "costo_bajo": cinco_anos_con_todo(df, costos(s)["costo_bajo"])},
+             "si_cierra_al_perder_la_mitad": {
+                 m: {"ganan": float(np.mean(q > 100)), "cerradas": float(np.mean(q == 50)),
+                     "ganancia_media": float(q.mean() - 100)} for m, q in al_50.items() if m > 1}}
+        if s in ("^GSPC", "^IXIC"):
+            hoy = {"comprar": COSTO_HOY, "vender": 0.0, "abrir_y_cerrar": 0.0002}
+            x["costo_de_hoy"] = sueltas(df, hoy)["comprar"]["1a"]
+        if s in MINIMOS_DESDE:
+            x["minimos_de_verdad"] = sueltas(df[df.index >= MINIMOS_DESDE[s]], costos(s)["costo_bajo"])["comprar"]["1a"]
+        if grupo == "cripto":
+            x["por_ano_de_compra"] = por_ano_de_compra(df, iq)
+        rep["activos"][s] = x
+    if salida is not None:
+        Path(salida).write_text(json.dumps(jsonable(rep), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    return rep
 
 
 def medir(df: pd.DataFrame, simbolo: str) -> dict:

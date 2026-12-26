@@ -44,7 +44,7 @@ dirección antigua `ws.derivws.com/websockets/v3` respondió HTTP 520):
 
 | Instrumento | Opciones «sube/baja» (CALL/PUT) | Duración mínima intradía |
 |---|---|---|
-| BTC/USD (`cryBTCUSD`) | **No**: solo multiplicadores (MULTUP/MULTDOWN, sin vencimiento) | — |
+| BTC/USD (`cryBTCUSD`) | **No**: solo multiplicadores (MULTUP/MULTDOWN; la lista dice «no_expiry», pero la cotización trae cierre a unos 7 días y mínimo ×100: consulta del 2026-12-26) | — |
 | EUR/USD, USD/JPY | Sí | **15 min** |
 | Oro (XAU/USD) | Sí | **5 min** |
 

@@ -376,6 +376,13 @@ def cmd_research_study73(a) -> int:
 def cmd_research_study74(a) -> int:
     from .research import study74
 
+    if a.informativo:
+        for r in study74.informativo()["activos"].values():
+            print(f"{r['nombre']}, comprar 1 año con la tarifa de IQ Option: " + "; ".join(
+                f"×{m} gana {100 * x['ganan']:.0f} %, en 0 {100 * x['en_cero']:.0f} %, media {x['ganancia_media']:+.0f} "
+                f"({x['veredicto']})" for m, x in r["iq_option"]["sueltas"]["comprar"]["1a"].items()),
+                "| cobro anual máximo:", {m: f"{100 * c:.1f} %" for m, c in r["costo_anual_maximo"].items()})
+        return 0
     rep = study74.run()
     for r in rep["activos"].values():
         ano = r["costo_bajo"]["sueltas"]["comprar"]["1a"]
@@ -1412,6 +1419,7 @@ def build_parser() -> argparse.ArgumentParser:
     x.add_argument("--informativo", action="store_true", help="cifras añadidas después; no decide nada")
     x.set_defaults(func=cmd_research_study73)
     x = r.add_parser("study74", help="Estudio 74: ¿deja ganancia una operación de trading a largo plazo? (descriptivo)")
+    x.add_argument("--informativo", action="store_true", help="tarifa corregida y comprobaciones añadidas después")
     x.set_defaults(func=cmd_research_study74)
     x = r.add_parser("study45", help="Estudio 45: las 5 estrategias típicas de ChatGPT para BTC; elegir 2 y medir después")
     x.set_defaults(func=cmd_research_study45)

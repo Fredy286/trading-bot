@@ -6448,6 +6448,137 @@ impuestos, inflación, el cambio a pesos ni que la plataforma cierre antes de 0 
 **Consecuencia.** Ninguna señal ni operación, ni cambia la regla de solo demo. Sirve para responderle a Fredy con
 cifras. No es una recomendación de inversión. Se añadirá a docs/06 y docs/10.
 
+### Resultado del Estudio 74 (2026-12-26; código 953c758, una sola corrida, `results/estudio74/resultado.json`; aplicado mecánicamente): se cumplen R1 y R4; **no** se cumplen R2, R3 y R5
+
+**Corrección de una tarifa (del pre-registro, mía).** Los 16,0 / 11,0 % al año que la tabla da para los índices en IQ
+Option son los del **fondo** SPY y de las acciones sueltas. Sus **índices** (US500, US100, US30, GER30, UK100, CAC40)
+cobran 0,029 % por noche al comprar y 0,0203 % al vender: 10,6 y 7,4 % al año. Las lecturas usan el costo bajo y no
+cambian. La corrida oficial se deja como está; las cifras de IQ Option que valen para los índices son las del punto 4.
+
+**1. Comprar y esperar 1 año, con el costo bajo.** Terminan con más de 100 / quedan en 0 (%) / ganancia media por cada
+100 [intervalo del 95 %]. Sin palabra: «sin demostrar».
+
+| Mercado | ×1 | ×2 | ×5 | ×10 |
+|---|---|---|---|---|
+| S&P 500 | 70 / 0 / +8 [+5, +12] **rentable** | 65 / 2 / +11 [+4, +18] **rentable** | 62 / 21 / +26 [+11, +40] **rentable** | 52 / 43 / +46 [+23, +69] **rentable** |
+| Nasdaq Composite | 76 / 0 / +13 [+8, +18] **rentable** | 74 / 2 / +21 [+10, +30] **rentable** | 68 / 23 / +47 [+26, +64] **rentable** | 52 / 46 / +72 [+44, +101] **rentable** |
+| Nikkei 225 (Japón) | 65 / 0 / +9 [+3, +14] **rentable** | 61 / 1 / +13 [+2, +23] **rentable** | 58 / 26 / +27 [+3, +51] **rentable** | 47 / 50 / +51 [+14, +89] **solo en promedio** |
+| FTSE 100 (Reino Unido) | 72 / 0 / +7 [+2, +10] **rentable** | 67 / 0 / +8 [0, +16] | 65 / 16 / +18 [−1, +36] | 54 / 41 / +27 [−2, +59] |
+| DAX (Alemania) | 70 / 0 / +11 [+5, +16] **rentable** | 67 / 3 / +16 [+4, +27] **rentable** | 63 / 27 / +35 [+10, +61] **rentable** | 49 / 48 / +64 [+25, +108] **solo en promedio** |
+| Oro | 76 / 0 / +13 [+6, +20] **rentable** | 70 / 0 / +21 [+7, +35] **rentable** | 69 / 7 / +51 [+18, +85] **rentable** | 62 / 33 / +93 [+29, +162] **rentable** |
+| EUR/USD | 51 / 0 / 0 [−2, +3] | 49 / 0 / 0 [−5, +4] | 49 / 4 / −2 [−14, +11] | 48 / 24 / −1 [−22, +23] |
+| GBP/USD | 48 / 0 / −1 [−4, +1] | 46 / 0 / −3 [−8, +2] | 46 / 6 / −7 [−20, +5] | 43 / 27 / −12 [−32, +7] |
+| USD/JPY | 52 / 0 / +2 [−2, +5] | 51 / 0 / +2 [−4, +10] | 51 / 2 / +6 [−11, +24] | 49 / 27 / +12 [−20, +47] |
+| Bitcoin | 72 / 0 / +142 [+50, +260] **rentable** | 62 / 30 / +246 [+64, +486] **rentable** | 44 / 56 / +542 [+150, +1050] **solo en promedio** | 30 / 70 / +841 [+205, +1669] **solo en promedio** |
+| Ethereum | 55 / 0 / +121 [−9, +331] | 46 / 46 / +199 [−37, +568] | 31 / 69 / +433 [−42, +1221] | 17 / 83 / +640 [−47, +1837] |
+
+Con ×20, ningún mercado es «rentable»: gana entre el 9 % (ETH) y el 45 % (oro) y quedan en 0 entre el 50 % (EUR/USD) y
+el 91 % (ETH).
+
+**2. Vender (apostar a que baja), 1 año, con el costo bajo.**
+
+| Mercado | ×1 | ×10 |
+|---|---|---|
+| S&P 500 | 26 / 0 / −11 [−14, −7] **pierde** | 20 / 73 / −47 [−64, −27] **pierde** |
+| Nasdaq Composite | 21 / 1 / −16 [−20, −10] **pierde** | 14 / 82 / −55 [−76, −28] **pierde** |
+| Nikkei 225 (Japón) | 31 / 0 / −11 [−16, −6] **pierde** | 22 / 72 / −42 [−62, −17] **pierde** |
+| FTSE 100 (Reino Unido) | 23 / 0 / −9 [−13, −5] **pierde** | 20 / 68 / −49 [−72, −21] **pierde** |
+| DAX (Alemania) | 27 / 0 / −13 [−19, −7] **pierde** | 21 / 74 / −45 [−72, −13] **pierde** |
+| Oro | 19 / 0 / −16 [−23, −9] **pierde** | 15 / 79 / −70 [−91, −44] **pierde** |
+| EUR/USD | 48 / 0 / 0 [−3, +2] | 45 / 25 / −6 [−29, +18] |
+| GBP/USD | 50 / 0 / +1 [−2, +3] | 49 / 18 / +5 [−19, +31] |
+| USD/JPY | 46 / 0 / −2 [−5, +1] | 43 / 34 / −11 [−38, +14] |
+| Bitcoin | 28 / 55 / −50 [−73, −26] **pierde** | 8 / 92 / −55 [−85, −22] **pierde** |
+| Ethereum | 41 / 43 / −31 [−63, −3] **pierde** | 12 / 88 / −23 [−74, +31] |
+
+**3. Una operación al mes durante un año, ×10, con el costo bajo.** Años con ganancia / ganancia media por cada 100 de
+cada operación.
+
+| Mercado | Siempre comprar | Media de 10 meses | 12 meses atrás |
+|---|---|---|---|
+| S&P 500 | 67 % / +4,6 **rentable** | 60 % / +3,2 **rentable** | 59 % / +2,8 |
+| Nasdaq Composite | 74 % / +7,6 **rentable** | 62 % / +4,8 **rentable** | 65 % / +5,5 **rentable** |
+| Nikkei 225 (Japón) | 60 % / +3,2 | 57 % / +2,0 | 57 % / +3,4 |
+| FTSE 100 (Reino Unido) | 66 % / +2,1 | 50 % / −0,9 | 50 % / −0,6 |
+| DAX (Alemania) | 67 % / +4,8 | 59 % / +4,0 | 57 % / +2,0 |
+| Oro | 70 % / +7,8 **rentable** | 54 % / +2,2 | 60 % / +4,8 |
+| EUR/USD | 48 % / −0,8 | 54 % / +0,8 | 40 % / −2,5 |
+| GBP/USD | 44 % / −1,8 | 47 % / −0,1 | 38 % / −1,5 |
+| USD/JPY | 50 % / +0,8 | 49 % / +0,4 | 62 % / +2,8 **rentable** |
+| Bitcoin | 75 % / +47,1 **solo en promedio** | 83 % / +47,9 **solo en promedio** | 75 % / +34,8 **solo en promedio** |
+| Ethereum | 78 % / +60,1 **solo en promedio** | 54 % / +15,7 | 57 % / +20,5 |
+
+**Lecturas (mecánicas):**
+- **R1 se cumple:** sin multiplicador, límite inferior > 0 en los 5 índices y en ninguna divisa.
+- **R2 no se cumple:** con ×10 menos de la mitad gana en 7 de 11 mercados, no en 9. Pasan de la mitad, por poco, el S&P
+  500, el Nasdaq y el FTSE (52–54 %) y, con más margen, el oro (62 %).
+- **R3 no se cumple:** con ×10 no se demuestra ganancia en 5 de 11 (FTSE, las 3 divisas y ETH), no en 8.
+- **R4 se cumple:** apostar a que baja no tiene ganancia demostrada en ninguno de los 11.
+- **R5 no se cumple, por uno:** ninguna de las dos reglas tiene ganancia demostrada en 7 de 11, no en 8 (alguna la tiene
+  en el S&P 500, el Nasdaq, USD/JPY y BTC). En los índices y el oro, ninguna deja más que comprar siempre, salvo una y
+  por muy poco (Japón, 12 meses atrás: 3,4 frente a 3,2).
+
+Es decir: tres suposiciones más pesimistas que la historia, **con el costo más barato que se encontró**. Lo que sigue
+mide cuánto pesa ese supuesto.
+
+**4. Informativo (añadido después de ver las cifras; `tbot research study74 --informativo`,
+`results/estudio74/informativo.json`; no cambia ninguna lectura).** Comprar 1 año con la tarifa de IQ Option corregida;
+«cobro máximo» es el que habría dejado la ganancia media en 0 (0,0 %: perdía aun sin cobro).
+
+| Mercado (cobro anual al comprar) | ×2 | ×10 | cobro máximo ×2 / ×10 | 5 años seguidos con todo el saldo, ×2 / ×10: quedan en 0 |
+|---|---|---|---|---|
+| S&P 500 (10,6 %) | 47 / 4 / −5 [−12, +2] | 36 / 56 / −9 [−26, +11] | 8,1 % / 9,2 % | 15 % / 100 % |
+| Nasdaq Composite (10,6 %) | 59 / 5 / +5 [−6, +14] | 39 / 57 / +15 [−7, +38] | 13,2 % / 12,9 % | 21 % / 99 % |
+| Nikkei 225 (Japón) (10,6 %) | 46 / 3 / −4 [−15, +6] | 33 / 60 / +1 [−27, +31] | 8,8 % / 10,8 % | 13 % / 98 % |
+| FTSE 100 (Reino Unido) (10,6 %) | 41 / 1 / −8 [−16, 0] **pierde** | 31 / 59 / −32 [−54, −9] **pierde** | 6,5 % / 5,9 % | 6 % / 100 % |
+| DAX (Alemania) (10,6 %) | 55 / 6 / 0 [−13, +11] | 40 / 58 / +11 [−20, +46] | 10,4 % / 12,5 % | 27 % / 100 % |
+| Oro (12,1 %) | 49 / 0 / +2 [−12, +16] | 44 / 47 / +22 [−29, +77] | 13,2 % / 15,1 % | 0 % / 97 % |
+| EUR/USD (0,9 %) | 47 / 0 / −2 [−6, +3] | 45 / 25 / −6 [−26, +18] | 0,1 % / 0,1 % | 0 % / 89 % |
+| GBP/USD (0,9 %) | 43 / 0 / −4 [−9, +1] | 40 / 29 / −17 [−36, +2] | 0,0 % / 0,0 % | 0 % / 95 % |
+| USD/JPY (0,9 %) | 48 / 0 / +1 [−5, +8] | 46 / 28 / +7 [−24, +41] | 1,5 % / 1,8 % | 0 % / 80 % |
+| Bitcoin (9,0 %) | 61 / 31 / +241 [+60, +481] **rentable** | 29 / 71 / +824 [+194, +1646] **solo en promedio** | 203,5 % / 144,4 % | 100 % / 100 % |
+| Ethereum (14,0 %) | 41 / 52 / +182 [−49, +549] | 15 / 85 / +600 [−68, +1773] | 282,7 % / 267,3 % | 100 % / 100 % |
+
+- **El cobro por mantenerla abierta decide.** Con multiplicador, la ganancia media del S&P 500 llega a 0 con un 8–9 % al
+  año; IQ Option cobra 10,6 %. Con esa tarifa, solo Bitcoin conserva una ganancia media demostrada a 1 año; el FTSE
+  pierde.
+- **El «costo bajo» es optimista para hoy.** Con la tasa de referencia actual (SOFR 4,19 %) menos unos dividendos del
+  1,2 % (supuesto), mantener el S&P 500 cuesta unos 5,5–6 % al año en OANDA o IG, no 2,5 %. Con 6 %: ×2, +4 [−3, +11];
+  ×10, +21 [0, +42] con 49 % en 0: «sin demostrar» los dos. El Nasdaq sí aguanta (×2, +14 [+3, +23]).
+- **Depende de los años.** Solo con mínimos del día de verdad: Japón desde 1988, ×1 +4 [−2, +11] y ×10 +20 [−21, +65],
+  sin demostrar; oro desde 2009, ×2 +17 [−2, +38], sin demostrar; el S&P 500 desde 1962 no cambia (×2 +13; ×10 +43).
+- **Bitcoin y Ethereum salen de pocos años de compra.** BTC sin multiplicador: +515 comprando en 2016, +345 en 2017 y
+  +373 en 2020 (esos tres años aportan el 78 % de toda la ganancia); −38 en 2021 y −28 en 2025. Con ×5 o ×10, **todas**
+  las compras de 2025 (hasta el 25 de octubre) quedaron en 0. En ETH, casi todo sale de 2020 (+869). Comprando BTC desde
+  2021, el otro revisor ya no encontró ganancia demostrada con ningún multiplicador (×1, +32 [−22, +84]).
+- **El promedio con ×10 no es lo que vive una persona.** Cinco años seguidos poniendo cada vez todo el saldo en el S&P
+  500: con el costo bajo, ×1 termina con ganancia el 80 % de las veces, ×2 el 67 % y ×10 el 7 % (93 % en 0). Con la
+  tarifa de IQ Option, ×2 el 26 %.
+- **Si la plataforma cierra al perder la mitad** (nivel de margen del 50 %), con ×10 y la tarifa de IQ Option ganan el
+  22 % en el S&P 500 y el 21 % en BTC; al 77–79 % las sacan antes.
+
+**Comprobado por otros.**
+- Un agente lo recalculó a ciegas, solo con el pre-registro: las cinco lecturas salen igual y con las mismas cuentas (5
+  y 0; 7; 5; 11; 7). De 6 380 cifras, 355 difieren más de un 1 %: 12 en las operaciones sueltas (redondeos) y 343 en las
+  mensuales, donde el texto no decía desde qué mes empieza «siempre comprar» ni la media de 10 meses (aquí, las tres
+  desde el mes 13, para compararlas en los mismos meses; el agente, cada una desde que existe).
+- Señaló que R5 se puede leer de otra forma («ninguna regla llega a 8 mercados»), con la que sí se cumpliría. Vale la
+  lectura del código, escrita antes de calcular: no se cumple.
+- Otro intentó refutarlo: rehízo 24 casillas con código propio (idénticas) y encontró, por su lado, la misma tarifa
+  equivocada, el costo bajo optimista y la dependencia de los años. Sus cifras están en el punto 4.
+
+**Límites.** Los del pre-registro y además: el costo se cobra sobre el valor inicial, no sobre el de cada día; el oro no
+reparte dividendos, así que su costo barato real fue de 4–5 % y hoy, de unos 7 % (con 7,2 % fijo: ×2 +12 [−2, +26]);
+USD/JPY gana en yenes; no hay saltos de precio y lo peor es quedar en 0 (IQ Option solo promete que no se pierde más que
+el saldo de la cuenta); sus páginas no dicen sobre qué monto cobran la noche (aquí, sobre el total); en BTC y ETH caben
+12 y 8 años: el intervalo es solo orientativo.
+
+**Respuesta corta.** Sin multiplicador y en una bolsa entera, en el pasado sí dejó ganancia (7 de cada 10 veces a 1
+año). Con multiplicador, depende de cuánto cobren por mantenerla: con cobro barato, la ganancia media quedó demostrada
+en 4 de los 5 índices y en el oro, con muchas en 0 si es ×10; con lo que cobra IQ Option, a 1 año no se demuestra salvo
+en Bitcoin, por unos pocos años. (A 1 semana, 1 mes y 3 meses también la tienen algunas casillas de ETH, de ×5 a ×20, y
+una del Nasdaq, 1 mes con ×20.) En divisas, no. Apostar a que baja, no. Ninguna señal, y sigue la regla de solo demo.
+
 ## Notas de procedimiento comunes a las confirmaciones (2026-12-08, sesión local; ANTES de abrir el registro sellado y sin cambiar ningún criterio de aprobación)
 
 Tercera revisión independiente del código de evaluación (registro de errores 66). Nada de esto cambia qué se mide ni con

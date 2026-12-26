@@ -767,3 +767,66 @@ vivir.
 
 **Qué queda para el bot:** nada que añadir. El largo plazo no necesita señales y no se puede comprobar en poco tiempo.
 Información general, no una recomendación de inversión.
+
+## 3ac. «Una operación de trading a largo plazo»: ¿es rentable? (2026-12-26, pregunta de Fredy; Estudio 74)
+
+**Veredicto: depende de qué se compra, del multiplicador y de cuánto cobran por mantenerla abierta.** Sin multiplicador
+y en una bolsa entera, en el pasado dejó ganancia. Con multiplicador, la ganancia media quedó demostrada en 4 de los 5
+índices y en el oro solo con el cobro barato; con ×10, entre 33 y 50 de cada 100 quedan en 0. Con lo que cobra hoy IQ
+Option no se demuestra ganancia a 1 año en ningún mercado (el promedio aún es positivo en el Nasdaq y el oro), salvo
+Bitcoin, y ahí sale de unos pocos años. En divisas, no. Apostar a que baja, no.
+
+**Lo medido (docs/01; comprar y esperar 1 año; ganancia media por cada 100 y cuántas quedan en 0):**
+
+| | Sin multiplicador | ×2, cobro barato (2,5 %) | ×2, IQ Option | ×10, cobro barato | ×10, IQ Option |
+|---|---|---|---|---|---|
+| S&P 500 | +8; 0 % | +11; 2 % | −5 (sin demostrar); 4 % | +46; 43 % | −9 (sin demostrar); 56 % |
+| Oro | +13; 0 % | +21; 0 % | +2 (sin demostrar); 0 % | +93; 33 % | +22 (sin demostrar); 47 % |
+| EUR/USD (barato: 0,3 %) | 0 (sin demostrar); 0 % | 0 (sin demostrar); 0 % | −2 (sin demostrar); 0 % | −1 (sin demostrar); 24 % | −6 (sin demostrar); 25 % |
+| Bitcoin (barato: 6 %) | +142; 0 % | +246; 30 % | +241; 31 % | +841; 70 % | +824; 71 % |
+
+- El promedio con ×10 engaña: junta operaciones que quedan en 0 (43 de cada 100 en el S&P 500, con cobro barato) con
+  otras que ganan mucho; sin el 5 % mejor, el del S&P 500 baja de +46 a +25. Cinco años seguidos poniendo todo el saldo
+  en el S&P 500 con ×10 y cobro barato terminan en 0 el 93 % de las veces.
+- Bitcoin: la mayor parte de la ganancia (78 % sin multiplicador, 84–89 % con multiplicador) viene de comprar en 2016,
+  2017 y 2020. Las compras de 2025 (hasta el 25 de octubre) con ×5 o ×10 quedaron todas en 0.
+
+**Lo que cobran por mantenerla abierta** (sobre el total de la posición, no sobre lo puesto; con ×10 se multiplica por
+10). Fuentes abiertas por un agente y comprobadas por otro el 2026-12-26; las de IQ Option, además, por la sesión
+principal, sin iniciar sesión:
+
+| Dónde | Cobro al comprar | Fuente |
+|---|---|---|
+| IQ Option, índices (US500 y otros) | 0,029 % por noche = 10,6 % al año | https://iqoption.com/es/indices/US500 |
+| IQ Option, acciones y fondo SPY | 0,0438 % = 16,0 % | https://iqoption.com/es/etfs/SPY |
+| IQ Option, oro | 0,0331 % = 12,1 % | https://iqoption.com/es/commodities/XAU |
+| IQ Option, EUR/USD | 0,0024 % = 0,9 % | https://iqoption.com/es/forex/EURUSD |
+| IQ Option, Bitcoin / Ethereum | 0,0247 % = 9,0 % / 0,0384 % = 14,0 % | https://iqoption.com/es/crypto/BTC y /ETH |
+| IG, índices de EE. UU. | 3 % + SOFR (4,19 %) = 7,2 %; abona los dividendos | https://www.ig.com/en/help-and-support/articles/865613-what-is-overnight-funding-how-is-it-charged-and-how-is-it-calculated |
+| OANDA, índices | 2,5 % + tasa de referencia | https://www.oanda.com/bvi-en/cfds/financing-costs |
+| Perpetuos de Binance (real, 2020-01 → 2026-09) | BTC 11,7 %; ETH 13,8 % (desde 2022, 6,6 y 6,0 %) | archivos públicos de financiación, recalculados |
+
+- IQ Option solo cobra la noche con multiplicador mayor que ×1; el viernes cobra triple, menos en cripto. Sus tarifas
+  cambian cada semana: estas son las del 23 al 29 de diciembre. Da el porcentaje, pero no dice sobre qué monto: que sea
+  sobre el total es lo normal en estos productos y el supuesto del estudio. Si fuera así, con ×10 en un índice son unos
+  106 al año por cada 100 puestos. En sus divisas cierra sola la posición con el nivel de margen en 50 %
+  (https://blog.iqoption.com/en/margin-trading-how-does-it-work/).
+- Se puede perder más que lo puesto en la operación: IQ Option solo promete que las pérdidas «nunca superarán el saldo
+  de tu cuenta» (sus páginas de cada instrumento). El estudio supone que lo peor es quedar en 0.
+- En la pantalla se reconoce por «Apalancamiento», «Tarifa nocturna», «CFD» o «Futuros perpetuos».
+- Los multiplicadores de Deriv no sirven para meses en cripto: el mínimo es ×100 y vencen a los pocos días.
+
+**Lo que le pasa a la gente** (ninguna fuente seria compara aguantar meses con operar en el día):
+- Australia, julio de 2023 a junio de 2024: el 68 % de los clientes particulares de CFD perdió y el 29 % ganó
+  (https://download.asic.gov.au/media/tq0he35c/rep828-published-20-january-2026.pdf).
+- Reino Unido, antes de limitar los multiplicadores: perdió el 82 %
+  (https://www.fca.org.uk/publication/consultation/cp16-40.pdf).
+- Clientes europeos activos, 2015–2019: perdió el 84 % y el 47 % perdió casi todo lo puesto (90–100 %)
+  (https://www.iki.bas.bg/Journals/EconomicStudies/2021/2021-4/3_Peshev.pdf).
+- Bajar el multiplicador ayuda: al limitarlo en EE. UU., quienes usaban el más alto perdían un 44 % al mes y pasaron a
+  perder cerca de un 40 % menos, pero siguieron perdiendo
+  (https://corpgov.law.harvard.edu/2019/06/13/should-retail-investors-leverage-be-limited).
+- Seguir tendencias con profesionales: 3,4 % anual en 2000–2025, con 8 años en rojo de 26 (índice Barclay CTA).
+
+**Qué queda para el bot:** nada que añadir: no es una señal. Se podría seguir una operación así en simulado para verla,
+pero no comprobaría nada (docs/06, 3ab). Información general, no una recomendación de inversión.

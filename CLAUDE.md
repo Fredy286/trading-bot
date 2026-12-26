@@ -445,6 +445,13 @@ Fase 2 y bajo condiciones estrictas, ejecutar automáticamente.
      el 52 % de las compras a 1 día, el 70 % a 1 año y el 89 % a 10 (S&P 500); las divisas, 48–52 % a 1 año. Con
      multiplicador, esperar no salva (BTC ×10: 69 % llega a 0 antes de un año). Dos reglas conocidas no aciertan el mes
      siguiente más que «siempre sube» en 7 de 8 mercados (sin divisas). Ninguna señal.
+   - **Estudio 74 (2026-12-26, pregunta de Fredy: ¿es rentable una operación de trading a largo plazo?; descriptivo,
+     pre-registro 9badaaf, `tbot research study74`, docs/06 3ac):** depende del cobro por noche. Comprar 1 año sin
+     multiplicador: S&P 500 +8 por cada 100 (gana 70 %); divisas, nada. Con multiplicador, ganancia media demostrada en
+     4 de 5 índices y en el oro solo con cobro barato (S&P ×10: +46, pero 43 % en 0); con el de IQ Option (10,6 % al
+     año en índices, 16 % en acciones y fondos), a 1 año solo en Bitcoin, por pocos años de compra. Apostar a que baja,
+     nada. Tres de cinco suposiciones no se cumplieron. La tarifa de índices del pre-registro estaba mal (docs/04, ítem
+     81): `--informativo` la corrige. Ninguna señal.
    - **Cuándo se abre el registro sellado (decisión de Fredy, 2026-12-26): al terminar enero**, en una sesión local con
      Fredy y con TODAS las órdenes de enero terminadas (docs/10). Antes, nadie usa `--abrir`.
    - **Pendientes:** auditor de señales de terceros y gestión/diario para la demo.

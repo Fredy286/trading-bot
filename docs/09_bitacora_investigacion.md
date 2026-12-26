@@ -3111,3 +3111,47 @@ puede comprobar: con una bolsa que ya sube 7 de cada 10 veces, demostrar 8 de ca
 - Antes de decidir nada: el nombre exacto de la empresa y del producto, y si tiene multiplicador, margen o cobro por
   noche. Compruébalo tú en la lista de la Superintendencia Financiera (01 8000 120 100), no con quien te lo ofrece.
 - Esto es información general; no soy asesor financiero. Solo demo; no operes con dinero real.
+
+## 2026-12-26 — sesión local, tarde (con Fredy: «quiero saber si es rentable»): Estudio 74
+
+**Pedido.** Fredy aclara que no le hablaron de una compañía sino de «una operación de trading que es a largo plazo» y
+quiere saber si es rentable.
+
+**Hecho.** Estudio 74, descriptivo: pre-registro (9badaaf) y código (953c758) subidos antes de calcular; una sola
+corrida; 11 mercados, comprando o apostando a que baja, de ×1 a ×20, de 1 semana a 1 año, con el cobro por mantenerla
+abierta. Se cumplen 2 de 5 lecturas (docs/01):
+- sin multiplicador, los 5 índices dejaron ganancia a 1 año y las divisas no; apostar a que baja, en ninguno de los 11;
+- **no** se cumplieron tres suposiciones: con ×10 y el cobro más barato, la ganancia media sí quedó demostrada en 6 de
+  11 mercados, y en 4 ganó más de la mitad.
+
+**Error propio.** Puse para los índices de IQ Option la tarifa de un fondo (16 % al año en vez de 10,6 %). Corregido y
+calculado aparte (docs/04, ítem 81). Con la tarifa correcta y multiplicador, solo Bitcoin conserva ganancia demostrada a
+1 año, y sale de pocos años de compra.
+
+**Comprobado por otros.** Un agente lo recalculó a ciegas (6 380 cifras; las cinco lecturas, iguales). Otro intentó
+tumbarlo: confirmó las cuentas y encontró la misma tarifa equivocada, que el cobro barato es optimista para hoy y que
+casi nadie que repita con ×10 conserva algo. De 32 afirmaciones de las fuentes, 22 confirmadas, 9 corregidas y 1
+descartada.
+
+Otros dos leyeron los textos y la respuesta a Fredy antes de publicarlos: 11 y 13 hallazgos, aplicados. El grave: la
+respuesta decía «con un cobro barato sí dejó ganancia» sin avisar que ese cobro no es el de hoy; se leía como «busca una
+plataforma más barata y ya».
+
+**Lección.** El promedio con multiplicador engaña: con ×10 en el S&P 500 fue +46 por cada 100, con 43 de cada 100 en 0.
+Lo que decide es el cobro por noche: con un 8–9 % al año, la ganancia media del S&P 500 llega a 0; con un 6 %, ya no
+está demostrada.
+
+**Para Fredy**
+- Con multiplicador y lo que cobra hoy una plataforma como IQ Option, no hay pruebas de que sea rentable. No quiere
+  decir que siempre pierda: la ganancia no se distingue de la suerte.
+- Depende de tres cosas: qué se compra, el multiplicador y cuánto cobran por cada noche. Se ven en la pantalla como
+  «apalancamiento» y «tarifa nocturna».
+- Sin multiplicador, una bolsa entera sí dejó ganancia en el pasado: el S&P 500, en promedio unos 8 por cada 100 al año;
+  ganó 70 de cada 100 veces.
+- Con multiplicador y lo que cobra IQ Option, a 1 año no se demuestra ganancia salvo en Bitcoin: el S&P 500 con ×2
+  perdió 5 por cada 100 en promedio, y con ×10, 56 de cada 100 operaciones quedaron en 0.
+- Bitcoin subió muchísimo, pero unas cuatro quintas partes de esa ganancia salen de quienes compraron en 2016, 2017 y
+  2020. Con ×10, 7 de cada 10 quedaron en 0.
+- Divisas y apostar a que baja: no.
+- Es el pasado, sin impuestos ni inflación, y puede ser peor: según la plataforma, se puede perder también el resto del
+  saldo de la cuenta. Información general; no soy asesor financiero. Solo demo; no operes con dinero real.

@@ -222,6 +222,65 @@ def test_lecturas_mecanicas():
     assert e.lecturas(_act(dos))["R5"]["se_cumple"] and not e.lecturas(_act(dos[:-1]))["R5"]["se_cumple"]
 
 
+# ------------------------------------------------------------------------------------------------- informativo
+def test_cerrar_al_perder_la_mitad():
+    peor, final = np.array([-0.05, -0.0499, -0.2, -0.01]), np.array([0.3, 0.3, 0.1, -0.02])
+    assert list(e.quedan(peor, final, 10, 0.0, cierre=0.5)) == pytest.approx([50, 400, 50, 80])
+    assert list(e.quedan(peor, final, 10, 0.0)) == pytest.approx([400, 400, 0, 80])
+
+
+def test_la_tarifa_corregida_solo_cambia_los_indices():
+    x = e.iq_corregido("^FTSE")
+    assert (100 * x["comprar"], 100 * x["vender"]) == pytest.approx((10.585, 7.4095)) and x["abrir_y_cerrar"] == 0.0002
+    assert all(e.iq_corregido(s) == e.costos(s)["iq_option"] for s in e.ACTIVOS if e.ACTIVOS[s][1] != "acciones")
+
+
+def test_el_cobro_maximo_es_lo_que_sube_el_precio():
+    sube = _serie(100 * np.exp(0.10 * np.arange(1500) / 365.25), freq="D")
+    assert all(e.costo_maximo(sube, m) == pytest.approx(np.exp(0.10) - 1, abs=0.002) for m in (2, 5))
+    assert e.costo_maximo(_serie(np.linspace(100, 50, 800), freq="D"), 2) == 0
+
+
+def test_por_ano_de_compra():
+    df = _serie(np.r_[np.full(366, 100.0), np.full(366, 200.0), np.full(400, 50.0)], inicio="2020-01-01", freq="D")
+    r = e.por_ano_de_compra(df, GRATIS)
+    assert r[2020][2] == {"ganancia_media": pytest.approx(200), "en_cero": 0}  # de 100 a 200 con ×2
+    assert r[2021][1]["ganancia_media"] < 0 and r[2021][5]["en_cero"] > 0.9
+    assert set(r) == {2020, 2021, 2022}
+
+
+def test_cinco_anos_con_todo_multiplica_los_saldos():
+    sube = _serie(100 * np.exp(0.10 * np.arange(366 * 5 + 40) / 365.25), inicio="2001-01-01", freq="D")
+    r = e.cinco_anos_con_todo(sube, GRATIS)
+    ultima = pd.Timestamp("2001-01-01") + pd.Timedelta(days=366 * 5 + 39) - pd.DateOffset(years=5)
+    assert r[1]["casos"] == (ultima - pd.Timestamp("2001-01-01")).days + 1  # solo si caben los cinco años
+    assert r[1]["mediana"] == pytest.approx(100 * np.exp(0.5), rel=1e-3)
+    assert r[2]["mediana"] == pytest.approx(100 * (2 * np.exp(0.1) - 1) ** 5, rel=2e-3)
+    v = np.r_[np.full(1000, 100.0), np.full(1200, 85.0)]  # una sola caída del 15 % en los cinco años
+    r = e.cinco_anos_con_todo(_serie(v, inicio="2001-01-01", freq="D"), GRATIS)
+    assert r[10]["en_cero"] == 1 and r[5]["en_cero"] == 0 and r[5]["mediana"] == pytest.approx(25)
+    assert r[1]["ganan"] == 0 and r[1]["mediana"] == pytest.approx(85)
+
+
+def test_informativo_completo(tmp_path, monkeypatch):
+    monkeypatch.setattr(e, "REPETICIONES", 5)
+
+    def carga(s, hasta, maximo):
+        df = _azar(2200, len(s), freq="D")
+        df.index = pd.date_range(end="2026-10-25", periods=len(df))
+        return df
+
+    monkeypatch.setattr(e, "MINIMOS_DESDE", {"^GSPC": "2024-06-01"})
+    e.informativo(cargar=carga, salida=tmp_path / "i.json")
+    d = json.loads((tmp_path / "i.json").read_text(encoding="utf-8"))["activos"]
+    assert set(d) == set(e.ACTIVOS) and "por_ano_de_compra" in d["ETH-USD"] and "costo_de_hoy" in d["^IXIC"]
+    todas, pocas = (d["^GSPC"][x]["2"]["operaciones"] for x in ("costo_de_hoy", "minimos_de_verdad"))
+    assert todas == 2200 - 365 and pocas == (pd.Timestamp("2025-10-25") - pd.Timestamp("2024-06-01")).days + 1
+    x = d["^FTSE"]
+    assert x["si_cierra_al_perder_la_mitad"]["20"]["cerradas"] > 0.5
+    assert set(x["costo_anual_maximo"]) == {"2", "5", "10"} and x["cinco_anos_con_todo"]["iq_option"]["1"]["casos"] > 0
+
+
 def test_el_maximo_se_limpia_y_en_divisas_no_se_usa():
     df = _serie([100, 100, 100], minimos=[90, 90, 90], maximos=[110, np.nan, 95])
     assert list(e.limpiar(df, divisa=False)["h"]) == [110, 100, 100]
