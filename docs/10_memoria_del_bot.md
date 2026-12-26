@@ -78,6 +78,11 @@ Lo detallado está en docs/01 (pre-registros y resultados), docs/06 (ideas de te
   - una fuente secundaria no debe bloquear para siempre lo que no depende de ella (ítem 59: Gate no publicó el
     2026-11-06 y el registro del blitz se quedó 8 días esperando; ahora espera 5 días y graba sin `resultado_iq`).
     En la revisión de los sábados, comparar el número de días de cada carpeta de `results/registro/`.
+  - días festivos con cierre temprano (2026-12-24; se repetirá el 2026-12-31): Deriv dejó de cotizar divisas a las
+    22:00 UTC y 38 de los 108 avisos nocturnos del día cayeron en los 10 min previos al cierre (22 sin resultado,
+    el diferencial se abre antes del cierre). Ningún evaluador usa ese registro; el 40 admite hasta 20 % de noches
+    sin velas y el 29 descarta salidas sin precio (tick de más de 60 s). En la demo, no seguir avisos nocturnos de
+    esos días (revisión del 2026-12-26).
 - **Deriv, desarmado (2026-10-30, consultas `proposal` y `contracts_for` a las 03:55 UTC):**
   - el pago de «sube/baja» a 15 min en divisas **depende del movimiento reciente**: tras una caída, «sube» paga
     menos (NZDJPY −3,7 pb en 15 min: CALL 51,4 %, PUT 100,1 %; AUDCAD −3,4 pb: CALL 75,1 %, PUT 81,8 %). Su modelo de

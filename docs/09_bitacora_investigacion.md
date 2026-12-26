@@ -2961,3 +2961,44 @@ versionado).
 - Todo lo automático sigue en verde; no abrí ningún resultado sellado.
 - Tu PC pasó la prueba de versiones de librerías.
 - Solo demo; no operes con dinero real.
+
+## 2026-12-26 (autónoma)
+
+**Tema del día (sábado):** robustez y calidad.
+
+**Preparación:** sin ramas de rutina pendientes; cola de estudios sin [pendientes] y lo hecho ya documentado.
+
+**Flujos de GitHub** (https://api.github.com/repos/fredy286/trading-bot/actions/runs, últimas 40 corridas): todo en
+verde. La única corrida en rojo («Pruebas», 2026-12-26 03:57 UTC) era la prueba de zips dañados de Binance que fijaba
+el texto de error de pandas; la arregló d1c7e3a y la siguiente (04:09 UTC) pasó. El registro diario corre cada día,
+aunque GitHub lo lanza entre las 12:40 y las 17:30 UTC en vez de las 06:40 (ya conocido, ítem 46).
+
+**Comprobaciones (solo conteos y campos vacíos; nunca valores de `resultado`):**
+- `tbot registro faltantes`: código 0, 60 días (2026-10-26 → 12-24) en las 12 carpetas.
+- `tbot okx cobertura`: código 0; últimos 7 días, libro ETH 99,8 %, BTC 99,9 %, dentro de la ventana 100 %.
+- Vigilancia de canales: archivos de hoy en 8 de 12 canales (los otros 4 llevan días sin publicar, lo normal en ellos).
+- Filas por día de cada carpeta del registro: los picos son fines de semana (más señales, ya conocido) y ningún día
+  tiene más de 2 % de filas sin resultado, salvo dos casos:
+  - **`gran5`, 2026-12-13: 574 filas en vez de 576.** Falta la ventana de las 02:25 UTC de ETH y de BTC: alguna
+    opinión del metamodelo no tenía dato a las 02:24 y `gran5_day` descarta esa ventana (`dropna`) para el gran bot y
+    para su base a la vez. No cambia la comparación; queda solo anotado.
+  - **`nocturna`, 2026-12-24 (víspera de Navidad): 22 de 108 avisos sin resultado.** Deriv dejó de cotizar divisas a
+    las 22:00 UTC (cierre temprano por el festivo) y 38 avisos cayeron entre las 21:50 y las 22:00, cuando el
+    diferencial se abre antes del cierre; los de las 21:56–22:00 ya no tenían precio de salida. Ningún evaluador lee
+    ese registro. Comprobado en el código: el Estudio 40 exige velas en al menos 80 % de las 49 noches de lunes a
+    jueves (24 y 31 de diciembre son jueves: caben de sobra), y el 29 descarta una salida cuyo último tick tenga más
+    de 60 s (`study27.price_at`). Lo mismo pasará el 2026-12-31. Anotado en docs/10 («Trampas ya vistas»).
+
+**Estudio nuevo:** ninguno (día de revisión; no apareció nada que lo justificara).
+
+**Pruebas:** `python -m pytest -q` en verde (código 0) antes de subir.
+
+**Próximas fechas:** 2027-01-12, horario del blitz en IQ Option (Fredy); 2027-01-19, confirmaciones por la cola y
+apertura del registro; 2027-01-31, veredicto de los canales; febrero, `study29` (cuando HistData publique enero).
+
+**Para Fredy**
+- Hoy tocaba revisar que todo funcione: registro diario (60 de 60 días), grabación de OKX y vigilancia de canales, bien.
+- El 24 de diciembre el mercado de divisas cerró temprano y el bot nocturno lanzó muchos avisos justo antes del cierre,
+  que no se podían cobrar. El 31 de diciembre pasará igual: esos días, ignora los avisos nocturnos de divisas.
+- Eso no daña las pruebas finales de enero (lo comprobé en su código).
+- No abrí ningún resultado sellado. Solo demo; no operes con dinero real.
