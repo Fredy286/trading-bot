@@ -373,6 +373,20 @@ def cmd_research_study73(a) -> int:
     return 0
 
 
+def cmd_research_study74(a) -> int:
+    from .research import study74
+
+    rep = study74.run()
+    for r in rep["activos"].values():
+        ano = r["costo_bajo"]["sueltas"]["comprar"]["1a"]
+        print(f"{r['nombre']}, comprar y mantener 1 año: " + "; ".join(
+            f"×{m} gana {100 * x['ganan']:.0f} %, en 0 {100 * x['en_cero']:.0f} %, media {x['ganancia_media']:+.0f} "
+            f"[{x['ic95'][0]:+.0f}, {x['ic95'][1]:+.0f}] ({x['veredicto']})" for m, x in ano.items()))
+    print("Lecturas: " + ", ".join(f"{k} {'se cumple' if v['se_cumple'] else 'NO se cumple'}"
+                                   for k, v in rep["lecturas"].items()))
+    return 0
+
+
 def cmd_research_study45(a) -> int:
     from .research import study45
 
@@ -1397,6 +1411,8 @@ def build_parser() -> argparse.ArgumentParser:
     x = r.add_parser("study73", help="Estudio 73: ¿es más predecible el largo plazo? (descriptivo, precios diarios)")
     x.add_argument("--informativo", action="store_true", help="cifras añadidas después; no decide nada")
     x.set_defaults(func=cmd_research_study73)
+    x = r.add_parser("study74", help="Estudio 74: ¿deja ganancia una operación de trading a largo plazo? (descriptivo)")
+    x.set_defaults(func=cmd_research_study74)
     x = r.add_parser("study45", help="Estudio 45: las 5 estrategias típicas de ChatGPT para BTC; elegir 2 y medir después")
     x.set_defaults(func=cmd_research_study45)
     x = r.add_parser("study42", help="Estudio 42: blitz de BTC de IQ Option (3 min) con un modelo del precio compuesto")
