@@ -6212,6 +6212,60 @@ Lo más probable es «sin confirmar». Si el mercado se mueve más, habrá más 
 - **si no:** nada cambia.
 Siempre sin dinero real; nunca dinero real sin autorización expresa y específica del usuario.
 
+## Estudio 73 — ¿es más predecible el largo plazo? «Pongo 100 y suben o bajan con el precio» (pre-registro, 2026-12-26, ANTES de descargar ningún precio diario y de calcular nada con este diseño)
+
+**Origen.** Fredy (2026-12-26): le dijeron que el largo plazo es más fácil de predecir: se invierten, por ejemplo, 100;
+si el precio sube se va ganando y, si baja, el monto va bajando «hasta que quede en 0». Pide analizarlo.
+
+**Qué es y qué no.** Un estudio descriptivo y de una sola corrida. No busca una señal para el bot, no cambia nada de las
+confirmaciones y no usa datos posteriores al 2026-10-25. Lo general ya se conoce por la literatura (las acciones de EE.
+UU. suben en unos tres de cada cuatro años; las divisas no tienen esa tendencia), así que no son hipótesis a ciegas. Lo
+que aporta es medir todo con la misma regla, también en un mercado que salió mal (Japón) y con multiplicador.
+
+**Datos.** Precio diario público de Yahoo Finance, desde el primer día disponible hasta el 2026-10-25. Al escribir esto
+solo se han mirado la primera y la última fecha y el número de filas:
+- acciones (5 índices): S&P 500 (`^GSPC`, 1927-12-30), Nasdaq Composite (`^IXIC`, 1971-02-05), Nikkei 225 (`^N225`,
+  1965-01-05), FTSE 100 (`^FTSE`, 1984-01-03) y DAX (`^GDAXI`, 1987-12-30; ya incluye dividendos);
+- informativo: S&P 500 con dividendos (`^SP500TR`, 1988-01-04);
+- oro (`GC=F`, 2000-08-30);
+- divisas: EUR/USD y GBP/USD (`EURUSD=X`, `GBPUSD=X`, 2003-12-01) y USD/JPY (`JPY=X`, 1996-10-30);
+- cripto: BTC/USD (`BTC-USD`, 2014-09-17) y ETH/USD (`ETH-USD`, 2017-11-09).
+Se quitan las filas sin cierre. En divisas se quita además un cierre que se aleje más de 10 % del anterior y del
+siguiente hacia el mismo lado (dato erróneo; se informa cuántos), y no se usan los mínimos del día, que en esa fuente
+traen precios falsos: solo cierres.
+
+**Medidas.**
+1. **¿Termina arriba?** Para cada día de compra (al cierre) y cada plazo (día siguiente, 1 semana, 1 mes, 3 meses, 1, 3,
+   5, 10 y 20 años de calendario; se vende al último cierre hasta esa fecha), porcentaje de compras que acaban por encima
+   del precio de compra. Solo plazos que quepan al menos 3 veces seguidas en la historia del activo; se informa cuántas
+   caben, porque las compras de días vecinos son casi la misma. Intervalo del 95 % a 1 mes y a 1, 5 y 10 años:
+   remuestreo circular de los rendimientos diarios en bloques de un año, 1 000 repeticiones, semilla 73.
+2. **¿Qué pasa con los 100?** Mediana, percentiles 10 y 90 y peor caso (con su fecha) en cada plazo; mayor caída desde
+   un máximo y el tiempo más largo hasta recuperarlo, en toda la historia.
+3. **¿Cuándo llegan a 0?** Con multiplicador L = 1, 2, 5, 10, 20, 50 y 100, porcentaje de compras en que el precio cae
+   1/L o más desde el de compra dentro de 1 semana, 1 mes y 1 año (con el mínimo de cada día; en divisas, con los
+   cierres). No incluye el costo de mantener la posición, que lo empeora: es un mínimo.
+4. **¿Se puede predecir?** Al cierre de cada mes, dos reglas de la literatura, sin ajustar nada: (a) «sube» si el cierre
+   supera la media de los últimos 10 cierres de mes (Faber, 2007); (b) «sube» si supera el cierre de 12 meses antes
+   (Moskowitz, Ooi y Pedersen, 2012). Se compara su acierto sobre el mes siguiente con el de decir siempre «sube», y el
+   capital de estar dentro solo cuando la regla dice «sube» (fuera, 0 %; 0,1 % por cada cambio) con comprar y mantener.
+5. **¿Cuánto se tarda en comprobar a un predictor?** Número de apuestas independientes para demostrar, con 95 % de
+   confianza (una cola) y 80 % de potencia, (a) el 57,6 % de BTC a 1 min frente a su equilibrio de 54,05 % y (b) un
+   predictor a 1 año que acierte 80 % frente a decir siempre «sube» en el S&P 500.
+
+**Lecturas mecánicas (fijadas antes de calcular):**
+- **L1, «a más plazo, más veces arriba» (acciones):** se cumple si en al menos 4 de los 5 índices el porcentaje de la
+  medida 1 crece del día siguiente a 1 mes, de 1 mes a 1 año y de 1 año a 10 años.
+- **L2, «en divisas, no»:** se cumple si en los 3 pares el porcentaje a 1 año está entre 35 % y 65 %.
+- **L3, «con multiplicador, esperar no salva»:** se cumple si, a 1 año, más de la mitad de las compras llega a 0 en BTC
+  con L = 10 y en el S&P 500 con L = 20.
+- **L4, «las reglas conocidas no predicen mejor que decir siempre "sube"»:** se cumple si en al menos 6 de los 8 activos
+  que no son divisas (5 índices, oro, BTC y ETH) ninguna de las dos reglas acierta más el mes siguiente que «siempre
+  sube».
+
+**Consecuencia.** Ninguna señal ni operación. Sirve para responderle a Fredy con cifras y, solo si lo pide, para llevar
+una cartera simulada. No es una recomendación de inversión. Se añadirá a docs/06 y docs/10.
+
 ## Notas de procedimiento comunes a las confirmaciones (2026-12-08, sesión local; ANTES de abrir el registro sellado y sin cambiar ningún criterio de aprobación)
 
 Tercera revisión independiente del código de evaluación (registro de errores 66). Nada de esto cambia qué se mide ni con

@@ -494,11 +494,11 @@ anotarlo en docs/09. A las 12:00 UTC, cuando corre la rutina, lo normal es que t
 Lo esperable: varias salen con código 3 unos días (Binance publica el 2027-01-18 al día siguiente; Gate, 1–2 días
 después; los que piden 300 operaciones amplían de 7 en 7 días o de día en día): es normal, la cola las repite. Las
 miradas de abril se ponen desde el 2027-04-27 y solo las que su código permita.
-**Pregunta abierta (decidir antes del 2027-01-19, sesión local):** cuándo romper el sello (`tbot registro resumen
---abrir`). Desde el 2026-12-26 ya no se abre solo ese día: sin `--abrir` el resumen da conteos siempre (docs/04, ítem
-78). La rutina y GitHub nunca usan `--abrir`. Propuesta prudente: solo cuando TODAS las órdenes de enero hayan terminado
-con 0 o con 3 por «muestra incompleta, ampliando»; las que siguen ampliando (p. ej. 43, 44b, 49, 52, 55) se evalúan
-igual de forma mecánica, pero quien mire el registro abierto ya no debe tocar nada de esas pruebas.
+**Cuándo romper el sello (`tbot registro resumen --abrir`): decidido por Fredy el 2026-12-26, al terminar enero.** En una
+sesión local, cuando TODAS las órdenes de enero hayan terminado con 0 o con 3 por «muestra incompleta, ampliando». Las
+que siguen ampliando (p. ej. 43, 44b, 49, 52, 55) y las miradas de abril y julio se evalúan igual de forma mecánica, pero
+quien mire el registro abierto ya no debe tocar nada de esas pruebas. La rutina y GitHub nunca usan `--abrir`; sin
+`--abrir` el resumen da solo conteos, sea cual sea la fecha (docs/04, ítem 78).
 
 Nota del 2026-12-19 (sábado, robustez): (1) **pruebas con el reloj movido**: toda la batería corrida archivo por archivo
 con `faketime` en 2026-12-19 (control), 2027-01-20, 2027-04-28 y 2027-08-01: las 83 pasan en las 4 fechas (5 archivos
