@@ -756,11 +756,12 @@ def test_zip_con_flujo_deflate_danado_espera_con_error_visible(tmp_path, monkeyp
     (_zip("\n\n"), pd.errors.EmptyDataError, "está vacío"),
     (_zip(CABECERA), pd.errors.EmptyDataError, "no trae ninguna vela"),  # solo la cabecera
     (_zip_sin_archivos(), zipfile.BadZipFile, "no trae ningún archivo"),
-    (_zip('1,"2\n3'), pd.errors.ParserError, "EOF inside string"),  # basura: comillas sin cerrar
+    # «ilegible»: sin fijar el error de pandas, que cambia con su versión (GitHub usa otra que el PC)
+    (_zip('1,"2\n3'), pd.errors.ParserError, "el CSV dentro del zip es ilegible ("),  # comillas sin cerrar
     # revisión final del 2026-12-25: un CSV ilegible o con una fila incompleta tampoco pasa como datos
-    (_zip(b"\x80\x81\xff\xfe" * 10), pd.errors.ParserError, "ilegible (UnicodeDecodeError"),
+    (_zip(b"\x80\x81\xff\xfe" * 10), pd.errors.ParserError, "el CSV dentro del zip es ilegible ("),
     (_zip("1793491200000000,1,2,0.5,100,3,1793491200999999,0,2,1,0,0\nabc,1,2,0.5,101,3,1,0,2,1,0,0\n"),
-     pd.errors.ParserError, "ilegible (ValueError"),
+     pd.errors.ParserError, "el CSV dentro del zip es ilegible ("),
     (_zip("1793491200000000,1,2,0.5,100,3,1793491200999999,0,2,1,0,0\n1793491201000000,1,2"),
      pd.errors.ParserError, "tiene filas incompletas"),
 ])

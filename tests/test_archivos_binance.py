@@ -49,16 +49,19 @@ def _zip_deflate_danado() -> bytes:
     return bytes(bueno)
 
 
+# El tipo y el texto del error de pandas cambian con su versión (bytes que no son texto: UnicodeDecodeError en 3.0.6 y
+# ParserError en 3.1.2, la de GitHub): las pruebas fijan nuestro mensaje y que nombre la causa, no la causa misma.
+ILEGIBLE = "el CSV dentro del zip es ilegible ("
+
 DANADOS = {
     "zip_sin_archivos": (_zip(None), zipfile.BadZipFile, "no trae ningún archivo"),
     "csv_vacio": (_zip(b""), pd.errors.EmptyDataError, "está vacío"),
     "solo_espacios": (_zip(b" \n\r\n\t"), pd.errors.EmptyDataError, "está vacío"),
     "solo_cabecera": (_zip(CABECERA), pd.errors.EmptyDataError, "no trae ninguna vela"),
     "comas_sin_valores": (_zip(b",,,,,,,,,,,\n"), pd.errors.EmptyDataError, "no trae ninguna vela"),
-    "bytes_no_texto": (_zip(b"\x80\x81\xff\xfe" * 10), pd.errors.ParserError, "ilegible (UnicodeDecodeError"),
-    "tiempo_no_numerico": (_zip(_csv(2) + b"abc,1,2,0.5,9,3,1,0,2,1,0,0\n"), pd.errors.ParserError,
-                           "ilegible (ValueError"),
-    "comilla_sin_cerrar": (_zip(b'"\n'), pd.errors.ParserError, "ilegible (ParserError"),
+    "bytes_no_texto": (_zip(b"\x80\x81\xff\xfe" * 10), pd.errors.ParserError, ILEGIBLE),
+    "tiempo_no_numerico": (_zip(_csv(2) + b"abc,1,2,0.5,9,3,1,0,2,1,0,0\n"), pd.errors.ParserError, ILEGIBLE),
+    "comilla_sin_cerrar": (_zip(b'"\n'), pd.errors.ParserError, ILEGIBLE),
     "ultima_fila_cortada": (_zip(_csv(2) + b"1793491202000000,100.0,101"), pd.errors.ParserError,
                             "tiene filas incompletas"),
     "fila_cortada_en_el_tiempo": (_zip(_csv(2) + b"17934912"), pd.errors.ParserError, "tiene filas incompletas"),
@@ -82,6 +85,9 @@ def test_un_archivo_cortado_nunca_pasa_como_datos(lector, nombre):
     assert type(e.value) is tipo and isinstance(e.value, ARCHIVO_CORTADO)
     assert str(e.value).startswith(f"{URL}: ") and texto in str(e.value)
     assert str(e.value).endswith("(archivo cortado)")
+    causa = e.value.__cause__  # solo lo «ilegible» viene de un error del lector, y el mensaje lo nombra
+    assert isinstance(causa, ValueError) if texto == ILEGIBLE else causa is None
+    assert causa is None or f"{ILEGIBLE}{type(causa).__name__}: {causa}) (archivo cortado)" in str(e.value)
 
 
 def test_un_flujo_comprimido_danado_es_archivo_cortado():

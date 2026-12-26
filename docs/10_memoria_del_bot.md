@@ -440,7 +440,8 @@ Estado hoy:
      detener el resto. Toda entrada congelada que no sea un modelo lleva su SHA-256 fijado: el horario de IQ en
      `horario_iq.HUELLA_CONGELADA` (se lee con `cargar_congelado`), y los archivos del gran bot, los de las señales y
      `config/research.toml` en `tests/test_huella_configs_congeladas.py`. Los parches de varios correctores se prueban
-     juntos con la batería completa antes de subir.
+     juntos con la batería completa antes de subir. Una prueba no fija el tipo ni el texto de un error de pandas, numpy
+     o scikit-learn: GitHub, la nube y el PC instalan versiones distintas (docs/04, ítem 75 y lección 24).
 - **Evaluadores: TODOS escritos (2026-12-22).** El último fue el 15 (`tbot research study15conf`: entrena una vez
   los dos GBM de BTC 1 min, con y sin el bloque de velas de 1 s, con velas ≤ 2026-10-25, y evalúa las decisiones del
   2026-10-26 al 2027-01-17 con velas de 1 min y de 1 s de Binance descargadas en GitHub; nota de procedimiento del
