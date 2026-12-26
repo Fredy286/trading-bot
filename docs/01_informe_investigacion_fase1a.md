@@ -3855,6 +3855,17 @@ cambia; registro de errores 74):*
   se revise y se anote en el registro de errores. Con 3 días o menos sigue la regla anterior: sus operaciones quedan sin
   compuesto y el informe lista los días.
 
+*Aclaración de esa precisión (2026-12-26, sesión local; antes de evaluar nada, sin abrir el registro y sin descargar
+datos posteriores al 2026-10-25; ninguna regla cambia; registro de errores 76):*
+- **Tope:** en el primer punto sobra el Estudio 49. La frase «un máximo de 6 meses» solo la comparten el 43, el 44 y el
+  46; el 52 y el 55 escriben la fecha 2027-04-26 y terminan en esa vela, igual que el 44 y el 46; el 49 (y el 58, que lo
+  copia) usa el 2027-04-26 como primer día excluido y termina en la vela del 2027-04-25. El tope del 43 sigue siendo la
+  vela del 2027-04-26.
+- **Días sin datos:** «OKX sin ninguna vela» es una respuesta normal de OKX sin velas. Un error de su API (llega con
+  HTTP 200, un código distinto de «0» y ninguna vela) es «una respuesta que no sea 404» de la enmienda del punto 5: se
+  espera (código 3). Lo mismo un archivo de Bybit que solo trae la cabecera. El código confundía el primero con un día
+  sin velas y el segundo con un día con datos; se corrige después de esta aclaración.
+
 **Resultado del Estudio 42 (aplicado mecánicamente; `results/estudio42/resultado.json`): H42a PASA; H42b no pasa
 (pocas operaciones).**
 
@@ -6311,7 +6322,7 @@ visto ni un criterio. Cambios de procedimiento:
   de 24 h). Con el horario prudente vigente quedan abiertas exactamente las mismas velas.
 - **Estudio 43:** tope en la vela del 2027-04-26 (la misma lectura de «6 meses» que 44, 46, 49, 52 y 55), final de la
   muestra contado con operaciones que tienen precio compuesto, y reintentos de días sin datos; ver la precisión al final
-  de su nota.
+  de su nota (y su aclaración del 2026-12-26: el 49 termina un día antes, en la vela del 2027-04-25).
 - **H16a:** un día que Binance no publique pasado el 2027-02-02 cuenta como día sin decisiones, tras 2 reintentos y
   con un tope de 3 días (con más, error); ver sus dos precisiones.
 - **Estudio 40:** reintentos de días vacíos de Deriv; ver su precisión.
