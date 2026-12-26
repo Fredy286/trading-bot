@@ -6381,6 +6381,73 @@ probabilidad de perder poder de compra a 30 años (docs/06, 3ab). A 10 y 20 año
 
 **Consecuencia.** Ninguna señal y nada cambia en las confirmaciones. Resumen y fuentes en docs/06 (3ab) y docs/10.
 
+## Estudio 74 — ¿deja ganancia una operación de trading a largo plazo? (pre-registro, 2026-12-26, ANTES de calcular ninguna ganancia con multiplicador, con costos o apostando a que baja)
+
+**Origen.** Fredy (2026-12-26, después del Estudio 73): no le hablaron de una compañía, sino de «una operación de
+trading que es a largo plazo», y quiere saber si es rentable.
+
+**Qué es y qué no.** Descriptivo, una sola corrida, con los mismos precios diarios del Estudio 73 (11 mercados, hasta el
+2026-10-25). Esos precios ya se vieron: se conocen el porcentaje de compras que termina arriba, en qué quedan 100 sin
+multiplicador y el porcentaje que llega a 0 sin contar costos. No se ha calculado ninguna ganancia media, ningún
+resultado con costos ni ninguna operación de venta. No busca una señal y no cambia nada de las confirmaciones.
+
+**La operación.** Se ponen 100 al cierre de un día con multiplicador L = 1, 2, 5, 10 o 20, comprando (gana si sube) o
+vendiendo (gana si baja). El saldo es 100 + 100 × L × el cambio del precio a favor − los costos. Si algún día posterior
+llega a 0 (con el mínimo de ese día al comprar y el máximo al vender; en divisas, con el cierre), se cierra y quedan 0.
+Si no, se cierra al último cierre hasta la fecha del plazo: 1 semana, 1 mes, 3 meses o 1 año. Con L = 1, comprar es
+comprar al contado: no hay cobro por mantener.
+
+**Costos,** en porcentaje del total de la posición (100 × L). Mantener, por año y por día de calendario; abrir y cerrar,
+una vez. Fuentes abiertas hoy por dos agentes (docs/06, 3ac):
+
+| | Costo bajo: comprar / vender | Tarifa de IQ Option: comprar / vender | Abrir y cerrar |
+|---|---|---|---|
+| Índices de acciones | 2,5 / 2,5 | 16,0 / 11,0 | 0,02 |
+| Oro | 2,5 / 2,5 | 12,1 / 3,2 | 0,02 |
+| Divisas | 0,3 / 0,3 | 0,9 / 1,0 | 0,02 |
+| Bitcoin | 6 / −6 (la recibe) | 9,0 / 7,0 | 0,04 |
+| Ethereum | 6 / −6 (la recibe) | 14,0 / 11,0 | 0,04 |
+
+- «Costo bajo» es lo más barato que se encontró, a favor de la operación. En los índices es el recargo de OANDA: la tasa
+  de referencia y los dividendos, que se abonan, se dan por compensados. En divisas, el de IG, sin la diferencia de
+  tasas. En cripto, la financiación media real de los perpetuos de Binance desde 2022 (6,6 % en BTC y 6,0 % en ETH).
+- «Tarifa de IQ Option» es la nocturna publicada para la semana del 23 al 29 de diciembre de 2026 (SPY, oro, EUR/USD,
+  BTC y ETH), aplicada a toda la historia. También se informa sin ningún costo.
+
+**Medidas** (en los tres casos: costo bajo, IQ Option y sin costos).
+1. **Operación suelta.** Todas las operaciones abiertas en cualquier día cuyo plazo cabe entero, por lado, plazo y
+   multiplicador: porcentaje que termina con más de 100, porcentaje que queda en 0, la de en medio (mediana), la
+   ganancia media por cada 100 y esa media sin el 5 % de operaciones mejores.
+2. **Una operación al mes durante un año.** 100 nuevos al cierre de cada mes hasta el cierre del siguiente, con tres
+   formas de elegir: siempre comprar, y las dos reglas del Estudio 73 (media de 10 meses; 12 meses atrás), que compran
+   si dicen «sube» y venden si no. Además de lo anterior: porcentaje de años (12 operaciones seguidas) que terminan con
+   ganancia.
+
+Intervalo del 95 % de la ganancia media: remuestreo circular en bloques seguidos de 1 año de operaciones (2 años en las
+de 1 año; 12 operaciones en las mensuales), 2 000 repeticiones, semilla 74. En cripto hay pocos bloques: orientativo.
+
+**Palabras fijadas para cada casilla:** «rentable» (límite inferior > 0 y más de la mitad gana), «solo en promedio»
+(límite inferior > 0, pero la mitad o más no gana), «sin demostrar» (el intervalo incluye 0) y «pierde» (límite superior
+< 0).
+
+**Lecturas mecánicas (con el costo bajo, en operaciones de 1 año salvo R5):**
+- **R1, «sin multiplicador, la bolsa sí y las divisas no»:** comprando con L = 1, límite inferior > 0 en al menos 4 de
+  los 5 índices y en ninguno de los 3 pares de divisas.
+- **R2, «con ×10, la mayoría pierde»:** comprando con L = 10, menos de la mitad termina con más de 100 en al menos 9 de
+  los 11 mercados.
+- **R3, «con ×10 no se demuestra ganancia»:** comprando con L = 10, límite inferior ≤ 0 en al menos 8 de los 11.
+- **R4, «apostar a que baja tampoco»:** vendiendo con L = 10, límite inferior ≤ 0 en los 11.
+- **R5, «seguir la tendencia mes a mes con ×10 tampoco»:** ninguna de las dos reglas tiene límite inferior > 0 en al
+  menos 8 de los 11.
+
+**Límites conocidos de antemano.** El pasado no se repite: las medias dependen de años extraordinarios (BTC, la bolsa de
+EE. UU.). En los años viejos falta el mínimo del día, así que se llega a 0 más de lo que se cuenta. No incluye
+impuestos, inflación, el cambio a pesos ni que la plataforma cierre antes de 0 (IQ Option, con nivel de margen del 50
+%).
+
+**Consecuencia.** Ninguna señal ni operación, ni cambia la regla de solo demo. Sirve para responderle a Fredy con
+cifras. No es una recomendación de inversión. Se añadirá a docs/06 y docs/10.
+
 ## Notas de procedimiento comunes a las confirmaciones (2026-12-08, sesión local; ANTES de abrir el registro sellado y sin cambiar ningún criterio de aprobación)
 
 Tercera revisión independiente del código de evaluación (registro de errores 66). Nada de esto cambia qué se mide ni con
