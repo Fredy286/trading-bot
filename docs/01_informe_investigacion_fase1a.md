@@ -6336,3 +6336,24 @@ visto ni un criterio. Cambios de procedimiento:
   pre-registro; los informes de 12, 14, 15 y H16a, que entrenan su modelo al evaluar, guardan las versiones de Python
   y de las librerías; una prueba fija el SHA-256 de los archivos congelados del gran bot y de las señales
   (`config/gran_bot_*.json`, `config/senal_*.json`).
+
+**10. Resultado oficial de los contratos de OKX (2026-12-26, sesión local; registro de errores 77; sin abrir el registro
+y ANTES de cambiar el código; ningún criterio de aprobación cambia).** Los pre-registros de los contratos de OKX usan el
+resultado oficial de OKX mientras la API lo guarda y, si no, la etiqueta reconstruida del Estudio 54 (regla del 55, que
+siguen 56, 60, 64, 69, 70, 71 y H72b), y dan por hecho que OKX lo guarda «pocos días». No es así: OKX lista los
+contratos vencidos 35 días con su partida, su liquidación y su resultado, pero a los pocos días les borra el **nombre**
+(`instId` vacío), por tandas.
+Comprobado el 2026-12-26 en la API pública, mirando solo si cada campo trae algo, nunca su valor: 26 812 contratos de
+ETH y BTC (5 y 15 min) desde el 2026-11-21 16:05 UTC, sin huecos y todos con resultado; con nombre, solo los vencidos
+desde el 2026-12-21 01:05 (5 min) y el 2026-12-18 23:15 (15 min).
+- **Qué pasó:** el registro diario los buscaba por el nombre. Por eso llevan la etiqueta reconstruida los días
+  registrados con retraso al empezar (del 2026-10-26 al 2026-11-09, según la carpeta; el oficial seguramente todavía
+  estaba en la lista) y 6 señales sueltas (1 de `okx_btc` del 2026-11-25, 3 de `okx_eth` del 2026-12-14 y 2 de
+  `okx_btc` del 2026-12-21; su oficial sigue en la lista hoy).
+- **Desde hoy** se buscan por la hora de vencimiento, de la que sale el nombre (4 652 de 4 652 contratos con nombre
+  coinciden), y un error de OKX en medio de la lista se repite en vez de darla por terminada. Se aplica a los días que
+  se registren a partir de ahora.
+- **Lo ya escrito no se toca** (regla del registro). Es la misma regla de los pre-registros, no depende de ningún
+  resultado y cada fila dice su fuente; la etiqueta reconstruida coincidió con la oficial en 97,8–100 % en el
+  desarrollo, y los informes de 55, 60, 64, 69, 70 y 71 dan aparte el acierto con solo las oficiales. Los oficiales de
+  esos primeros días ya no están en la lista de OKX.
