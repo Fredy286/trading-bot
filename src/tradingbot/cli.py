@@ -394,6 +394,19 @@ def cmd_research_study74(a) -> int:
     return 0
 
 
+def cmd_research_study75(a) -> int:
+    from .research import study75
+
+    rep = study75.run()
+    for m, r in rep["informativo"].items():
+        if m in study75.MONEDAS:
+            print(f"{m}, según cuándo: " + "; ".join(
+                f"{k} {x['por_dia']:.1f}/día, {100 * x['acierto']:.1f} %, media {x['ev']:+.3f}"
+                for k, x in r["cuando"].items() if x["operaciones"]))
+    print("Pasan: " + (", ".join(h for h, r in rep["hipotesis"].items() if r["pasa"]) or "ninguna"))
+    return 0
+
+
 def cmd_research_study45(a) -> int:
     from .research import study45
 
@@ -1421,6 +1434,8 @@ def build_parser() -> argparse.ArgumentParser:
     x = r.add_parser("study74", help="Estudio 74: ¿deja ganancia una operación de trading a largo plazo? (descriptivo)")
     x.add_argument("--informativo", action="store_true", help="tarifa corregida y comprobaciones añadidas después")
     x.set_defaults(func=cmd_research_study74)
+    x = r.add_parser("study75", help="Estudio 75: opción de 15 min de IQ Option en ETH y BTC, 6-19 min antes de vencer")
+    x.set_defaults(func=cmd_research_study75)
     x = r.add_parser("study45", help="Estudio 45: las 5 estrategias típicas de ChatGPT para BTC; elegir 2 y medir después")
     x.set_defaults(func=cmd_research_study45)
     x = r.add_parser("study42", help="Estudio 42: blitz de BTC de IQ Option (3 min) con un modelo del precio compuesto")

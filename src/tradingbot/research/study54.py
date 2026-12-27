@@ -150,7 +150,9 @@ def evaluate(p_up, y, times, umbral=None, precio=PRECIO, comision=COMISION, n_bo
     return out
 
 
-def run_symbol(symbol: str, cfg, log=print, durs=(5, 15)) -> dict:
+def run_symbol(symbol: str, cfg, log=print, durs=(5, 15), todos: bool = False) -> dict:
+    """`todos=True` (Estudio 75) devuelve la predicción de cada minuto, no solo la del minuto anterior a una ventana;
+    el entrenamiento es el mismo."""
     meta = SIMBOLOS[symbol]
     bars, tab_all, cl = inputs(symbol)
     data_start = pd.Timestamp(TEST_START, tz="UTC") - pd.DateOffset(months=12) - pd.Timedelta(days=7)
@@ -185,7 +187,7 @@ def run_symbol(symbol: str, cfg, log=print, durs=(5, 15)) -> dict:
         log(f"Walk-forward {symbol}, contratos de {d} min:")
         p = walk_forward(X, labels[d], ok, idx, d, cfg, log)
         grid = ((idx.minute + 1) % d) == 0  # la ventana empieza en el minuto siguiente, múltiplo de d
-        sel = ~np.isnan(p) & grid
+        sel = ~np.isnan(p) & (grid | todos)
         out[d] = {"p": p[sel], "y": labels[d][sel], "t": idx[sel]}
     return out
 
