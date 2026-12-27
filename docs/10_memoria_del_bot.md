@@ -345,7 +345,7 @@ Lo detallado está en docs/01 (pre-registros y resultados), docs/06 (ideas de te
   - apostar a que baja no dejó ganancia demostrada en ninguno de los 11 mercados;
   - tres suposiciones más pesimistas no se cumplieron: decirlo así, no solo lo que salió como se esperaba.
 
-## Ideas pendientes (prioridad de arriba abajo; repriorizado el 2026-12-20)
+## Ideas pendientes (prioridad de arriba abajo; repriorizado el 2026-12-27)
 
 **Inventario de las confirmaciones (revisión del sábado 2026-12-05; actualizado el 2026-12-06).** Escribir el código de
 evaluación ANTES de que se abran los datos es parte de la honestidad del método (código congelado antes del resultado).
@@ -497,6 +497,14 @@ lo mismo que vimos con el clic a +10 s.
 Avance del 2026-12-23 (miércoles): decisión sobre H16a tomada (se evalúa; `study16aconf`). **Ya no queda nada por
 preparar antes del 2027-01-18**: solo esperar, vigilar que los flujos sigan corriendo y el plan del 19 de enero.
 Miércoles (BTC 1 min, docs/06 3z): ningún trabajo nuevo con variables de segundos; ningún estudio nuevo.
+
+Repriorización del 2026-12-27 (domingo): **arriba, la corrida única del Estudio 75** (opción de 15 min de IQ Option en
+ETH y BTC, comprada 6–19 min antes de vencer; pre-registro a6ac5bd y código 128e433, sesión local del 2026-12-26). Es
+lo único nuevo con posibilidad real. Necesita los datos procesados de la PC de Fredy (`data/processed/`, no versionado):
+se corre en la sesión local, una sola vez (`tbot research study75`); la rutina NO la pone en la cola, para no arriesgar
+una segunda corrida. Si pasa H75a o H75c, pre-registrar su confirmación con datos desde el 2026-10-26 antes de la mirada
+de enero. Después: 7b (horario de IQ Option, plazo 2027-01-12) y el plan del 2027-01-19. Lo demás, igual. Esta semana se
+cerraron dos preguntas de Fredy sobre el largo plazo (Estudios 73 y 74: ninguna señal).
 
 Repriorización del 2026-12-20 (domingo): sin cambios de orden. Arriba, con plazo fijo 2027-01-18 (4 semanas, con
 Navidad y Año Nuevo en medio): **evaluador del 14** (lunes 12-21), **evaluador del 15** (martes 12-22) y la **decisión
@@ -720,6 +728,7 @@ siguen, pero dependen de anotaciones del usuario. Los números de las ideas no c
 
 | # | Idea | Por qué | Estado |
 |---|---|---|---|
+| 75 | **Estudio 75: opción de 15 min de IQ Option** (ETH y BTC; R = 6–19 min; 8 opiniones del Estudio 67 + `z60`; política ganancia estimada ≥ 0,04) | Fredy (2026-12-26): «seguir con lo más rentable». En OKX casi no hay a quién comprarle (~1,5 USDT por ventana); en IQ Option la plataforma es la contraparte, y antes solo se había mirado R = 5 (Estudio 19) | Pre-registro a6ac5bd, código 128e433. **Pendiente: una sola corrida en la sesión local** (usa `data/processed/` de la PC). Expectativa declarada: ETH 55–57 %, fin de semana 56–60 %, BTC 54,5–56 %; equilibrio 53,48 %. Advertencia propia: más de 200 variantes ya probadas en 2025-03 → 2025-08; no es a ciegas. Falta comprobar en la demo horario, pago y precio de ETH en IQ Option |
 | 7b | **Horario real de IQ Option** (Paso 0 de la enmienda a los Estudios 44, 46 y 68) | El blitz se juzga también solo en horario abierto; hoy vale el prudente (domingo 22:00 → viernes 17:00 de Bogotá) en `config/horario_iq_blitz.json` | Pendiente del usuario, sin operar: anotar en IQ Option la hora de cierre del viernes y las pausas del blitz de Bitcoin, antes del 2027-01-12. Si no, queda el prudente. Si cambia, el MISMO commit fechado cambia el archivo y su huella `HUELLA_CONGELADA` en `live/horario_iq.py` (los evaluadores 44, 46, 68 y 72 comprueban esa huella desde el 2026-12-25) |
 | 1 | Verificar en la demo de IQ Option el precio de entrada, el empate y el pago del blitz con las anotaciones del usuario (`tbot blitz comparar`) | Regla: la señal solo sirve con el MISMO precio de liquidación | Pendiente del usuario (sesión local). Sin esto, no recomendar el blitz ni siquiera en demo como algo más que práctica |
 | 1b | **Medir el retraso del precio de IQ Option frente a Binance, al segundo** (con las capturas o anotaciones de la demo: hora al segundo + precio, frente a las 6 bolsas que graba el modo blitz) | Literatura (2026-11-02): Binance domina la formación del precio y otras bolsas lo siguen con unos segundos de retraso. El Estudio 47 sospechó un pequeño retraso de IQ Option. Si su precio va atrasado varios segundos, el movimiento de Binance en esos segundos anticiparía el precio de entrada y el de cierre del blitz | Pendiente del usuario (sesión local; se puede hacer junto con la idea 1). **No** sirve hacerlo con velas de 1 min: el retraso entre bolsas es de segundos y nuestra decisión llega ≥ 60 s después del último cierre de 1 min. Ya existe `c_disp` (Binance − compuesto) en el modelo del blitz |

@@ -452,6 +452,9 @@ Fase 2 y bajo condiciones estrictas, ejecutar automáticamente.
      año en índices, 16 % en acciones y fondos), a 1 año solo en Bitcoin, por pocos años de compra. Apostar a que baja,
      nada. Tres de cinco suposiciones no se cumplieron. La tarifa de índices del pre-registro estaba mal (docs/04, ítem
      81): `--informativo` la corrige. Ninguna señal.
+   - **Estudio 75 (2026-12-26, sesión local; pre-registro a6ac5bd, código 128e433):** opción de 15 min de IQ Option en ETH y
+     BTC, comprada 6–19 min antes de vencer (H75a ETH, H75b ETH fin de semana, H75c BTC; equilibrio 53,48 %). **Aún sin
+     correr:** usa `data/processed/` de la PC; una sola corrida en sesión local (`tbot research study75`), no en la cola.
    - **Cuándo se abre el registro sellado (decisión de Fredy, 2026-12-26): al terminar enero**, en una sesión local con
      Fredy y con TODAS las órdenes de enero terminadas (docs/10). Antes, nadie usa `--abrir`.
    - **Pendientes:** auditor de señales de terceros y gestión/diario para la demo.

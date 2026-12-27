@@ -3155,3 +3155,51 @@ está demostrada.
 - Divisas y apostar a que baja: no.
 - Es el pasado, sin impuestos ni inflación, y puede ser peor: según la plataforma, se puede perder también el resto del
   saldo de la cuenta. Información general; no soy asesor financiero. Solo demo; no operes con dinero real.
+
+## 2026-12-27 (autónoma)
+
+**Tema del día (domingo):** resumen semanal (2026-12-21 → 12-27) y repriorización de docs/10.
+
+**Preparación:** sin ramas `claude/rutina-*` pendientes. Cola sin [pendientes]; en [hechas] nada sin documentar. GitHub
+en verde (cola, pruebas, libro de OKX y vigilancia de canales hoy; el registro diario corre tarde, hacia las 14 UTC, como
+todos los días de la semana). `tbot registro faltantes`: código 0, 61 días en las 12 carpetas (2026-10-26 → 12-25).
+`tbot okx cobertura`: última ventana hace 1,7 h; ETH 99,8 %, BTC 99,9 %, dentro 100 %; sin huecos de 3+ ventanas.
+
+**Resumen de la semana**
+- **Evaluadores de enero terminados:** 14 (lunes), 15 (martes) y la decisión de evaluar H16a (miércoles,
+  `study16aconf`). Ya no falta ningún programa antes del 2027-01-18.
+- **Revisión independiente (sesión local del 25):** sin errores de criterio, pero dos fallos en la muestra del 43 que
+  podían cambiar su veredicto, corregidos con nota fechada antes de ver datos (docs/04, ítem 74).
+- **Registro diario más firme (sesión local del 26):** cada carpeta falla por su cuenta, un día a medias espera, el
+  sello ya no se abre solo el 2027-01-19 (ítems 76–80). Fredy decidió abrirlo al terminar enero, con él.
+- **Estudios 73 y 74 (preguntas de Fredy sobre el largo plazo):** tendencia sí, predicción no; con multiplicador y el
+  cobro de IQ Option, sin ganancia demostrada salvo Bitcoin. Ninguna señal. Error propio de tarifa (ítem 81), corregido.
+- **Estudio 75 (sesión local del 26, noche): pre-registrado (a6ac5bd) y programado (128e433), aún sin correr.** Opción de
+  15 min de IQ Option en ETH y BTC, comprada 6–19 min antes de vencer. Usa datos procesados que solo están en la PC de
+  Fredy, así que la rutina no lo pone en la cola: una sola corrida en la sesión local.
+- **Búsquedas de la rutina** (literatura, copy trading, BTC 1 min, reversión nocturna, canales): nada nuevo que valiera
+  un estudio (séptima semana sin estudio nuevo de la rutina).
+- **Canales (tabla hasta el 12-25, sin veredicto):** QuotexSignalfreee 1 323 verificadas (50,9 %), PocketSignalsM1 1 020 (48,2 %),
+  PocketOptionSignalsM5 427 (47,3 %): ninguno sobre el azar.
+- **Registro (solo conteos, 61 días):** BTC 2 752 señales (224 con p ≥ 0,60); ETH 91 (0 con p ≥ 0,60); blitz 531 (308 con
+  p ≥ 0,57); blitz ETH 2 545; gran bot frente a su base: OKX 5 min 2 708 / 1 755, OKX 15 min 1 589 / 954, blitz
+  2 303 / 531. Aciertos sellados.
+
+**Repriorización (docs/10):** arriba, la corrida única del Estudio 75 (sesión local); luego 7b (horario de IQ Option,
+plazo 2027-01-12) y el plan del 2027-01-19. Fila nueva «75» en la tabla de ideas.
+
+**Pruebas:** `python -m pytest -q` en verde antes de subir.
+
+**Próximas fechas:** sesión local: correr `tbot research study75` una vez; 2026-12-31: cierre temprano de divisas
+(ignorar los avisos nocturnos); 2027-01-12: horario del blitz en IQ Option (Fredy); 2027-01-19: las 24 órdenes de
+confirmación en la cola; fin de enero: apertura del registro con Fredy; 2027-01-31: veredicto de los canales.
+
+**Para Fredy**
+- Semana tranquila: todo lo automático va bien (61 de 61 días guardados) y ya están listos todos los programas para las
+  pruebas del 19 de enero.
+- Tus dos preguntas sobre el largo plazo quedaron respondidas: sin multiplicador hay tendencia en la bolsa, pero no es
+  una señal; con multiplicador y los cobros de IQ Option, no se demuestra ganancia.
+- Queda pendiente una prueba que preparamos el sábado en la noche (opción de 15 min de IQ Option en Ethereum y Bitcoin).
+  Se corre en tu PC, una sola vez, en tu próxima sesión.
+- El 31 de diciembre el mercado de divisas cierra temprano: ignora los avisos nocturnos de divisas ese día.
+- No abrí ningún resultado sellado. Solo demo; no operes con dinero real.
