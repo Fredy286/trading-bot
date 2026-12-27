@@ -1,0 +1,2 @@
+{"vela": "2026-12-26T15:36:00+00:00", "lado": "CALL", "p": 0.5526, "ev85": 0.0217, "ev87": 0.0324, "umbral_060": false, "cuarto_hora": false, "resultado": "gana", "modelo": "ETHUSDT-anticipada-k50-L10-02b1e4"}
+{"vela": "2026-12-26T20:12:00+00:00", "lado": "CALL", "p": 0.555, "ev85": 0.0261, "ev87": 0.0369, "umbral_060": false, "cuarto_hora": false, "resultado": "pierde", "modelo": "ETHUSDT-anticipada-k50-L10-02b1e4"}
