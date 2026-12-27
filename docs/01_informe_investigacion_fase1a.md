@@ -6579,6 +6579,93 @@ en 4 de los 5 índices y en el oro, con muchas en 0 si es ×10; con lo que cobra
 en Bitcoin, por unos pocos años. (A 1 semana, 1 mes y 3 meses también la tienen algunas casillas de ETH, de ×5 a ×20, y
 una del Nasdaq, 1 mes con ×20.) En divisas, no. Apostar a que baja, no. Ninguna señal, y sigue la regla de solo demo.
 
+## Estudio 75 — opción de 15 minutos de IQ Option en Ethereum y Bitcoin, comprada entre 6 y 19 minutos antes de vencer (pre-registro, 2026-12-26, ANTES de calcular nada de este contrato con datos posteriores al 2025-08-31)
+
+**Origen.** Fredy (2026-12-26): seguir con lo más rentable, mejorarlo y probarlo. Al buscar qué mejorar salieron dos
+cosas:
+1. **En OKX casi no hay a quién comprarle.** Libro grabado 10 s antes de cada ventana de 5 min, del 2026-11-08 al 12-26,
+   sin mirar ningún resultado (13 482 ventanas de ETH y 13 496 de BTC). Comprar un lado cualquiera a 0,53 o menos se
+   podía en el 14 % de los casos en ETH (desde mediados de noviembre, entre el 0,1 y el 10 % según la semana) y en el
+   79 % en BTC, pero con 2,8 contratos de mediana: unos 1,5 USDT. Mejorar el acierto ahí ya no sirve de mucho.
+2. **La opción de 15 min de IQ Option se descartó mirando un solo caso:** BTC comprado 5 min antes de vencer (Estudio
+   19, R = 5: 53,22 %). Pero se puede comprar desde unos 20 min antes, y también existe para «Ethereum» con precio real
+   (comprobación del 2026-11-07, un sábado). La plataforma es la contraparte, así que no depende de que alguien venda.
+
+**Contrato.** Vence en :00, :15, :30 y :45. La compra se cierra 5 min antes. Paga 87 %: equilibrio en 1/1,87 = 53,48 %.
+El empate devuelve el dinero. En cada minuto solo se mira el vencimiento más cercano que aún se puede comprar.
+
+**Momento.** Decisión en el segundo 50 de la vela t; compra en su cierre (≤ 10 s); el vencimiento llega R minutos después
+de la compra, con R de 6 a 19. R = 5 se deja fuera a propósito: con un clic 10 s tarde la plataforma ya vendería el
+vencimiento siguiente. Así siempre queda al menos 1 min de margen para el clic.
+
+**Precio de juicio.** Compuesto de 3 bolsas (media simple de los cierres de 1 min de Binance, Bybit y OKX), como en los
+Estudios 42 y 51: signo de compuesto(t + R) − compuesto(t); empate si la diferencia es menor de 0,005.
+
+**Receta (fijada con datos anteriores al 2025-09-01).** Por moneda y por cada R, una regresión logística sin
+penalización (la de `study63.logistica`) con 9 entradas, todas conocidas en el segundo 50 de t:
+- las 8 opiniones del Estudio 67 (la propia y la de la otra moneda a 15 y a 5 min, p20, p42, p51 y p53), en logit y
+  recortadas como allí. Las de 15 y 5 min (Estudio 54) se vuelven a calcular para TODOS los minutos con el mismo código
+  y semilla; en los minutos que ya existían deben salir idénticas o no se sigue;
+- **una medida nueva, `z60`:** distancia del precio a su media de 60 min dividida por la volatilidad de 1 min
+  (`d_sma60` de la vela t − 1 de Binance, de la propia moneda), recortada a ±8. Si el precio está muy por encima de su
+  media, tiende a bajar en los minutos siguientes, y al revés.
+
+Se ajusta mes a mes con todos los minutos desde el 2025-09-01 hasta 25 min antes de empezar el mes, y predice el mes
+entero. Meses de prueba: 2025-11 → 2026-10-25, los del gran bot.
+
+**Política.** Ganancia estimada 0,87·p − (1 − p) ≥ 0,04, es decir, p ≥ 55,6 %. El margen es el doble del habitual porque
+el pago cambia y el clic puede tardar. Por moneda y vencimiento se toma solo la PRIMERA señal; las demás se ignoran.
+
+**Hipótesis (Bonferroni, α = 0,05/3 = 0,0167):**
+- **H75a:** Ethereum, todos los días;
+- **H75b:** Ethereum, solo sábados y domingos (UTC), con el mismo modelo y la misma política;
+- **H75c:** Bitcoin, todos los días.
+
+**Criterios (cada una, todos):**
+1. ≥ 300 operaciones;
+2. binomial unilateral p < 0,0167 frente a 53,48 %, sin empates;
+3. límite inferior de Wilson 95 % (z = 1,96) > 53,48 %;
+4. límite inferior del intervalo bilateral del 98,33 % de la ganancia media por operación > 0 (remuestreo de semanas ISO
+   completas, 10 000 repeticiones, semilla 75);
+5. ganancia media > 0 en al menos el 60 % de los meses;
+6. ganancia media > 0 también con el precio de 4 bolsas y los pesos del Estudio 47. En ETH esos pesos son un supuesto:
+   se midieron en BTC.
+
+**Lo que ya se sabe: NO es una prueba a ciegas.**
+- En datos antiguos (2025-03 → 2025-08) se probaron más de 200 variantes de motor, entradas, contratos, R y margen. Con
+  esta receta exacta:
+
+  | | Operaciones por día | Acierto | Ganancia media [98,33 %] |
+  |---|---|---|---|
+  | ETH, todos los días | 31,4 | 57,1 % | +0,068 [+0,037; +0,100] |
+  | ETH, fin de semana | 32,6 | 59,8 % | +0,118 [+0,084; +0,151] |
+  | BTC, todos los días | 11,3 | 55,6 % | +0,041 [−0,012; +0,090] |
+
+- `z60` subió la ganancia de los tres gran bots en esos datos (OKX 5 min: +115, límite del 5 % en +43), pero en julio y
+  agosto de 2025 ya casi no ayudaba. En el periodo de prueba, el Estudio 72 miró una idea parecida (no seguir la
+  tendencia de la última hora) y apenas movió la ganancia.
+- En el periodo de prueba, el gran bot de OKX 15 min ya dio 55,9 % en ETH y 55,7 % en BTC (Estudio 67). Ese contrato es
+  casi el mismo que R = 14 y 15: lo nuevo son los demás R, el precio de IQ Option y su pago. Por eso el informe dará
+  también el resultado sin R = 14 ni 15.
+- En contra: ETH a 15 min solo con precio dio 52,9 % (Estudio 4) y BTC a 15 min no pasó (Estudio 18). A favor del fin de
+  semana: H5b, en BTC a 1 min, confirmada con datos nuevos.
+
+**Expectativa declarada:** ETH 55–57 %; fin de semana 56–60 %; BTC 54,5–56 %.
+
+**Informativo (no decide):** compra 1, 2, 3 y 5 min tarde; sin `z60`; solo `z60`; solo la opinión propia a 15 min y
+`z60`; margen 0,02 y 0,06; p ≥ 0,58 y ≥ 0,60; horario de Fredy; lunes a viernes; horario abierto prudente del blitz; por
+mes, por R, al alza y a la baja; las mismas señales con pago del 85, 82 y 80 %; cuántas veces ETH y BTC avisan lo mismo en
+el mismo vencimiento; y `z60` añadida a los tres gran bots actuales, sin tocar sus confirmaciones.
+
+**Límites.** No se sabe a qué horas ofrece IQ Option estas opciones, si el pago baja de noche o en fin de semana ni si su
+precio de ETH sigue siendo el de las bolsas: hay que comprobarlo en la cuenta de práctica. IQ Option no está vigilada por
+la Superintendencia Financiera.
+
+**Consecuencia.** Si pasa H75a o H75c, se congela esa moneda con datos hasta el 2026-10-25, se pre-registra su
+confirmación con datos del 2026-10-26 en adelante y se hace un modo de práctica sin dinero. Si solo pasa H75b, lo mismo
+pero solo en fin de semana. Si no pasa ninguna, SIN SEÑAL y se cierra. En ningún caso autoriza dinero real: eso lo deciden
+las condiciones de docs/03, sección 6. Una sola corrida, con el código subido antes: `tbot research study75`.
+
 ## Notas de procedimiento comunes a las confirmaciones (2026-12-08, sesión local; ANTES de abrir el registro sellado y sin cambiar ningún criterio de aprobación)
 
 Tercera revisión independiente del código de evaluación (registro de errores 66). Nada de esto cambia qué se mide ni con
