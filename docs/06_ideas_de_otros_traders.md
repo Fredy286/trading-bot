@@ -830,3 +830,20 @@ principal, sin iniciar sesión:
 
 **Qué queda para el bot:** nada que añadir: no es una señal. Se podría seguir una operación así en simulado para verla,
 pero no comprobaría nada (docs/06, 3ab). Información general, no una recomendación de inversión.
+
+## 3ad. Literatura del lunes: precio de la última operación frente al precio medio (2026-12-28, solo resúmenes del buscador)
+
+La red de este entorno no dejó abrir smart-lab.ru ni dev.to; todo sale de los resúmenes del buscador.
+- **Quarter-Hour Effect** (https://arxiv.org/pdf/2607.09426, ya anotado): en su apéndice, con precios de compra/venta de
+  Binance (2023-05 → 2024-03), la predicción fuera de muestra explica más con el precio medio (R² ≈ 5,0 %) que con el de
+  la última operación (≈ 2,4 %), porque el último precio lleva el «rebote» entre compra y venta.
+- **DEX frente a Binance** (https://arxiv.org/pdf/2610.21510): en una rejilla de 1 s, el último precio y el medio de
+  Binance tienen la misma autocorrelación de primer orden (+0,093): a esa escala el rebote no se ve.
+- **Velas de 5 min** (https://arxiv.org/abs/2605.17724, vía https://ideas.repec.org/p/arx/papers/2605.17724.html): cuatro
+  años de velas de 5 min de un solo instrumento no bastan para predecir de forma fiable con aprendizaje automático.
+- Un resumen de un trabajo que se atribuye a ICAIF 2026 dice que la dirección a 1 min con solo velas se queda cerca del
+  52 %; no se pudo leer ni encontrar el trabajo original: no se usa.
+
+**Qué queda para el bot:** nada nuevo. Lo del precio medio encaja con los Estudios 37 y 38 (la ventaja de BTC es propia
+del último precio de Binance) y con la regla de usar el MISMO precio con que liquida la plataforma; un modelo con precio
+medio no serviría para un contrato que liquida con el último precio. Ningún estudio nuevo.

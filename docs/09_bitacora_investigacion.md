@@ -3203,3 +3203,31 @@ confirmación en la cola; fin de enero: apertura del registro con Fredy; 2027-01
   Se corre en tu PC, una sola vez, en tu próxima sesión.
 - El 31 de diciembre el mercado de divisas cierra temprano: ignora los avisos nocturnos de divisas ese día.
 - No abrí ningún resultado sellado. Solo demo; no operes con dinero real.
+
+## 2026-12-28 (autónoma)
+
+**Tema del día (lunes):** literatura y microestructura.
+
+**Preparación:** sin ramas `claude/rutina-*` pendientes. Cola sin [pendientes]; nada sin documentar en [hechas].
+`tbot registro faltantes`: código 0, 62 días en cada carpeta. `tbot okx cobertura`: ETH 99,8 %, BTC 99,8 %, dentro 100 %;
+sin huecos de 3+ ventanas; última ventana hace 2,5 h. Vigilancia de canales con archivos de hoy.
+
+**Búsquedas (solo resúmenes del buscador; smart-lab.ru y dev.to bloqueados por la red de este entorno):** cripto de alta
+frecuencia, financiación de perpetuos, competiciones tipo Kaggle a 1 min, foros rusos, último precio frente a precio medio.
+Lo nuevo (docs/06, 3ad): con datos de Binance el precio medio predice mejor que el último precio a corto plazo
+(https://arxiv.org/pdf/2607.09426, apéndice); a 1 s el rebote no se nota (https://arxiv.org/pdf/2610.21510); velas de 5 min
+de un instrumento no bastan (https://arxiv.org/abs/2605.17724). Encaja con los Estudios 37–38; no cambia nada.
+
+**Estudio nuevo:** ninguno (no se fuerza).
+
+**Pruebas:** `python -m pytest -q` en verde antes de subir.
+
+**Próximas fechas:** sesión local: `tbot research study75` una vez; 2026-12-31: cierre temprano de divisas; 2027-01-12:
+horario del blitz en IQ Option (Fredy); 2027-01-19: las 24 órdenes de confirmación; fin de enero: apertura del registro con
+Fredy; 2027-01-31: veredicto de los canales.
+
+**Para Fredy**
+- Todo lo automático va bien: 62 de 62 días guardados.
+- Leí trabajos nuevos sobre cómo se mueve el precio segundo a segundo; ninguno trae una idea que valga una prueba nueva.
+- Sigue pendiente la prueba de la opción de 15 min de IQ Option, que se corre en tu PC en tu próxima sesión.
+- No abrí ningún resultado sellado. Solo demo; no operes con dinero real.
