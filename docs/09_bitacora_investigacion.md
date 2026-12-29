@@ -3231,3 +3231,33 @@ Fredy; 2027-01-31: veredicto de los canales.
 - Leí trabajos nuevos sobre cómo se mueve el precio segundo a segundo; ninguno trae una idea que valga una prueba nueva.
 - Sigue pendiente la prueba de la opción de 15 min de IQ Option, que se corre en tu PC en tu próxima sesión.
 - No abrí ningún resultado sellado. Solo demo; no operes con dinero real.
+
+## 2026-12-29 (autónoma)
+
+**Tema del día (martes):** estrategias de otras personas con historial verificado.
+
+**Preparación:** sin ramas `claude/rutina-*` pendientes. Cola sin [pendientes]; nada sin documentar en [hechas].
+`tbot registro faltantes`: código 0, 63 días en cada carpeta. `tbot okx cobertura`: ETH 99,7 %, BTC 99,8 %, dentro 100 %;
+sin huecos de 3+ ventanas; última ventana hace 3,2 h. Vigilancia de canales con archivos de hoy.
+
+**Búsquedas (solo resúmenes del buscador):** copy trading y empresas de fondeo (docs/06, 3ae). Followme: acierto medio
+67,6 % y solo 47 % de cuentas de copy trading con ganancia
+(https://www.financemagnates.com/thought-leadership/followmes-2025-mid-year-report-reveals-global-retail-trends/); fondeo:
+el «7 % cobra» sigue saliendo de un único conjunto de 2024 (https://track360.io/blog/prop-trading-industry-statistics-2026).
+Nada que desarmar: nadie publica qué hacen los que ganan.
+
+**Estudio nuevo:** ninguno (no se fuerza). Las ideas de mayor prioridad de docs/10 (corrida del 75, horario de IQ) dependen
+de la sesión local con Fredy.
+
+**Pruebas:** `python -m pytest -q` en verde antes de subir.
+
+**Próximas fechas:** sesión local: `tbot research study75` una vez; 2026-12-31: cierre temprano de divisas; 2027-01-12:
+horario del blitz en IQ Option (Fredy); 2027-01-19: las 24 órdenes de confirmación; fin de enero: apertura del registro con
+Fredy; 2027-01-31: veredicto de los canales.
+
+**Para Fredy**
+- Todo lo automático va bien: 63 de 63 días guardados.
+- Busqué otra vez gente con historial verificado: muchos aciertan 60–70 % de las operaciones, pero menos de la mitad gana
+  dinero. Acertar mucho no es ganar.
+- Sigue pendiente la prueba de la opción de 15 min de IQ Option, que se corre en tu PC en tu próxima sesión.
+- No abrí ningún resultado sellado. Solo demo; no operes con dinero real.

@@ -847,3 +847,19 @@ La red de este entorno no dejó abrir smart-lab.ru ni dev.to; todo sale de los r
 **Qué queda para el bot:** nada nuevo. Lo del precio medio encaja con los Estudios 37 y 38 (la ventaja de BTC es propia
 del último precio de Binance) y con la regla de usar el MISMO precio con que liquida la plataforma; un modelo con precio
 medio no serviría para un contrato que liquida con el último precio. Ningún estudio nuevo.
+
+## 3ae. Historial verificado del martes: seguidores de copy trading y empresas de fondeo, 6.ª pasada (2026-12-29, solo resúmenes del buscador)
+
+Dos búsquedas; las páginas no se abrieron (solo resúmenes). Nada nuevo que desarmar:
+- **Followme, informe del primer semestre de 2025** (https://www.financemagnates.com/thought-leadership/followmes-2025-mid-year-report-reveals-global-retail-trends/,
+  informe de la propia plataforma): 17 727 cuentas activas con acierto medio **67,6 %**, y aun así en copy trading solo
+  el 47,27 % terminó con ganancia neta. Otra vez: acierto alto ≠ ganancia (ganancias pequeñas, pérdidas grandes).
+- El blog de KuCoin (ya en 3y) da además el acierto de los seguidores por bolsa (Binance 66,5 %, Bybit 43,65 %,
+  MEXC 57,79 % con ganancia negativa): el acierto no ordena la ganancia (https://www.kucoin.com/blog/is-crypto-copytrading-profitable-in-2026).
+- **Empresas de fondeo:** la cifra de «7 % cobra alguna vez» sigue saliendo de un único conjunto de 2024 (FPFX Tech,
+  100 000 cuentas en 10 empresas: 14 % aprueba, 7 % cobra) que los artículos de 2026 repiten
+  (https://coingape.com/blog/93-of-funded-prop-traders-never-see-a-payout-a-new-report-explains-why/,
+  https://track360.io/blog/prop-trading-industry-statistics-2026). Ninguna cifra está auditada y ninguna dice qué
+  estrategia usan los que cobran.
+- Sin estudio nuevo: coincide con 3c, 3v y 3y.
+
