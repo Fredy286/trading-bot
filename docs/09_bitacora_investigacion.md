@@ -3261,3 +3261,34 @@ Fredy; 2027-01-31: veredicto de los canales.
   dinero. Acertar mucho no es ganar.
 - Sigue pendiente la prueba de la opción de 15 min de IQ Option, que se corre en tu PC en tu próxima sesión.
 - No abrí ningún resultado sellado. Solo demo; no operes con dinero real.
+
+## 2026-12-30 (autónoma)
+
+**Tema del día (miércoles):** mejorar el modelo de BTC 1 min o el de ETH.
+
+**Preparación:** sin ramas `claude/rutina-*` pendientes. Cola sin [pendientes]; nada sin documentar en [hechas].
+`tbot registro faltantes`: código 0, 64 días en cada carpeta. `tbot okx cobertura`: ETH 99,8 %, BTC 99,8 %, dentro 100 %;
+sin huecos de 3+ ventanas; última ventana hace 4,0 h. Vigilancia de canales con archivos de hoy.
+
+**Búsquedas (solo resúmenes del buscador; docs/06, 3af):** flujo de órdenes de BTC a 1 min, umbrales de confianza en
+cripto, abstención. Lo más cercano: un artículo de 2026 que opera solo el cuantil superior de confianza de cada día en
+contratos «sube/baja» de BTCUSDT (Hao, Chen y Qi, *Algorithms* 19, 704; prueba de concepto, sin cifras abiertas) y
+https://arxiv.org/abs/2602.00776 (el desequilibrio del flujo de órdenes ayuda; el diferencial ancho resta), que coincide
+con lo nuestro. Una cifra de 82–95 % de acierto (https://api.crossref.org/works/10.3390%2FA18120758) no es comprobable.
+
+**Estudio nuevo:** ninguno. El cuantil diario es una variante del filtro por confianza ya probado (Estudios 20, 21, 48)
+y, hecho sin información futura, obligaría a operar en las épocas malas. Anotado como idea cerrada en docs/10.
+
+**Pruebas:** `python -m pytest -q` en verde antes de subir.
+
+**Próximas fechas:** sesión local: `tbot research study75` una vez; 2026-12-31: cierre temprano de divisas (ignorar los
+avisos nocturnos); 2027-01-12: horario del blitz en IQ Option (Fredy); 2027-01-19: las 24 órdenes de confirmación;
+fin de enero: apertura del registro con Fredy; 2027-01-31: veredicto de los canales.
+
+**Para Fredy**
+- Todo lo automático va bien: 64 de 64 días guardados.
+- Busqué ideas nuevas para el modelo de Bitcoin de 1 minuto; la única («operar solo las señales más seguras de cada
+  día») es parecida a lo que ya hacemos con «p ≥ 0,60», y nuestra versión es más segura.
+- Mañana 31 el mercado de divisas cierra temprano: ignora los avisos nocturnos de divisas.
+- Sigue pendiente la prueba de la opción de 15 min de IQ Option, en tu PC.
+- No abrí ningún resultado sellado. Solo demo; no operes con dinero real.

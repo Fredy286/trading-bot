@@ -863,3 +863,27 @@ Dos búsquedas; las páginas no se abrieron (solo resúmenes). Nada nuevo que de
   estrategia usan los que cobran.
 - Sin estudio nuevo: coincide con 3c, 3v y 3y.
 
+
+## 3af. BTC/ETH a muy corto plazo y «abstenerse si no hay confianza» (miércoles 2026-12-30, solo resúmenes del buscador)
+
+Tres búsquedas; las páginas no se abrieron (solo resúmenes). Lo encontrado:
+- **Hao, Chen y Qi, «Coverage-Constrained Selective Prediction for Short-Horizon Cryptocurrency Event Contracts via
+  Adaptive Quantile Thresholds»**, *Algorithms* 19 (2026) 704 (citado por el buscador; no se pudo abrir). GBM sobre
+  contratos «sube/baja» de BTCUSDT; en vez de un umbral fijo de probabilidad, opera solo el cuantil superior de cada día
+  calendario (cobertura fija), comparado con predicción conformal. Los autores dicen que es una **prueba de concepto,
+  sin afirmar que el precio sea predecible**.
+- **«Explainable Patterns in Cryptocurrency Microstructure»** (https://arxiv.org/abs/2602.00776): con libro y operaciones
+  tick a tick de cinco monedas, el desequilibrio del flujo de órdenes tiene un efecto casi monótono y el diferencial
+  ancho va con menos predictibilidad. Coincide con nuestro `clpos` y con el Estudio 15 (presión dentro del minuto).
+- **Signo del siguiente cambio de precio con procesos de Hawkes** en el libro de BTC/USD
+  (https://link.springer.com/article/10.1007/s10203-026-00570-z): horizonte de fracciones de segundo; no sirve con
+  clic humano.
+- Un trabajo de «umbral de confianza» que dice 82–95 % de acierto en las operaciones ejecutadas mezcla datos diarios
+  con libro (https://api.crossref.org/works/10.3390%2FA18120758, solo el resumen de Crossref): cifra no comprobable y
+  típica de selección en muestra; no se toma.
+
+**Qué queda para el bot:** nada que valga un estudio. El umbral por cuantil diario es una variante del filtro por
+confianza que ya tenemos (Estudios 20, 21 y 48), y tiene una trampa: el cuantil «de ese día» necesita las
+probabilidades de todo el día (información futura); hecho bien, con el cuantil de días anteriores, obliga a operar
+también en las épocas en que el modelo no ve nada, que el Estudio 48 mostró que son las malas (persistencia 0,36–0,40).
+El umbral fijo p ≥ 0,60 ya se adapta solo: en meses tranquilos da pocas señales. Sin estudio nuevo.

@@ -772,3 +772,4 @@ siguen, pero dependen de anotaciones del usuario. Los números de las ideas no c
 | Blitz de ETH en IQ Option | Allí solo hay ETH/USD (OTC), precio propio de la plataforma; el Estudio 51 pasa con el precio real pero no aplica |
 | Favorito de BTC 5 min en OKX al segundo 60 (sesgo favorito–longshot) | Estudio 62: NO PASA (2026-12-13): OKX bien calibrado; −0,029 por contrato al precio real |
 | Blitz «continuo» (decidir cada 10 s en vez de una vez por minuto) | Estudio 50: NO PASA (2026-11-07). Queda solo la idea de una 2.ª decisión en el segundo 40, para datos nuevos |
+| Umbral por cuantil diario (cobertura fija: operar solo el X % de mayor confianza de cada día; Hao, Chen y Qi, *Algorithms* 2026) | 2026-12-30, sin estudio (docs/06, 3af): con el cuantil del mismo día usa información futura; con el de días anteriores obliga a operar en las épocas malas (Estudio 48). El umbral fijo p ≥ 0,60 ya se adapta solo |
