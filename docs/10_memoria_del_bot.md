@@ -584,6 +584,11 @@ archivo malo de Gate ya no puede costar un día del blitz (ítem 79; nota común
 medias espera y, a los 10 días, se registra con lo que haya (ítem 80; nota común 12). Plan del 2027-01-19 revisado: lo
 pone la rutina ese día.
 
+Nota del 2026-12-31 (jueves): búsqueda de la reversión nocturna (docs/06, 3ag): una pista nueva, «reversión más fuerte
+con volumen anormalmente bajo» (Cespa y otros, CEPR DP16128), pero a 1 día y con volumen no público; nuestro equivalente
+(ticks por minuto) mide lo mismo que el diferencial del Estudio 34. Sin estudio nuevo. Registro: 65 días en cada carpeta,
+código 0; libro de OKX 99,8 %. Hoy cierre temprano de divisas: avisos nocturnos de esta noche, ignorar.
+
 Nota del 2026-12-24 (jueves): búsqueda de la reversión nocturna (docs/06, 3aa): solo una pista nueva, «más fuerte con
 volatilidad esperada alta» (resumen de un trabajo de congreso de 2020), ya medida en el Estudio 28 (alta 55,1 %, baja
 55,6 %: nada). Sin estudio nuevo. Registro: 58 días en cada carpeta, código 0. Nada que preparar antes del 2027-01-18.
@@ -772,4 +777,5 @@ siguen, pero dependen de anotaciones del usuario. Los números de las ideas no c
 | Blitz de ETH en IQ Option | Allí solo hay ETH/USD (OTC), precio propio de la plataforma; el Estudio 51 pasa con el precio real pero no aplica |
 | Favorito de BTC 5 min en OKX al segundo 60 (sesgo favorito–longshot) | Estudio 62: NO PASA (2026-12-13): OKX bien calibrado; −0,029 por contrato al precio real |
 | Blitz «continuo» (decidir cada 10 s en vez de una vez por minuto) | Estudio 50: NO PASA (2026-11-07). Queda solo la idea de una 2.ª decisión en el segundo 40, para datos nuevos |
+| Filtro de «volumen anormalmente bajo» para la reversión nocturna (ticks del minuto frente a su media de 21 días; idea de Cespa, Gargano, Riddiough y Sarno, CEPR DP16128) | 2026-12-31, sin estudio (docs/06, 3ag): el trabajo es a 1 día; en lo nuestro mediría la misma falta de liquidez que el diferencial (Estudio 34). Solo si algún día hace falta separar volumen y diferencial |
 | Umbral por cuantil diario (cobertura fija: operar solo el X % de mayor confianza de cada día; Hao, Chen y Qi, *Algorithms* 2026) | 2026-12-30, sin estudio (docs/06, 3af): con el cuantil del mismo día usa información futura; con el de días anteriores obliga a operar en las épocas malas (Estudio 48). El umbral fijo p ≥ 0,60 ya se adapta solo |

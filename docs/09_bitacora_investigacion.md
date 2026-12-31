@@ -3292,3 +3292,38 @@ fin de enero: apertura del registro con Fredy; 2027-01-31: veredicto de los cana
 - Mañana 31 el mercado de divisas cierra temprano: ignora los avisos nocturnos de divisas.
 - Sigue pendiente la prueba de la opción de 15 min de IQ Option, en tu PC.
 - No abrí ningún resultado sellado. Solo demo; no operes con dinero real.
+
+## 2026-12-31 (autónoma)
+
+**Tema del día (jueves):** reversión nocturna en divisas (21–24 UTC) o mecanismos parecidos de liquidez.
+
+**Preparación:** sin ramas `claude/rutina-*` pendientes. Cola sin [pendientes]; nada sin documentar en [hechas].
+`tbot registro faltantes`: código 0, 65 días en cada carpeta. `tbot okx cobertura`: ETH 99,8 %, BTC 99,8 %, dentro 99,9 %;
+sin huecos de 3+ ventanas; última ventana hace 4,8 h. Vigilancia de canales con archivos de hoy.
+
+**Búsquedas (solo resúmenes del buscador; repec.cepr.org bloqueado por la red de este entorno; docs/06, 3ag):** cambio
+de día de las 17:00 de Nueva York y apertura de Asia con poca liquidez. Lo nuevo: la reversión del día siguiente es más
+fuerte cuando el volumen de un par está muy por debajo de lo normal (Cespa, Gargano, Riddiough y Sarno, CEPR DP16128,
+https://cepr.org/publications/dp16128); y un bróker dice que el diferencial se multiplica por ~4 en el cambio de día
+(https://www.vtmarkets.com/live-updates/eur-usd-and-usd-jpy-spreads-quadruple-at-rollover-as-traders-brace-for-thin-year-end-liquidity/,
+publicidad, sin método).
+
+**Estudio nuevo:** ninguno. El trabajo del volumen es a 1 día; nuestro equivalente (ticks por minuto) mide la misma falta
+de liquidez que el diferencial, y el Estudio 34 ya mostró que la ventaja nocturna vive ahí. Anotado en docs/10.
+
+**Registro (solo conteos, 65 días):** BTC 2 918 señales (236 con p ≥ 0,60); ETH 97 (0); nocturna 8 022; blitz 593; gran
+bot frente a su base: OKX 5 min 2 927 / 1 890, OKX 15 min 1 719 / 1 035, blitz 2 522 / 593. Aciertos sellados.
+
+**Pruebas:** `python -m pytest -q` en verde antes de subir.
+
+**Próximas fechas:** sesión local: `tbot research study75` una vez; hoy 31: cierre temprano de divisas (ignorar los avisos
+nocturnos); 2027-01-12: horario del blitz en IQ Option (Fredy); 2027-01-19: las 24 órdenes de confirmación; fin de enero:
+apertura del registro con Fredy; 2027-01-31: veredicto de los canales.
+
+**Para Fredy**
+- Todo lo automático va bien: 65 de 65 días guardados.
+- Busqué ideas nuevas para la estrategia nocturna de divisas: la única nueva («funciona mejor cuando hay poco volumen»)
+  ya la tenemos medida de otra forma (el diferencial abierto). Nada nuevo que probar.
+- Hoy 31 el mercado de divisas cierra temprano: ignora los avisos nocturnos de divisas esta noche.
+- Sigue pendiente la prueba de la opción de 15 min de IQ Option, en tu PC.
+- No abrí ningún resultado sellado. Solo demo; no operes con dinero real. ¡Feliz año!

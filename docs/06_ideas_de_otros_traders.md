@@ -887,3 +887,24 @@ confianza que ya tenemos (Estudios 20, 21 y 48), y tiene una trampa: el cuantil 
 probabilidades de todo el día (información futura); hecho bien, con el cuantil de días anteriores, obliga a operar
 también en las épocas en que el modelo no ve nada, que el Estudio 48 mostró que son las malas (persistencia 0,36–0,40).
 El umbral fijo p ≥ 0,60 ya se adapta solo: en meses tranquilos da pocas señales. Sin estudio nuevo.
+
+## 3ag. Reversión nocturna del jueves: volumen anormalmente bajo y diferencial de fin de año, 5.ª pasada (2026-12-31, solo resúmenes del buscador)
+
+Dos búsquedas (reversión y diferencial en el cambio de día de las 17:00 de Nueva York; reversión al abrir Asia con poca
+liquidez). Lo ya anotado volvió a salir (Krohn, Mueller y Whelan; Banco de Canadá; CME). Lo nuevo:
+- **Cespa, Gargano, Riddiough y Sarno, «Foreign Exchange Volume»** (CEPR DP16128, 2021; publicado en 2022;
+  https://cepr.org/publications/dp16128 y la columna https://cepr.org/voxeu/columns/learning-volume-asymmetric-information-foreign-exchange-market;
+  el PDF de repec.cepr.org no se pudo abrir: la red de este entorno no llega a ese sitio). Con el volumen real del
+  mercado OTC (31 pares, seis años), la reversión del **día siguiente** es más fuerte en los pares cuyo volumen de hoy está
+  muy por debajo de su media de 21 días, y se vuelve continuación cuando el volumen es muy alto. Dicen 17,6 % al año
+  (Sharpe 1,70) con costos.
+- **Diferencial en el cambio de día** (https://www.vtmarkets.com/live-updates/eur-usd-and-usd-jpy-spreads-quadruple-at-rollover-as-traders-brace-for-thin-year-end-liquidity/,
+  29-12-2026; publicidad de un bróker, sin método): el diferencial medio de EUR/USD y USD/JPY se multiplicaría por ~4 de
+  la mañana de Nueva York a las 17–18 h de Nueva York (≈ 22–23 UTC en invierno). Encaja con el Estudio 34, que no se
+  apoya en esta cifra.
+
+**Qué queda para el bot:** nada que valga un estudio. El trabajo del volumen es a horizonte de un día y usa un volumen
+que no es público en vivo; lo más parecido que tenemos (cuántos ticks llegan en el minuto, HistData) mide la misma falta
+de liquidez que el diferencial, y el Estudio 34 ya mostró que la ventaja nocturna vive en los minutos de diferencial
+abierto (60–66 %) y no en los normales (53 %). Un filtro de «pocos ticks» sería, casi seguro, el mismo filtro con otro
+nombre y operaría menos sin ganar más. Anotado en docs/10 como idea de baja prioridad. Sin estudio nuevo.
