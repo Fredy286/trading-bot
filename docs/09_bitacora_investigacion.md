@@ -3327,3 +3327,50 @@ apertura del registro con Fredy; 2027-01-31: veredicto de los canales.
 - Hoy 31 el mercado de divisas cierra temprano: ignora los avisos nocturnos de divisas esta noche.
 - Sigue pendiente la prueba de la opción de 15 min de IQ Option, en tu PC.
 - No abrí ningún resultado sellado. Solo demo; no operes con dinero real. ¡Feliz año!
+
+## 2027-01-01 (autónoma)
+
+**Tema del día (viernes):** canales de señales.
+
+**Preparación:** sin ramas `claude/rutina-*` pendientes. Cola sin [pendientes]; nada sin documentar en [hechas].
+`tbot registro faltantes`: código 0, 66 días en cada carpeta. `tbot okx cobertura`: código 0 (ETH 99,8 %, BTC 99,8 %,
+dentro 99,9 %; sin huecos de 3+ ventanas; última ventana hace 5,6 h). Vigilancia de canales con archivos de hoy en 6
+canales (PocketOptionSignalsM5 y Pocket_Option_Signal_OTC_market hasta el 12-31; gotraderssinaisfree, PocketSignalsM15
+y Unidos llevan días sin publicar, como antes).
+
+**Canales:** t.me sigue bloqueado desde la nube (proxy 403). Dos búsquedas (inglés y español) solo devolvieron otra vez
+vfxAlert (publicidad con código de descuento y enlace de bróker; https://t.me/s/vfxAlert_binarysignals/1345), páginas
+comerciales (https://es.dailyforex.com/forex-brokers/best-forex-brokers/top-signals-telegram,
+https://www.fxpremiere.com/es/best-forex-signals-telegram/), productos de Hotmart con «75 % de acierto» sin comprobante
+(https://hotmart.com/es/marketplace/productos/binary-tpo-vip/P46639646B) y un foro con opiniones sueltas
+(https://www.rankia.mx/foros/bolsa/temas/4802503-provedor-senales-para-binarias-efectividad-80-porciento-adelante-opciones).
+No se añadió ningún canal.
+
+Tabla descriptiva (`tbot canales tabla`, SIN veredicto hasta el 2027-01-31):
+
+| Canal | Verificadas | Acierto 1.ª entrada | Lím. inf. 95 % |
+|---|---|---|---|
+| QuotexSignalfreee | 1 457 | 50,7 % | 48,1 % |
+| PocketSignalsM1 | 1 142 | 47,7 % | 44,8 % |
+| PocketOptionSignalsM5 | 460 | 47,8 % | 43,3 % |
+| quotexsignals2814 | 177 | 46,3 % | 39,1 % |
+| gotraderssinaisfree | 58 | 48,3 % | 35,9 % |
+| Unidos | 5 | 20,0 % | 3,6 % |
+
+Lo que se ve: igual que la semana pasada; ningún canal tiene el límite inferior por encima del 50 %.
+
+**Estudio nuevo:** ninguno (nada que valiera la pena).
+
+**Pruebas:** `python -m pytest -q` en verde antes de subir.
+
+**Próximas fechas:** sesión local: `tbot research study75` una vez; 2027-01-12: horario del blitz en IQ Option (Fredy);
+2027-01-19: las 24 órdenes de confirmación; fin de enero: apertura del registro con Fredy; 2027-01-31: veredicto de los
+canales.
+
+**Para Fredy**
+- ¡Feliz año! Todo lo automático va bien: 66 de 66 días guardados.
+- Revisé los canales de Telegram: con casi 3 300 señales comprobadas, ninguno acierta más que tirar una moneda (46–51 %);
+  para ganar hace falta 54 %.
+- No encontré canales nuevos que valgan la pena: solo publicidad.
+- Sigue pendiente la prueba de la opción de 15 min de IQ Option, en tu PC.
+- No abrí ningún resultado sellado. Solo demo; no operes con dinero real.
