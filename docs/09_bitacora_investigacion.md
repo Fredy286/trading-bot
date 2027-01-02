@@ -3374,3 +3374,43 @@ canales.
 - No encontré canales nuevos que valgan la pena: solo publicidad.
 - Sigue pendiente la prueba de la opción de 15 min de IQ Option, en tu PC.
 - No abrí ningún resultado sellado. Solo demo; no operes con dinero real.
+
+## 2027-01-02 (autónoma)
+
+**Tema del día (sábado):** robustez y calidad.
+
+**Preparación:** sin ramas `claude/rutina-*` pendientes. Cola sin [pendientes]; nada sin documentar en [hechas].
+
+**Flujos de GitHub** (https://api.github.com/repos/fredy286/trading-bot/actions/runs, últimas 100 corridas): todas en
+verde; la única sin terminar era la grabación del libro de OKX en curso.
+
+**Comprobaciones (solo conteos, horas y campos vacíos; nunca valores de `resultado`):**
+- `tbot registro faltantes`: código 0, 67 días (2026-10-26 → 12-31) en las 12 carpetas, sin días perdidos.
+- `tbot okx cobertura`: código 0; últimos 7 días, libro ETH, BTC y dentro de la ventana 99,9 % (3 ventanas sueltas sin
+  foto, ningún hueco de 3+); última ventana hace 0,6 h.
+- Vigilancia de canales: archivos recientes en los canales que publican.
+- `tbot registro cruce`: **código 0**, todas las señales comparables iguales en los 67 días. Nuevo: a `gran5` y a
+  `gran15` les falta la ventana que cierra a las 10:00 UTC del **2026-12-29** (ETH y BTC a la vez; 2 filas en cada
+  carpeta), igual que las 2 del 2026-12-13: alguna opinión del gran bot no tenía dato en ese minuto y la ventana se
+  descarta para el gran bot y para su base a la vez. Dentro del margen (≤ 6 y ≤ 2); no cambia la comparación.
+- `nocturna`, 2026-12-31 (cierre temprano de Año Nuevo): 13 de 126 avisos sin resultado, como se anticipó el 12-26 con
+  el 24; ningún evaluador lee esa carpeta.
+- **Cambio de año:** revisé el lector de señales de los canales (Estudio 32): una lista «01/01» publicada el 31/12 se
+  fecha en 2027, una hora sin fecha publicada antes de medianoche pasa al día siguiente y una lista «31/12» leída el 1/1
+  queda en 2026. Correcto. Las fechas fijas del código son de los pre-registros (inicio del registro, fin de
+  entrenamiento), no dependen del año en curso.
+
+**Estudio nuevo:** ninguno (día de revisión; nada lo justificaba).
+
+**Pruebas:** `python -m pytest -q` en verde (código 0) antes de subir.
+
+**Próximas fechas:** sesión local: `tbot research study75` una vez; 2027-01-12: horario del blitz en IQ Option (Fredy);
+2027-01-19: las 24 órdenes de confirmación (antes, `faltantes` y `cruce`); fin de enero: apertura del registro con Fredy;
+2027-01-31: veredicto de los canales; febrero: `study29`.
+
+**Para Fredy**
+- Hoy tocaba revisar que todo funcione: registro diario (67 de 67 días), grabación de OKX y vigilancia de canales, bien.
+- Las señales guardadas coinciden una por una con las que el bot recalcula por su cuenta.
+- El cambio de año no rompió nada (lo comprobé en la lectura de las señales de los canales).
+- Faltan 17 días para las pruebas finales de enero.
+- No abrí ningún resultado sellado. Solo demo; no operes con dinero real.

@@ -498,6 +498,8 @@ Avance del 2026-12-23 (miércoles): decisión sobre H16a tomada (se evalúa; `st
 preparar antes del 2027-01-18**: solo esperar, vigilar que los flujos sigan corriendo y el plan del 19 de enero.
 Miércoles (BTC 1 min, docs/06 3z): ningún trabajo nuevo con variables de segundos; ningún estudio nuevo.
 
+Nota del 2027-01-02 (sábado, robustez): todo en verde (GitHub, 67 días en las 12 carpetas, OKX 99,9 %, `cruce` 0). `gran5`/`gran15` pierden también la ventana de las 10:00 UTC del 2026-12-29 (2 filas cada una, dentro del margen); `nocturna` del 12-31 con 13 avisos sin resultado por el cierre temprano. El lector de canales pasa bien el cambio de año.
+
 Avance del 2026-12-28 (lunes): literatura (docs/06, 3ad): nada nuevo que valga un estudio; el precio medio predice
 mejor que el último precio en la literatura, pero nuestras plataformas liquidan con otros precios (regla de Estudios 37–38).
 Sin cambios de prioridad: Estudio 75 (sesión local), 7b (2027-01-12) y el plan del 2027-01-19.
